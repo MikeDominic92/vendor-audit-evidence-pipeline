@@ -7,7 +7,7 @@ An extractor that answers vendor security questionnaires will happily mark a con
 [![Golden eval](https://img.shields.io/badge/golden%20eval-30%2F30%20packets-175436?style=flat-square)](golden/results.json)
 [![False met](https://img.shields.io/badge/false%20met-0.00%25-102526?style=flat-square)](claims.json)
 
-[Browser demo](#30-second-browser-test) · [30-Second Test](#30-second-browser-test) · [3-Minute Local Verify](#3-minute-local-verification) · [Architecture](docs/ARCHITECTURE.md) · [Engineering Decisions](docs/DECISIONS.md)
+[Live Browser Demo](https://vendorauditai-flagship-26.netlify.app/) · [30-Second Test](#30-second-browser-test) · [3-Minute Local Verify](#3-minute-local-verification) · [Architecture](docs/ARCHITECTURE.md) · [Engineering Decisions](docs/DECISIONS.md)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="./docs/arch-dark.png">
