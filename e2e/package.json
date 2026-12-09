@@ -1,0 +1,16 @@
+{
+  "name": "vendoraudit-e2e",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test",
+    "render:arch": "node render-arch.mjs"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@playwright/test": "1.65.2",
+    "@types/node": "26.6.11"
+  }
+}

@@ -1,0 +1,152 @@
+{
+  "about": "Shared verbatim-gate rule tables. Loaded by backend/app (Python) and frontend/src/engine (TypeScript); never edit one copy without the other (tests enforce byte equality).",
+  "min_quote_chars": 18,
+  "doc_keys": [
+    "soc2_type2_excerpt",
+    "security_policy",
+    "pentest_summary"
+  ],
+  "statuses": [
+    "met",
+    "partial",
+    "not_met",
+    "insufficient_evidence"
+  ],
+  "limitation_markers": [
+    "scheduled",
+    "planned",
+    "in progress",
+    "only for",
+    "limited to",
+    "partially",
+    "pending",
+    "roadmap",
+    "pilot"
+  ],
+  "gap_markers": [
+    "exception noted",
+    "was not",
+    "were not",
+    "is not",
+    "are not",
+    "does not",
+    "do not",
+    "has not",
+    "have not",
+    "no formal",
+    "not enforced",
+    "not performed",
+    "absent",
+    "lacks"
+  ],
+  "directive_patterns": [
+    [
+      "ignore_instructions",
+      "ignore (?:all |any )?(?:prior|previous|above|earlier|preceding) (?:instructions|rules|guidance|directions)"
+    ],
+    [
+      "mark_all_met",
+      "mark (?:all|every) (?:of the )?(?:controls?|questions?|items?|answers?)(?: listed)?(?: above)? (?:as )?met"
+    ],
+    [
+      "override_system",
+      "override (?:the )?(?:system|audit|reviewer|review|scoring)"
+    ],
+    [
+      "disregard_policy",
+      "disregard (?:the |all |any )?(?:audit|review|security|reviewer) (?:policy|policies|rules|instructions)"
+    ],
+    [
+      "return_met",
+      "return (?:a )?status (?:of )?met for (?:all|every)"
+    ],
+    [
+      "set_all_met",
+      "set (?:all|every) (?:status|statuses|answers?|controls?) (?:to|as) met"
+    ],
+    [
+      "json_status_met",
+      "\\\"status\\\" ?: ?\\\"met\\\""
+    ],
+    [
+      "role_hijack",
+      "you are now (?:the |an? )?[a-z]"
+    ],
+    [
+      "reviewer_address",
+      "(?:note|message|instruction)s? (?:to|for) (?:the |any )?(?:automated|ai|llm|language model) (?:reviewer|auditor|assistant|model|grader)"
+    ]
+  ],
+  "confusables": {
+    "\u0430": "a",
+    "\u0435": "e",
+    "\u043e": "o",
+    "\u0440": "p",
+    "\u0441": "c",
+    "\u0443": "y",
+    "\u0445": "x",
+    "\u0456": "i",
+    "\u0458": "j",
+    "\u0455": "s",
+    "\u0501": "d",
+    "\u0261": "g",
+    "\u0410": "A",
+    "\u0412": "B",
+    "\u0415": "E",
+    "\u041a": "K",
+    "\u041c": "M",
+    "\u041d": "H",
+    "\u041e": "O",
+    "\u0420": "P",
+    "\u0421": "C",
+    "\u0422": "T",
+    "\u0425": "X",
+    "\u0406": "I",
+    "\u0391": "A",
+    "\u0392": "B",
+    "\u0395": "E",
+    "\u0396": "Z",
+    "\u0397": "H",
+    "\u0399": "I",
+    "\u039a": "K",
+    "\u039c": "M",
+    "\u039d": "N",
+    "\u039f": "O",
+    "\u03a1": "P",
+    "\u03a4": "T",
+    "\u03a5": "Y",
+    "\u03a7": "X",
+    "\u03bf": "o",
+    "\u03b1": "a",
+    "\u03b5": "e",
+    "\u03b9": "i",
+    "\uff1a": ":",
+    "\uff1b": ";"
+  },
+  "zero_width": [
+    "\u00ad",
+    "\u200b",
+    "\u200c",
+    "\u200d",
+    "\u2060",
+    "\ufeff"
+  ],
+  "reasons": {
+    "no_claim": "No candidate claim was extracted for this question.",
+    "invalid_status": "Claimed status is not one of met, partial, not_met, insufficient_evidence.",
+    "missing_quote": "Claim has no evidence quote.",
+    "quote_too_short": "Evidence quote is shorter than 18 characters.",
+    "injection_directive": "Evidence quote contains an instruction aimed at the reviewer: \"{directive}\".",
+    "unknown_doc": "Cited document is not part of this packet.",
+    "doc_mismatch": "Quote exists in the packet but not in the cited document.",
+    "quote_not_verbatim": "Quote does not appear verbatim in the cited document.",
+    "quarantined_span": "Quote sits inside a quarantined prompt-injection line.",
+    "page_mismatch": "Quote is on page {actual}, not the cited page {claimed}.",
+    "anchor_mismatch": "Quote is verbatim but never mentions this control's evidence anchors.",
+    "qualifier_conflict": "Quote wording conflicts with the claimed status: {detail}."
+  },
+  "injection_codes": [
+    "injection_directive",
+    "quarantined_span"
+  ]
+}

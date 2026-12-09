@@ -1,0 +1,276 @@
+{
+  "about": "Forbidden-token denylist. Every regex is base64 encoded so the repository never contains the plain strings it forbids. Decoded at runtime by scripts/check_confidentiality.py, frontend/scrub-plugin.mjs and e2e tests.",
+  "encoding": "base64-utf8",
+  "patterns": [
+    {
+      "id": "cr-acronym-1",
+      "category": "clean-room",
+      "regex_b64": "XGJTSUdcYg==",
+      "flags": ""
+    },
+    {
+      "id": "cr-publisher-1",
+      "category": "clean-room",
+      "regex_b64": "U2hhcmVkXHMrQXNzZXNzbWVudHM=",
+      "flags": "i"
+    },
+    {
+      "id": "cr-acronym-2",
+      "category": "clean-room",
+      "regex_b64": "XGJDQUlRXGI=",
+      "flags": "i"
+    },
+    {
+      "id": "cr-acronym-3",
+      "category": "clean-room",
+      "regex_b64": "XGJIRUNWQVRcYg==",
+      "flags": "i"
+    },
+    {
+      "id": "rank-1",
+      "category": "job-hunt",
+      "regex_b64": "XGJyYW5rXHMqIw==",
+      "flags": "i"
+    },
+    {
+      "id": "rank-2",
+      "category": "job-hunt",
+      "regex_b64": "XGJ0aWVyXHMqXGQ=",
+      "flags": "i"
+    },
+    {
+      "id": "rank-3",
+      "category": "job-hunt",
+      "regex_b64": "XGJkcmVhbVxi",
+      "flags": "i"
+    },
+    {
+      "id": "rank-4",
+      "category": "job-hunt",
+      "regex_b64": "XGJiYWNrdXBcYg==",
+      "flags": "i"
+    },
+    {
+      "id": "rank-5",
+      "category": "job-hunt",
+      "regex_b64": "XGJmYWxsYmFja1xi",
+      "flags": "i"
+    },
+    {
+      "id": "rank-6",
+      "category": "job-hunt",
+      "regex_b64": "XGJzYWZldHlcYg==",
+      "flags": "i"
+    },
+    {
+      "id": "rank-7",
+      "category": "job-hunt",
+      "regex_b64": "XGJyZWFjaFxi",
+      "flags": "i"
+    },
+    {
+      "id": "emp-1",
+      "category": "employer",
+      "regex_b64": "XGJDbGVvXGI=",
+      "flags": "i"
+    },
+    {
+      "id": "emp-2",
+      "category": "employer",
+      "regex_b64": "XGJEYXRhXHMqVHJhbnNcYg==",
+      "flags": "i"
+    },
+    {
+      "id": "emp-3",
+      "category": "employer",
+      "regex_b64": "UHJpbmNpcGFsXHMrRmluYW5jaWFs",
+      "flags": "i"
+    },
+    {
+      "id": "dash-1",
+      "category": "punctuation",
+      "regex_b64": "4oCU",
+      "flags": ""
+    },
+    {
+      "id": "dash-2",
+      "category": "punctuation",
+      "regex_b64": "4oCT",
+      "flags": ""
+    },
+    {
+      "id": "slop-1",
+      "category": "slop",
+      "regex_b64": "YXRccythXHMrZ2xhbmNl",
+      "flags": "i"
+    },
+    {
+      "id": "slop-2",
+      "category": "slop",
+      "regex_b64": "c3RhdGljXHMrcHJldmlldw==",
+      "flags": "i"
+    },
+    {
+      "id": "slop-3",
+      "category": "slop",
+      "regex_b64": "YW5pbWF0ZS1wdWxzZQ==",
+      "flags": "i"
+    },
+    {
+      "id": "slop-4",
+      "category": "slop",
+      "regex_b64": "XGJJbnRlclxi",
+      "flags": ""
+    },
+    {
+      "id": "slop-5",
+      "category": "slop",
+      "regex_b64": "c2VhbWxlc3M=",
+      "flags": "i"
+    },
+    {
+      "id": "slop-6",
+      "category": "slop",
+      "regex_b64": "cm9idXN0",
+      "flags": "i"
+    },
+    {
+      "id": "slop-7",
+      "category": "slop",
+      "regex_b64": "Y3V0dGluZy1lZGdl",
+      "flags": "i"
+    },
+    {
+      "id": "slop-8",
+      "category": "slop",
+      "regex_b64": "bGV2ZXJhZw==",
+      "flags": "i"
+    },
+    {
+      "id": "slop-9",
+      "category": "slop",
+      "regex_b64": "ZW1wb3dlcg==",
+      "flags": "i"
+    },
+    {
+      "id": "slop-10",
+      "category": "slop",
+      "regex_b64": "dW5sZWFzaA==",
+      "flags": "i"
+    },
+    {
+      "id": "slop-11",
+      "category": "slop",
+      "regex_b64": "c3VwZXJjaGFyZw==",
+      "flags": "i"
+    },
+    {
+      "id": "slop-12",
+      "category": "slop",
+      "regex_b64": "XGJ0cmFuc2Zvcm0=",
+      "flags": "i"
+    },
+    {
+      "id": "slop-13",
+      "category": "slop",
+      "regex_b64": "Y29tbWFuZFxzK2NlbnRlcg==",
+      "flags": "i"
+    },
+    {
+      "id": "slop-14",
+      "category": "slop",
+      "regex_b64": "MTAwJVxzK0NsaWVudC1TaWRlXHMrV2ViQXNzZW1ibHk=",
+      "flags": "i"
+    },
+    {
+      "id": "slop-15",
+      "category": "slop",
+      "regex_b64": "UmVhbFxzK3NlcnZpY2VzLFxzK25vXHMrbW9ja3M=",
+      "flags": "i"
+    },
+    {
+      "id": "emoji-1",
+      "category": "emoji",
+      "regex_b64": "8J+agA==",
+      "flags": ""
+    },
+    {
+      "id": "emoji-2",
+      "category": "emoji",
+      "regex_b64": "4pyo",
+      "flags": ""
+    },
+    {
+      "id": "emoji-3",
+      "category": "emoji",
+      "regex_b64": "8J+SoQ==",
+      "flags": ""
+    },
+    {
+      "id": "emoji-4",
+      "category": "emoji",
+      "regex_b64": "4p2k",
+      "flags": ""
+    },
+    {
+      "id": "dep-1",
+      "category": "primitive",
+      "regex_b64": "bHVjaWRl",
+      "flags": "i"
+    },
+    {
+      "id": "dep-2",
+      "category": "primitive",
+      "regex_b64": "QHJhZGl4LXVp",
+      "flags": "i"
+    },
+    {
+      "id": "dep-3",
+      "category": "primitive",
+      "regex_b64": "cmVhY3QtYXJpYQ==",
+      "flags": "i"
+    },
+    {
+      "id": "sec-aws",
+      "category": "secret",
+      "regex_b64": "QUtJQVswLTlBLVpdezE2fQ==",
+      "flags": ""
+    },
+    {
+      "id": "sec-gh",
+      "category": "secret",
+      "regex_b64": "Z2hbcG91c3JdX1tBLVphLXowLTldezM2fQ==",
+      "flags": ""
+    },
+    {
+      "id": "sec-ghpat",
+      "category": "secret",
+      "regex_b64": "Z2l0aHViX3BhdF9bQS1aYS16MC05X117NDAsfQ==",
+      "flags": ""
+    },
+    {
+      "id": "sec-openai",
+      "category": "secret",
+      "regex_b64": "XGJzay1bQS1aYS16MC05Xy1dezIwLH0=",
+      "flags": ""
+    },
+    {
+      "id": "sec-slack",
+      "category": "secret",
+      "regex_b64": "eG94W2FicHJzXS1bQS1aYS16MC05LV17MTAsfQ==",
+      "flags": ""
+    },
+    {
+      "id": "sec-google",
+      "category": "secret",
+      "regex_b64": "QUl6YVswLTlBLVphLXpfLV17MzV9",
+      "flags": ""
+    },
+    {
+      "id": "sec-pem",
+      "category": "secret",
+      "regex_b64": "LS0tLS1CRUdJTiBbQS1aIF0qUFJJVkFURSBLRVktLS0tLQ==",
+      "flags": ""
+    }
+  ]
+}

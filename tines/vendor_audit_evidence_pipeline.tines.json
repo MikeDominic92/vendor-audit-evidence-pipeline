@@ -1,0 +1,465 @@
+{
+  "schema_version": 18,
+  "standard_lib_version": 51,
+  "action_runtime_version": 13,
+  "name": "VendorAuditAI Evidence Pipeline",
+  "description": "Flat six-stage vendor evidence pipeline: Webhook Intake -> Claim Extraction -> Verbatim Quote Gate -> Deterministic Risk Scorer -> 3-Bucket Router & Review Page -> OSCAL 1.2.1 Archive.",
+  "guid": "4fa00927af5a08622c4643c1f56887c3",
+  "slug": "vendoraudit_evidence_pipeline",
+  "agents": [
+    {
+      "type": "Agents::WebhookAgent",
+      "name": "Webhook Intake",
+      "disabled": false,
+      "description": "Stage 1: receives a vendor evidence packet (three documents and metadata).",
+      "guid": "189a98857d4d21608ce38bd3aec33ef7",
+      "options": {
+        "path": "34cd5fb472462b30362e4d9ba9a54c29",
+        "secret": "replace-on-import",
+        "verbs": "post"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Claim Extraction",
+      "disabled": false,
+      "description": "Stage 2: candidate claims per question. Extraction proposes statuses and quotes; it never scores.",
+      "guid": "127cd8269e1b9df0978310c579938aba",
+      "options": {
+        "url": "<<RESOURCE.vendoraudit_api_base>>/api/v1/extract",
+        "content_type": "json",
+        "method": "post",
+        "payload": {
+          "documents": "<<webhook_intake.body.documents>>"
+        },
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.vendoraudit_api_token>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Verbatim Quote Gate",
+      "disabled": false,
+      "description": "Stage 3: rejects any claim whose quote is not verbatim, sits in a quarantined injection line, or contradicts its status.",
+      "guid": "1b3533598fe50cf1106651f03c233384",
+      "options": {
+        "url": "<<RESOURCE.vendoraudit_api_base>>/api/v1/gate",
+        "content_type": "json",
+        "method": "post",
+        "payload": {
+          "documents": "<<webhook_intake.body.documents>>",
+          "claims": "<<claim_extraction.body.claims>>"
+        },
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.vendoraudit_api_token>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Deterministic Risk Scorer",
+      "disabled": false,
+      "description": "Stage 4: weighted score and Risk Band from gate-verified statuses only.",
+      "guid": "2498150eb154ab1aa3a9f58ae6524413",
+      "options": {
+        "url": "<<RESOURCE.vendoraudit_api_base>>/api/v1/score",
+        "content_type": "json",
+        "method": "post",
+        "payload": {
+          "statuses": "<<verbatim_quote_gate.body.statuses>>",
+          "data_class": "<<webhook_intake.body.data_class>>"
+        },
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.vendoraudit_api_token>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::EventTransformationAgent",
+      "name": "Explode Gate Rows",
+      "disabled": false,
+      "description": "Stage 5: one event per questionnaire row for bucket routing.",
+      "guid": "34dcb869c7e2ad5b50557ee576cc2138",
+      "options": {
+        "mode": "explode",
+        "path": "=verbatim_quote_gate.body.rows",
+        "to": "row"
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::TriggerAgent",
+      "name": "Bucket Exact Match",
+      "disabled": false,
+      "description": "Stage 5: pass rows whose gate bucket is exact_match.",
+      "guid": "abc76752979e5fafb9383a494ed7a580",
+      "options": {
+        "rules": [
+          {
+            "type": "field==value",
+            "value": "exact_match",
+            "path": "<<explode_gate_rows.row.bucket>>"
+          }
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::TriggerAgent",
+      "name": "Bucket Human Review",
+      "disabled": false,
+      "description": "Stage 5: pass rows whose gate bucket is human_review.",
+      "guid": "257d4852112d2b857a39562963920b29",
+      "options": {
+        "rules": [
+          {
+            "type": "field==value",
+            "value": "human_review",
+            "path": "<<explode_gate_rows.row.bucket>>"
+          }
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::TriggerAgent",
+      "name": "Bucket Insufficient Evidence",
+      "disabled": false,
+      "description": "Stage 5: pass rows whose gate bucket is insufficient.",
+      "guid": "6117822345d3dca0f93a47a9cdc12b81",
+      "options": {
+        "rules": [
+          {
+            "type": "field==value",
+            "value": "insufficient",
+            "path": "<<explode_gate_rows.row.bucket>>"
+          }
+        ]
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Bulk Approve Exact Matches",
+      "disabled": false,
+      "description": "Stage 5: stamp verified exact matches in the review ledger.",
+      "guid": "21f5ff6fb21cd4c1458c5fe66f8ccd6e",
+      "options": {
+        "url": "<<RESOURCE.vendoraudit_api_base>>/api/v1/stamps",
+        "content_type": "json",
+        "method": "post",
+        "payload": {
+          "review_id": "<<deterministic_risk_scorer.body.review_id>>",
+          "question_ids": [
+            "<<explode_gate_rows.row.question_id>>"
+          ],
+          "approver": "tines-story"
+        },
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.vendoraudit_api_token>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Post to Review Page",
+      "disabled": false,
+      "description": "Stage 5: queue cited rows on the human review page.",
+      "guid": "57f921654a27fecd1d6997e269792811",
+      "options": {
+        "url": "<<RESOURCE.tines_tenant_url>>/pages/0c59f5810d923197c1b2f13832a08aae",
+        "content_type": "json",
+        "method": "post",
+        "payload": {
+          "row": "<<explode_gate_rows.row>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Route to SME",
+      "disabled": false,
+      "description": "Stage 5: route unanswered rows to the subject matter expert queue.",
+      "guid": "267f7258fdd8f561c5488ffe7d347940",
+      "options": {
+        "url": "<<RESOURCE.vendoraudit_api_base>>/api/v1/sme-routes",
+        "content_type": "json",
+        "method": "post",
+        "payload": {
+          "review_id": "<<deterministic_risk_scorer.body.review_id>>",
+          "question_id": "<<explode_gate_rows.row.question_id>>",
+          "owner": "<<explode_gate_rows.row.domain>> SME"
+        },
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.vendoraudit_api_token>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    },
+    {
+      "type": "Agents::HTTPRequestAgent",
+      "name": "Archive OSCAL 1.2.1 Results",
+      "disabled": false,
+      "description": "Stage 6: archive the OSCAL 1.2.1 assessment-results document.",
+      "guid": "c7ca68d326880cf9fd79cf28d5444d86",
+      "options": {
+        "url": "<<RESOURCE.vendoraudit_api_base>>/api/v1/oscal/archive",
+        "content_type": "json",
+        "method": "post",
+        "payload": {
+          "review_id": "<<deterministic_risk_scorer.body.review_id>>"
+        },
+        "headers": {
+          "Authorization": "Bearer <<CREDENTIAL.vendoraudit_api_token>>"
+        }
+      },
+      "reporting": {
+        "time_saved_value": 0,
+        "time_saved_unit": "minutes"
+      },
+      "monitoring": {
+        "monitor_all_events": false,
+        "monitor_failures": true,
+        "monitor_no_events_emitted": null
+      },
+      "template": {
+        "created_from_template_guid": null,
+        "created_from_template_version": null
+      },
+      "width": null,
+      "schedule": null
+    }
+  ],
+  "diagram_notes": [],
+  "links": [
+    {
+      "source": 0,
+      "receiver": 1
+    },
+    {
+      "source": 1,
+      "receiver": 2
+    },
+    {
+      "source": 2,
+      "receiver": 3
+    },
+    {
+      "source": 3,
+      "receiver": 4
+    },
+    {
+      "source": 3,
+      "receiver": 11
+    },
+    {
+      "source": 4,
+      "receiver": 5
+    },
+    {
+      "source": 4,
+      "receiver": 6
+    },
+    {
+      "source": 4,
+      "receiver": 7
+    },
+    {
+      "source": 5,
+      "receiver": 8
+    },
+    {
+      "source": 6,
+      "receiver": 9
+    },
+    {
+      "source": 7,
+      "receiver": 10
+    }
+  ],
+  "diagram_layout": "{\"189a98857d4d21608ce38bd3aec33ef7\":[0,0],\"127cd8269e1b9df0978310c579938aba\":[0,120],\"1b3533598fe50cf1106651f03c233384\":[0,240],\"2498150eb154ab1aa3a9f58ae6524413\":[0,360],\"34dcb869c7e2ad5b50557ee576cc2138\":[-240,480],\"abc76752979e5fafb9383a494ed7a580\":[240,480],\"257d4852112d2b857a39562963920b29\":[-420,600],\"6117822345d3dca0f93a47a9cdc12b81\":[-240,600],\"21f5ff6fb21cd4c1458c5fe66f8ccd6e\":[-60,600],\"57f921654a27fecd1d6997e269792811\":[-420,720],\"267f7258fdd8f561c5488ffe7d347940\":[-240,720],\"c7ca68d326880cf9fd79cf28d5444d86\":[-60,720]}",
+  "send_to_story_enabled": false,
+  "entry_agent_guid": null,
+  "exit_agent_guids": [],
+  "exit_agent_guid": null,
+  "keep_events_for": 604800,
+  "reporting_status": true,
+  "send_to_story_access": null,
+  "story_locked": false,
+  "monitor_failures": true,
+  "synchronous_webhooks_enabled": false,
+  "send_to_stories": [],
+  "form": null,
+  "forms": [],
+  "pages": [],
+  "tags": [
+    "vendor-risk",
+    "grc"
+  ],
+  "time_saved_unit": "minutes",
+  "time_saved_value": 0,
+  "exported_at": "2026-12-07T00:00:00Z",
+  "icon": ":clipboard:",
+  "integrations": []
+}

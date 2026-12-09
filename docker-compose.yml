@@ -1,0 +1,24 @@
+# docker compose up --build --wait   ->  db :5432 (PostgreSQL 16) · api :8000 · web :8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: vendoraudit
+      POSTGRES_PASSWORD: vendoraudit
+      POSTGRES_DB: vendoraudit
+    ports: ["127.0.0.1:5432:5432"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U vendoraudit -d vendoraudit"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  api:
+    build: { context: ., dockerfile: Dockerfile.api }
+    environment:
+      DATABASE_URL: postgresql+psycopg://vendoraudit:vendoraudit@db:5432/vendoraudit
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      db: { condition: service_healthy }
+  web:
+    build: { context: ., dockerfile: frontend/Dockerfile }
+    ports: ["127.0.0.1:8080:8080"]

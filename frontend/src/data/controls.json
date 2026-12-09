@@ -1,0 +1,355 @@
+{
+  "catalog": "NIST SP 800-53 Rev 5 (oscal-content v1.2.1 catalog labels)",
+  "controls": [
+    {
+      "label": "AC-2",
+      "oscal_id": "ac-2",
+      "title": "Account Management"
+    },
+    {
+      "label": "AC-2(3)",
+      "oscal_id": "ac-2.3",
+      "title": "Disable Accounts"
+    },
+    {
+      "label": "AC-6",
+      "oscal_id": "ac-6",
+      "title": "Least Privilege"
+    },
+    {
+      "label": "AC-6(5)",
+      "oscal_id": "ac-6.5",
+      "title": "Privileged Accounts"
+    },
+    {
+      "label": "AC-6(7)",
+      "oscal_id": "ac-6.7",
+      "title": "Review of User Privileges"
+    },
+    {
+      "label": "AC-23",
+      "oscal_id": "ac-23",
+      "title": "Data Mining Protection"
+    },
+    {
+      "label": "AT-3",
+      "oscal_id": "at-3",
+      "title": "Role-based Training"
+    },
+    {
+      "label": "AU-2",
+      "oscal_id": "au-2",
+      "title": "Event Logging"
+    },
+    {
+      "label": "AU-6",
+      "oscal_id": "au-6",
+      "title": "Audit Record Review, Analysis, and Reporting"
+    },
+    {
+      "label": "AU-9",
+      "oscal_id": "au-9",
+      "title": "Protection of Audit Information"
+    },
+    {
+      "label": "AU-9(2)",
+      "oscal_id": "au-9.2",
+      "title": "Store on Separate Physical Systems or Components"
+    },
+    {
+      "label": "AU-11",
+      "oscal_id": "au-11",
+      "title": "Audit Record Retention"
+    },
+    {
+      "label": "AU-12",
+      "oscal_id": "au-12",
+      "title": "Audit Record Generation"
+    },
+    {
+      "label": "CA-5",
+      "oscal_id": "ca-5",
+      "title": "Plan of Action and Milestones"
+    },
+    {
+      "label": "CA-8",
+      "oscal_id": "ca-8",
+      "title": "Penetration Testing"
+    },
+    {
+      "label": "CA-8(1)",
+      "oscal_id": "ca-8.1",
+      "title": "Independent Penetration Testing Agent or Team"
+    },
+    {
+      "label": "CM-2",
+      "oscal_id": "cm-2",
+      "title": "Baseline Configuration"
+    },
+    {
+      "label": "CM-3",
+      "oscal_id": "cm-3",
+      "title": "Configuration Change Control"
+    },
+    {
+      "label": "CM-6",
+      "oscal_id": "cm-6",
+      "title": "Configuration Settings"
+    },
+    {
+      "label": "CM-8",
+      "oscal_id": "cm-8",
+      "title": "System Component Inventory"
+    },
+    {
+      "label": "CP-2",
+      "oscal_id": "cp-2",
+      "title": "Contingency Plan"
+    },
+    {
+      "label": "CP-2(8)",
+      "oscal_id": "cp-2.8",
+      "title": "Identify Critical Assets"
+    },
+    {
+      "label": "CP-4",
+      "oscal_id": "cp-4",
+      "title": "Contingency Plan Testing"
+    },
+    {
+      "label": "CP-6",
+      "oscal_id": "cp-6",
+      "title": "Alternate Storage Site"
+    },
+    {
+      "label": "CP-7",
+      "oscal_id": "cp-7",
+      "title": "Alternate Processing Site"
+    },
+    {
+      "label": "CP-9",
+      "oscal_id": "cp-9",
+      "title": "System Recovery Copies"
+    },
+    {
+      "label": "CP-9(1)",
+      "oscal_id": "cp-9.1",
+      "title": "Testing for Reliability and Integrity"
+    },
+    {
+      "label": "CP-9(8)",
+      "oscal_id": "cp-9.8",
+      "title": "Cryptographic Protection"
+    },
+    {
+      "label": "CP-10",
+      "oscal_id": "cp-10",
+      "title": "System Recovery and Reconstitution"
+    },
+    {
+      "label": "IA-2",
+      "oscal_id": "ia-2",
+      "title": "Identification and Authentication (Organizational Users)"
+    },
+    {
+      "label": "IA-2(1)",
+      "oscal_id": "ia-2.1",
+      "title": "Multi-factor Authentication to Privileged Accounts"
+    },
+    {
+      "label": "IA-2(2)",
+      "oscal_id": "ia-2.2",
+      "title": "Multi-factor Authentication to Non-privileged Accounts"
+    },
+    {
+      "label": "IA-2(8)",
+      "oscal_id": "ia-2.8",
+      "title": "Access to Accounts: Replay Resistant"
+    },
+    {
+      "label": "IA-8",
+      "oscal_id": "ia-8",
+      "title": "Identification and Authentication (Non-organizational Users)"
+    },
+    {
+      "label": "IA-13",
+      "oscal_id": "ia-13",
+      "title": "Identity Providers and Authorization Servers"
+    },
+    {
+      "label": "IR-3",
+      "oscal_id": "ir-3",
+      "title": "Incident Response Testing"
+    },
+    {
+      "label": "IR-6",
+      "oscal_id": "ir-6",
+      "title": "Incident Reporting"
+    },
+    {
+      "label": "IR-8",
+      "oscal_id": "ir-8",
+      "title": "Incident Response Plan"
+    },
+    {
+      "label": "MP-6",
+      "oscal_id": "mp-6",
+      "title": "Media Sanitization"
+    },
+    {
+      "label": "PM-5",
+      "oscal_id": "pm-5",
+      "title": "System Inventory"
+    },
+    {
+      "label": "PS-4",
+      "oscal_id": "ps-4",
+      "title": "Personnel Termination"
+    },
+    {
+      "label": "PT-2",
+      "oscal_id": "pt-2",
+      "title": "Authority to Process Personally Identifiable Information"
+    },
+    {
+      "label": "PT-3",
+      "oscal_id": "pt-3",
+      "title": "Personally Identifiable Information Processing Purposes"
+    },
+    {
+      "label": "PT-5",
+      "oscal_id": "pt-5",
+      "title": "Privacy Notice"
+    },
+    {
+      "label": "RA-2",
+      "oscal_id": "ra-2",
+      "title": "Security Categorization"
+    },
+    {
+      "label": "RA-3",
+      "oscal_id": "ra-3",
+      "title": "Risk Assessment"
+    },
+    {
+      "label": "RA-5",
+      "oscal_id": "ra-5",
+      "title": "Vulnerability Monitoring and Scanning"
+    },
+    {
+      "label": "RA-5(5)",
+      "oscal_id": "ra-5.5",
+      "title": "Privileged Access"
+    },
+    {
+      "label": "RA-8",
+      "oscal_id": "ra-8",
+      "title": "Privacy Impact Assessments"
+    },
+    {
+      "label": "RA-9",
+      "oscal_id": "ra-9",
+      "title": "Criticality Analysis"
+    },
+    {
+      "label": "SA-8",
+      "oscal_id": "sa-8",
+      "title": "Security and Privacy Engineering Principles"
+    },
+    {
+      "label": "SA-9",
+      "oscal_id": "sa-9",
+      "title": "External System Services"
+    },
+    {
+      "label": "SA-9(5)",
+      "oscal_id": "sa-9.5",
+      "title": "Processing, Storage, and Service Location"
+    },
+    {
+      "label": "SA-10",
+      "oscal_id": "sa-10",
+      "title": "Developer Configuration Management"
+    },
+    {
+      "label": "SA-11",
+      "oscal_id": "sa-11",
+      "title": "Developer Testing and Evaluation"
+    },
+    {
+      "label": "SA-15",
+      "oscal_id": "sa-15",
+      "title": "Development Process, Standards, and Tools"
+    },
+    {
+      "label": "SC-8",
+      "oscal_id": "sc-8",
+      "title": "Transmission Confidentiality and Integrity"
+    },
+    {
+      "label": "SC-8(1)",
+      "oscal_id": "sc-8.1",
+      "title": "Cryptographic Protection"
+    },
+    {
+      "label": "SC-12",
+      "oscal_id": "sc-12",
+      "title": "Cryptographic Key Establishment and Management"
+    },
+    {
+      "label": "SC-12(1)",
+      "oscal_id": "sc-12.1",
+      "title": "Availability"
+    },
+    {
+      "label": "SC-13",
+      "oscal_id": "sc-13",
+      "title": "Cryptographic Protection"
+    },
+    {
+      "label": "SC-28",
+      "oscal_id": "sc-28",
+      "title": "Protection of Information at Rest"
+    },
+    {
+      "label": "SC-28(1)",
+      "oscal_id": "sc-28.1",
+      "title": "Cryptographic Protection"
+    },
+    {
+      "label": "SI-2",
+      "oscal_id": "si-2",
+      "title": "Flaw Remediation"
+    },
+    {
+      "label": "SI-4",
+      "oscal_id": "si-4",
+      "title": "System Monitoring"
+    },
+    {
+      "label": "SI-7(15)",
+      "oscal_id": "si-7.15",
+      "title": "Code Authentication"
+    },
+    {
+      "label": "SI-10",
+      "oscal_id": "si-10",
+      "title": "Information Input Validation"
+    },
+    {
+      "label": "SI-12",
+      "oscal_id": "si-12",
+      "title": "Information Management and Retention"
+    },
+    {
+      "label": "SR-4",
+      "oscal_id": "sr-4",
+      "title": "Provenance"
+    },
+    {
+      "label": "SR-6",
+      "oscal_id": "sr-6",
+      "title": "Supplier Assessments and Reviews"
+    }
+  ]
+}

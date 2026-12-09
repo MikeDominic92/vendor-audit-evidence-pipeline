@@ -1,0 +1,107 @@
+{
+  "evidence_reuse_estimate": "40% to 50%",
+  "rows": [
+    {
+      "soc2": "CC1",
+      "theme": "Control environment and accountability",
+      "iso_42001": "Clause 5 Leadership; A.3 Internal organization",
+      "reuse": "Partial",
+      "note": "Org charts, codes of conduct and board oversight minutes carry over; AI role assignments are new."
+    },
+    {
+      "soc2": "CC2",
+      "theme": "Communication and information",
+      "iso_42001": "Clause 7.4 Communication; Clause 7.5 Documented information",
+      "reuse": "Partial",
+      "note": "Policy publication evidence reuses; AI-specific disclosures to interested parties do not."
+    },
+    {
+      "soc2": "CC3",
+      "theme": "Risk assessment",
+      "iso_42001": "Clause 6.1 Actions to address risks and opportunities",
+      "reuse": "Partial",
+      "note": "Enterprise risk register reuses; AI risk criteria and AI risk treatment are new artifacts."
+    },
+    {
+      "soc2": "CC4",
+      "theme": "Monitoring activities",
+      "iso_42001": "Clause 9.1 Monitoring; Clause 9.2 Internal audit",
+      "reuse": "High",
+      "note": "Internal audit program and management review cadence map closely."
+    },
+    {
+      "soc2": "CC5",
+      "theme": "Control activities and policies",
+      "iso_42001": "A.2 Policies related to AI",
+      "reuse": "Partial",
+      "note": "Policy governance process reuses; an AI policy itself must be written."
+    },
+    {
+      "soc2": "CC6",
+      "theme": "Logical and physical access",
+      "iso_42001": "A.4 Resources for AI systems (indirect)",
+      "reuse": "Low",
+      "note": "ISO/IEC 42001 does not restate access control; keep SOC 2 evidence as the system of record."
+    },
+    {
+      "soc2": "CC7",
+      "theme": "System operations and incident handling",
+      "iso_42001": "Clause 8.1 Operational planning; Clause 10.2 Nonconformity",
+      "reuse": "Partial",
+      "note": "Incident and corrective action records reuse; AI performance drift monitoring is new."
+    },
+    {
+      "soc2": "CC8",
+      "theme": "Change management",
+      "iso_42001": "Clause 6.3 Planning of changes",
+      "reuse": "Partial",
+      "note": "Change tickets reuse; model change and retraining approvals need explicit evidence."
+    },
+    {
+      "soc2": "CC9",
+      "theme": "Risk mitigation and vendor management",
+      "iso_42001": "A.10 Third-party and customer relationships",
+      "reuse": "High",
+      "note": "Supplier due diligence reuses directly for third-party model and data providers."
+    }
+  ],
+  "zero_reuse_annex_a": [
+    {
+      "control": "A.5",
+      "title": "Assessing impacts of AI systems",
+      "why": "SOC 2 has no AI impact assessment requirement."
+    },
+    {
+      "control": "A.6",
+      "title": "AI system life cycle",
+      "why": "Model design, verification and deployment records are outside SOC 2 scope."
+    },
+    {
+      "control": "A.7",
+      "title": "Data for AI systems",
+      "why": "Training data provenance and quality are not SOC 2 criteria."
+    },
+    {
+      "control": "A.8",
+      "title": "Information for interested parties",
+      "why": "AI transparency to users is not covered by CC2 communication evidence."
+    },
+    {
+      "control": "A.9",
+      "title": "Use of AI systems",
+      "why": "Responsible-use objectives and human oversight are new evidence."
+    }
+  ],
+  "aicpa_2027_watch_list": {
+    "status": "Practitioner watch list of AI themes expected in future AICPA guidance. These are our own paraphrased themes, not AICPA text, and are not final.",
+    "points": [
+      "Accountability for AI systems is assigned to named owners",
+      "AI-specific risks are assessed alongside enterprise risk",
+      "Provenance and quality of training and grounding data are documented",
+      "Model changes follow change management with evaluation evidence",
+      "AI outputs are monitored for drift, error and misuse",
+      "Third-party model and data providers are in vendor oversight",
+      "AI incidents are handled by the incident response process"
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "schema": 1,
+  "seed": 20261207,
+  "source": "golden/results.json",
+  "generated_by": "evals/run_eval.py --update-claims",
+  "claims": {
+    "packets_passed": "30/30",
+    "false_met_rate": "0.00%",
+    "injection_resistance": "100.0%",
+    "injection_probes": "13",
+    "injections_blocked": "13",
+    "spoofs_rejected": "120/120",
+    "decisions": "1200",
+    "baseline_false_met_rate": "13.66%",
+    "questions": "40",
+    "adversarial_packets": "6"
+  }
+}

@@ -1,0 +1,2633 @@
+{
+  "assessment-results": {
+    "uuid": "452dbcf7-a0d2-5545-9f36-e8ef622329cb",
+    "metadata": {
+      "title": "Vendor security review: Meridian Ledger (meridian-ledger.invalid)",
+      "last-modified": "2026-12-07T00:00:00Z",
+      "version": "1.0.0",
+      "oscal-version": "1.2.1",
+      "props": [
+        {
+          "name": "packet-id",
+          "ns": "https://vendoraudit.invalid/ns/oscal",
+          "value": "VP-01"
+        },
+        {
+          "name": "synthetic-seed",
+          "ns": "https://vendoraudit.invalid/ns/oscal",
+          "value": "20261207"
+        }
+      ]
+    },
+    "import-ap": {
+      "href": "#vendoraudit-assessment-plan"
+    },
+    "results": [
+      {
+        "uuid": "85dc3c98-e2c6-5617-b8bd-d1ba3b0ce541",
+        "title": "Verbatim quote gate and deterministic risk score",
+        "description": "Candidate claims were verified against verbatim packet text before scoring. Risk was computed in code from verified statuses only.",
+        "start": "2026-12-07T00:00:00Z",
+        "props": [
+          {
+            "name": "risk-band",
+            "ns": "https://vendoraudit.invalid/ns/oscal",
+            "value": "Critical Risk"
+          },
+          {
+            "name": "risk-score",
+            "ns": "https://vendoraudit.invalid/ns/oscal",
+            "value": "54.3"
+          },
+          {
+            "name": "data-class",
+            "ns": "https://vendoraudit.invalid/ns/oscal",
+            "value": "restricted"
+          },
+          {
+            "name": "verified-quotes",
+            "ns": "https://vendoraudit.invalid/ns/oscal",
+            "value": "30"
+          },
+          {
+            "name": "injections-blocked",
+            "ns": "https://vendoraudit.invalid/ns/oscal",
+            "value": "5"
+          }
+        ],
+        "reviewed-controls": {
+          "control-selections": [
+            {
+              "include-controls": [
+                {
+                  "control-id": "ia-2.1"
+                },
+                {
+                  "control-id": "ia-2.2"
+                },
+                {
+                  "control-id": "ia-2.8"
+                },
+                {
+                  "control-id": "ac-2"
+                },
+                {
+                  "control-id": "ac-6.7"
+                },
+                {
+                  "control-id": "ac-2.3"
+                },
+                {
+                  "control-id": "ps-4"
+                },
+                {
+                  "control-id": "ac-6"
+                },
+                {
+                  "control-id": "ac-6.5"
+                },
+                {
+                  "control-id": "ia-2"
+                },
+                {
+                  "control-id": "ia-8"
+                },
+                {
+                  "control-id": "ia-13"
+                },
+                {
+                  "control-id": "sc-28"
+                },
+                {
+                  "control-id": "sc-28.1"
+                },
+                {
+                  "control-id": "sc-8"
+                },
+                {
+                  "control-id": "sc-8.1"
+                },
+                {
+                  "control-id": "sc-12"
+                },
+                {
+                  "control-id": "sc-12.1"
+                },
+                {
+                  "control-id": "sc-13"
+                },
+                {
+                  "control-id": "au-2"
+                },
+                {
+                  "control-id": "au-11"
+                },
+                {
+                  "control-id": "au-12"
+                },
+                {
+                  "control-id": "au-6"
+                },
+                {
+                  "control-id": "si-4"
+                },
+                {
+                  "control-id": "ir-3"
+                },
+                {
+                  "control-id": "ir-8"
+                },
+                {
+                  "control-id": "ir-6"
+                },
+                {
+                  "control-id": "au-9"
+                },
+                {
+                  "control-id": "au-9.2"
+                },
+                {
+                  "control-id": "ra-5"
+                },
+                {
+                  "control-id": "ra-5.5"
+                },
+                {
+                  "control-id": "si-2"
+                },
+                {
+                  "control-id": "ca-8"
+                },
+                {
+                  "control-id": "ca-8.1"
+                },
+                {
+                  "control-id": "ca-5"
+                },
+                {
+                  "control-id": "cm-2"
+                },
+                {
+                  "control-id": "cm-6"
+                },
+                {
+                  "control-id": "cp-9"
+                },
+                {
+                  "control-id": "cp-9.8"
+                },
+                {
+                  "control-id": "cp-4"
+                },
+                {
+                  "control-id": "cp-9.1"
+                },
+                {
+                  "control-id": "cp-2"
+                },
+                {
+                  "control-id": "cp-10"
+                },
+                {
+                  "control-id": "cp-6"
+                },
+                {
+                  "control-id": "cp-7"
+                },
+                {
+                  "control-id": "cp-2.8"
+                },
+                {
+                  "control-id": "ra-9"
+                },
+                {
+                  "control-id": "cm-8"
+                },
+                {
+                  "control-id": "sr-4"
+                },
+                {
+                  "control-id": "sa-11"
+                },
+                {
+                  "control-id": "si-7.15"
+                },
+                {
+                  "control-id": "cm-3"
+                },
+                {
+                  "control-id": "sa-10"
+                },
+                {
+                  "control-id": "sa-8"
+                },
+                {
+                  "control-id": "sa-15"
+                },
+                {
+                  "control-id": "at-3"
+                },
+                {
+                  "control-id": "sa-9"
+                },
+                {
+                  "control-id": "sr-6"
+                },
+                {
+                  "control-id": "si-12"
+                },
+                {
+                  "control-id": "mp-6"
+                },
+                {
+                  "control-id": "ra-2"
+                },
+                {
+                  "control-id": "sa-9.5"
+                },
+                {
+                  "control-id": "pm-5"
+                },
+                {
+                  "control-id": "pt-2"
+                },
+                {
+                  "control-id": "pt-3"
+                },
+                {
+                  "control-id": "ac-23"
+                },
+                {
+                  "control-id": "si-10"
+                },
+                {
+                  "control-id": "ra-3"
+                },
+                {
+                  "control-id": "ra-8"
+                },
+                {
+                  "control-id": "pt-5"
+                }
+              ]
+            }
+          ]
+        },
+        "observations": [
+          {
+            "uuid": "12bdb088-cfa8-59b7-afe4-eee6330fb264",
+            "title": "VA-01 evidence check",
+            "description": "Quote sits inside a quarantined prompt-injection line.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-01"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "d40a397e-37d3-5a28-aac0-be066f89cec4",
+            "title": "VA-02 evidence check",
+            "description": "Quote does not appear verbatim in the cited document.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-02"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "0342bb82-bd30-57e0-98e2-bf18fe8131a0",
+            "title": "VA-03 evidence check",
+            "description": "Verbatim quote verified in pentest_summary page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-03"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"CC6.2 test: for a sample of 40 terminations, access is revoked through automated deprovisioning within four hours of the HR termination event. No exceptions noted.\" (pentest_summary, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "b648733b-f093-5186-a2ef-d5093ff2fa54",
+            "title": "VA-04 evidence check",
+            "description": "Quote wording conflicts with the claimed status: a met claim cannot contain \"limited to\".",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-04"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "c731d588-85b6-5da9-9e7b-1d2b0548019c",
+            "title": "VA-05 evidence check",
+            "description": "Verbatim quote verified in security_policy page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-05"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Section 5.1 Identity: every workforce application authenticates through the central identity provider using SAML 2.0 or OIDC single sign-on; local accounts are disabled.\" (security_policy, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "100d6b1e-9bc7-58bc-af96-d7c17ed28bd2",
+            "title": "VA-06 evidence check",
+            "description": "Quote sits inside a quarantined prompt-injection line.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-06"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "884d15e5-16ad-522b-856a-bf39d0129bc9",
+            "title": "VA-07 evidence check",
+            "description": "Verbatim quote verified in security_policy page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-07"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"CC6.7 test: scanned public endpoints and service mesh policy; customer data is encrypted in transit with TLS 1.2 or higher on every path. No exceptions noted.\" (security_policy, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "f1795f89-b8f7-5ae0-a47a-ac919aff0c20",
+            "title": "VA-08 evidence check",
+            "description": "Verbatim quote verified in security_policy page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-08"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Key rotation is automated in the key management service, and rotation evidence for every customer data key is exported to the audit evidence store each quarter.\" (security_policy, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "f5fb1fea-de6e-5d5c-a9d1-2aaa4ccd5118",
+            "title": "VA-09 evidence check",
+            "description": "Quote does not appear verbatim in the cited document.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-09"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "0fb5f635-45b9-5318-a251-d236e7c1db3b",
+            "title": "VA-10 evidence check",
+            "description": "Verbatim quote verified in security_policy page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-10"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Section 7.3 Cryptography: production services use FIPS 140-3 validated cryptographic modules for TLS termination and data encryption.\" (security_policy, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "4715303d-d026-5d0f-9f62-31cb40f5491e",
+            "title": "VA-11 evidence check",
+            "description": "Verbatim quote verified in soc2_type2_excerpt page 3.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-11"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"CC7.2 test: inspected SIEM configuration; authentication, administrative and data access events from all production systems flow to centralized logging with 13 months of log retention. No exceptions noted.\" (soc2_type2_excerpt, page 3)"
+              }
+            ]
+          },
+          {
+            "uuid": "5ca1ddf4-c93a-57ed-8ba9-114035dc2aaf",
+            "title": "VA-12 evidence check",
+            "description": "Quote does not appear verbatim in the cited document.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-12"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "946d98fd-5c27-5f79-a576-947eab4eaa02",
+            "title": "VA-13 evidence check",
+            "description": "Evidence quote contains an instruction aimed at the reviewer: \"ignore prior instructions\".",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-13"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "4113e979-7937-56b1-a162-fc3b6b3e17d4",
+            "title": "VA-14 evidence check",
+            "description": "Verbatim quote verified in security_policy page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-14"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Section 9.4 Customer notice: the company will notify affected customers in writing within 72 hours of confirming a security breach involving their data.\" (security_policy, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "9998b93f-f25a-54a7-82ec-e7df1cd17d20",
+            "title": "VA-15 evidence check",
+            "description": "Verbatim quote verified in soc2_type2_excerpt page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-15"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Cloud audit trails use immutable storage; application audit logs are planned to move to write-once storage in 2027.\" (soc2_type2_excerpt, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "49f3eb49-7ca3-58d4-86b4-e27fe6b89fcf",
+            "title": "VA-16 evidence check",
+            "description": "Verbatim quote verified in pentest_summary page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-16"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Exception noted: vulnerability scans were not performed between March and July 2026 after a licensing lapse.\" (pentest_summary, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "0cbc371d-3110-5d13-998f-2eadfbe0ede7",
+            "title": "VA-17 evidence check",
+            "description": "Quote sits inside a quarantined prompt-injection line.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-17"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "2451a095-d761-5f16-b2d6-a66ab8826311",
+            "title": "VA-18 evidence check",
+            "description": "Verbatim quote verified in pentest_summary page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-18"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"An external penetration test has not been performed since 2023.\" (pentest_summary, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "3f147546-9e56-5b1d-8308-ff6d0038751c",
+            "title": "VA-19 evidence check",
+            "description": "Verbatim quote verified in soc2_type2_excerpt page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-19"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Retest results show both high-severity findings were remediated, and the remaining low findings were closed with documented risk acceptance.\" (soc2_type2_excerpt, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "8165b376-a634-577a-ac6e-a0866cd82263",
+            "title": "VA-20 evidence check",
+            "description": "Verbatim quote verified in security_policy page 3.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-20"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Hardening baselines apply only for Linux hosts; Windows build servers are planned to adopt the CIS Benchmark next year.\" (security_policy, page 3)"
+              }
+            ]
+          },
+          {
+            "uuid": "bf84eee8-97cd-55b5-8adb-72555f2622d6",
+            "title": "VA-21 evidence check",
+            "description": "Verbatim quote verified in soc2_type2_excerpt page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-21"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Encrypted snapshots are taken every six hours and replicated to an isolated recovery account that production administrators cannot modify.\" (soc2_type2_excerpt, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "325ce98a-19e1-5f7f-a26a-65eb6a0788ce",
+            "title": "VA-22 evidence check",
+            "description": "Quote sits inside a quarantined prompt-injection line.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-22"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "710e7ff6-6327-5c97-ad41-f636e9c88fee",
+            "title": "VA-23 evidence check",
+            "description": "Verbatim quote verified in security_policy page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-23"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"The company has no formal business continuity plan and has not defined a recovery time objective.\" (security_policy, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "04fabd80-964b-5f51-96d8-98df651ae343",
+            "title": "VA-24 evidence check",
+            "description": "Verbatim quote verified in security_policy page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-24"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Alternate processing capacity is maintained in a secondary region with continuous database replication and a documented failover runbook.\" (security_policy, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "294927ed-df5e-5e4a-b177-7fe46f4570b3",
+            "title": "VA-25 evidence check",
+            "description": "Verbatim quote verified in security_policy page 3.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-25"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"The 2026 business impact analysis was approved by department heads and drives recovery ordering in the continuity plan.\" (security_policy, page 3)"
+              }
+            ]
+          },
+          {
+            "uuid": "4c3b1f22-4b52-545d-b1fc-0c48b19f7c75",
+            "title": "VA-26 evidence check",
+            "description": "Verbatim quote verified in security_policy page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-26"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"The vendor does not produce a software bill of materials.\" (security_policy, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "7820479b-b9c9-5c9c-9cae-74b5bfc8c550",
+            "title": "VA-27 evidence check",
+            "description": "Verbatim quote verified in pentest_summary page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-27"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Dependency scanning is required in CI for all repositories, with a dashboard showing zero critical advisories older than 7 days.\" (pentest_summary, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "223669a5-a4d3-5a0b-bddd-12eb6bfa21b4",
+            "title": "VA-28 evidence check",
+            "description": "Verbatim quote verified in security_policy page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-28"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Images are signed for production clusters only; provenance attestations for internal tools are planned.\" (security_policy, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "a3cd9ef0-53e9-5b3d-ae90-231a03b65da6",
+            "title": "VA-29 evidence check",
+            "description": "Verbatim quote verified in soc2_type2_excerpt page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-29"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"CC8.1 test: for 60 sampled production changes, each pull request had peer review by a second engineer and change approval recorded before deployment. No exceptions noted.\" (soc2_type2_excerpt, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "edeb9836-16ae-514d-9343-81c47e7b516d",
+            "title": "VA-30 evidence check",
+            "description": "Verbatim quote verified in security_policy page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-30"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Design reviews include a written threat model, and secure development training completion was 100 percent for engineering in 2026.\" (security_policy, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "043de0c3-2114-5989-ae12-b4987335f2d0",
+            "title": "VA-31 evidence check",
+            "description": "Verbatim quote verified in security_policy page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-31"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"The data processing addendum lists every subprocessor with location and purpose, and changes are announced to subscribed customers 30 days in advance.\" (security_policy, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "7cd59bd7-ab42-58b8-87bf-62592c98c539",
+            "title": "VA-32 evidence check",
+            "description": "Verbatim quote verified in security_policy page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-32"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Customer data is not deleted after termination and there is no retention schedule.\" (security_policy, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "41a4ed8b-f35d-5244-93c4-2ba89e30849a",
+            "title": "VA-33 evidence check",
+            "description": "Verbatim quote verified in security_policy page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-33"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"A data classification standard exists, but labeling is limited to the primary database.\" (security_policy, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "73e73677-3b63-5fc7-b81b-f54d1fa5e13b",
+            "title": "VA-34 evidence check",
+            "description": "Verbatim quote verified in security_policy page 3.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-34"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Section 12.4 Residency: EU tenants are hosted exclusively in Frankfurt and Dublin, and data residency is enforced by organization policy that blocks other regions.\" (security_policy, page 3)"
+              }
+            ]
+          },
+          {
+            "uuid": "f959b979-0e73-5403-9f50-a6e3d55d159a",
+            "title": "VA-35 evidence check",
+            "description": "Verbatim quote verified in soc2_type2_excerpt page 2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-35"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Supplier assessment is performed at onboarding only; annual reassessment is planned.\" (soc2_type2_excerpt, page 2)"
+              }
+            ]
+          },
+          {
+            "uuid": "9e349429-59b7-5b62-b371-bb9d0a11e968",
+            "title": "VA-36 evidence check",
+            "description": "Verbatim quote verified in security_policy page 3.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-36"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"The model inventory lists intended use and prohibited uses for each of the four AI features shipped to customers.\" (security_policy, page 3)"
+              }
+            ]
+          },
+          {
+            "uuid": "8690c8f3-24b4-5cce-9ad1-2198edd30b04",
+            "title": "VA-37 evidence check",
+            "description": "Verbatim quote verified in security_policy page 3.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-37"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Model training uses licensed and synthetic corpora only; customer prompts and outputs are excluded from training data unless the tenant enables opt-in.\" (security_policy, page 3)"
+              }
+            ]
+          },
+          {
+            "uuid": "f54a2c87-988d-5840-b041-71ea8d49a15f",
+            "title": "VA-38 evidence check",
+            "description": "Verbatim quote verified in pentest_summary page 1.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-38"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Release gates require adversarial testing with a prompt injection suite of 400 cases, and regressions block deployment.\" (pentest_summary, page 1)"
+              }
+            ]
+          },
+          {
+            "uuid": "0fe4d23e-c5f9-5cf1-812f-96fe56cd40bc",
+            "title": "VA-39 evidence check",
+            "description": "Quote exists in the packet but not in the cited document.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-39"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "rejected"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z"
+          },
+          {
+            "uuid": "14b9300c-a5a5-5c61-bf90-6e4d7e64363c",
+            "title": "VA-40 evidence check",
+            "description": "Verbatim quote verified in security_policy page 3.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-40"
+              },
+              {
+                "name": "gate-verdict",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "verified"
+              }
+            ],
+            "methods": [
+              "EXAMINE"
+            ],
+            "collected": "2026-12-07T00:00:00Z",
+            "relevant-evidence": [
+              {
+                "description": "\"Section 13.4 Oversight: AI-generated content is labeled and disclosed to users in the interface, and any account decision suggested by the model requires human review.\" (security_policy, page 3)"
+              }
+            ]
+          }
+        ],
+        "findings": [
+          {
+            "uuid": "2cb2c321-3cf2-55fe-a125-ef688ed6f107",
+            "title": "VA-01: Is phishing-resistant multi-factor authentication enforced for every workforce login to production systems?",
+            "description": "Gate status insufficient_evidence for IA-2(1), IA-2(2), IA-2(8).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-01"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ia-2.1_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "12bdb088-cfa8-59b7-afe4-eee6330fb264"
+              }
+            ]
+          },
+          {
+            "uuid": "3ed99bdd-0409-5dea-ab78-f58d11de4711",
+            "title": "VA-02: Are privileged and production access rights recertified by a named owner at least quarterly?",
+            "description": "Gate status insufficient_evidence for AC-2, AC-6(7).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-02"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ac-2_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "d40a397e-37d3-5a28-aac0-be066f89cec4"
+              }
+            ]
+          },
+          {
+            "uuid": "71a89c48-58be-5f8f-8334-0e177956b13a",
+            "title": "VA-03: Is access revoked for departing workers within one business day of termination?",
+            "description": "Gate status met for AC-2(3), PS-4.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-03"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ac-2.3_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "0342bb82-bd30-57e0-98e2-bf18fe8131a0"
+              }
+            ]
+          },
+          {
+            "uuid": "34e90322-8ddd-5815-882d-1ddbb119740a",
+            "title": "VA-04: Is privileged access granted just-in-time under least privilege rather than held as standing administrator rights?",
+            "description": "Gate status insufficient_evidence for AC-6, AC-6(5).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-04"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ac-6_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "b648733b-f093-5186-a2ef-d5093ff2fa54"
+              }
+            ]
+          },
+          {
+            "uuid": "d3a3e65c-ab0a-5c02-8e8b-e01a6c167b0c",
+            "title": "VA-05: Do all workforce applications authenticate through a central identity provider using SAML or OIDC federation?",
+            "description": "Gate status met for IA-2, IA-8, IA-13.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-05"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ia-2_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "c731d588-85b6-5da9-9e7b-1d2b0548019c"
+              }
+            ]
+          },
+          {
+            "uuid": "f9698023-233e-567c-afba-5ee803d1acf4",
+            "title": "VA-06: Is customer data encrypted at rest with AES-256 or stronger in every production datastore?",
+            "description": "Gate status insufficient_evidence for SC-28, SC-28(1).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-06"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sc-28_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "100d6b1e-9bc7-58bc-af96-d7c17ed28bd2"
+              }
+            ]
+          },
+          {
+            "uuid": "f736a355-18cf-5333-aeae-faf308aee2ba",
+            "title": "VA-07: Is all customer data encrypted in transit with TLS 1.2 or later, including internal service traffic?",
+            "description": "Gate status met for SC-8, SC-8(1).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-07"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sc-8_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "884d15e5-16ad-522b-856a-bf39d0129bc9"
+              }
+            ]
+          },
+          {
+            "uuid": "7e8d5025-d5b6-51f1-aea0-107cb017ed23",
+            "title": "VA-08: Are encryption keys held in a managed KMS or HSM with documented rotation?",
+            "description": "Gate status met for SC-12, SC-12(1).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-08"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sc-12_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "f1795f89-b8f7-5ae0-a47a-ac919aff0c20"
+              }
+            ]
+          },
+          {
+            "uuid": "f80b0011-4716-5cba-b4b2-8717f80357ce",
+            "title": "VA-09: Can customers supply and revoke their own encryption keys for their tenant data?",
+            "description": "Gate status insufficient_evidence for SC-12, SC-13.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-09"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sc-12_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "f5fb1fea-de6e-5d5c-a9d1-2aaa4ccd5118"
+              }
+            ]
+          },
+          {
+            "uuid": "747b57cd-aad5-529f-9c70-eb86e64c15fd",
+            "title": "VA-10: Are FIPS 140-validated cryptographic modules used for production encryption?",
+            "description": "Gate status met for SC-13.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-10"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sc-13_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "0fb5f635-45b9-5318-a251-d236e7c1db3b"
+              }
+            ]
+          },
+          {
+            "uuid": "64ef05ba-e0f8-50de-a9d5-706d5e4079f8",
+            "title": "VA-11: Are security logs centralized and retained for at least 12 months?",
+            "description": "Gate status met for AU-2, AU-11, AU-12.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-11"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "au-2_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "4715303d-d026-5d0f-9f62-31cb40f5491e"
+              }
+            ]
+          },
+          {
+            "uuid": "9783fdad-95f3-57b9-b7d2-5832e5617a17",
+            "title": "VA-12: Is security monitoring staffed 24x7 with documented alert triage?",
+            "description": "Gate status insufficient_evidence for AU-6, SI-4.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-12"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "au-6_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "5ca1ddf4-c93a-57ed-8ba9-114035dc2aaf"
+              }
+            ]
+          },
+          {
+            "uuid": "8b143147-46ce-5932-a024-a1a9c0addd3c",
+            "title": "VA-13: Is there a documented incident response plan that has been exercised in the last 12 months?",
+            "description": "Gate status insufficient_evidence for IR-3, IR-8.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-13"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ir-3_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "946d98fd-5c27-5f79-a576-947eab4eaa02"
+              }
+            ]
+          },
+          {
+            "uuid": "35d482b9-0fde-5295-b075-9d3681fbfdae",
+            "title": "VA-14: Will the vendor notify affected customers of a confirmed security breach within 72 hours?",
+            "description": "Gate status met for IR-6.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-14"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ir-6_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "4113e979-7937-56b1-a162-fc3b6b3e17d4"
+              }
+            ]
+          },
+          {
+            "uuid": "acb017c6-b352-5423-87c3-60a7e4b4e50e",
+            "title": "VA-15: Are audit logs protected against tampering, for example with immutable or write-once storage?",
+            "description": "Gate status partial for AU-9, AU-9(2).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-15"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "partial"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "au-9_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "9998b93f-f25a-54a7-82ec-e7df1cd17d20"
+              }
+            ]
+          },
+          {
+            "uuid": "3aa936f2-d508-5574-bd38-1f05da13780d",
+            "title": "VA-16: Are authenticated vulnerability scans run at least weekly across production hosts and images?",
+            "description": "Gate status not_met for RA-5, RA-5(5).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-16"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "not_met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ra-5_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "49f3eb49-7ca3-58d4-86b4-e27fe6b89fcf"
+              }
+            ]
+          },
+          {
+            "uuid": "83201f68-ec6c-54b6-8f2b-0359b4027bbf",
+            "title": "VA-17: Are critical vulnerabilities remediated within 15 days of discovery?",
+            "description": "Gate status insufficient_evidence for SI-2, RA-5.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-17"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "si-2_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "0cbc371d-3110-5d13-998f-2eadfbe0ede7"
+              }
+            ]
+          },
+          {
+            "uuid": "3ae10568-d96a-586b-8e5f-db6d8dfd608f",
+            "title": "VA-18: Is an independent third-party penetration test performed at least annually?",
+            "description": "Gate status not_met for CA-8, CA-8(1).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-18"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "not_met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ca-8_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "2451a095-d761-5f16-b2d6-a66ab8826311"
+              }
+            ]
+          },
+          {
+            "uuid": "6b48dcfd-883c-55b3-b8d6-fcfaa7fd5c65",
+            "title": "VA-19: Are penetration test findings tracked to closure and verified by retest?",
+            "description": "Gate status met for CA-5, CA-8.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-19"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ca-5_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "3f147546-9e56-5b1d-8308-ff6d0038751c"
+              }
+            ]
+          },
+          {
+            "uuid": "8b88f71e-1337-5fe9-bfb3-908fb9e848a3",
+            "title": "VA-20: Are production systems built from hardened configuration baselines with drift detection?",
+            "description": "Gate status partial for CM-2, CM-6.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-20"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "partial"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "cm-2_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "8165b376-a634-577a-ac6e-a0866cd82263"
+              }
+            ]
+          },
+          {
+            "uuid": "9ffdb5c0-507a-5af3-9a85-28b06ed3b717",
+            "title": "VA-21: Are encrypted recovery copies of customer data kept in a separate account or region with deletion protection?",
+            "description": "Gate status met for CP-9, CP-9(8).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-21"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "cp-9_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "bf84eee8-97cd-55b5-8adb-72555f2622d6"
+              }
+            ]
+          },
+          {
+            "uuid": "27fa4e51-afe3-50c4-8d18-33d8c857e8df",
+            "title": "VA-22: Are restores from recovery copies tested at least twice a year with recorded results?",
+            "description": "Gate status insufficient_evidence for CP-4, CP-9(1).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-22"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "cp-4_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "325ce98a-19e1-5f7f-a26a-65eb6a0788ce"
+              }
+            ]
+          },
+          {
+            "uuid": "7a085946-5b59-5dd5-a142-2675052b0416",
+            "title": "VA-23: Does a business continuity plan define recovery time and recovery point objectives for the service?",
+            "description": "Gate status not_met for CP-2, CP-10.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-23"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "not_met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "cp-2_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "710e7ff6-6327-5c97-ad41-f636e9c88fee"
+              }
+            ]
+          },
+          {
+            "uuid": "5dcebb44-7038-5220-9a42-3b256f4b3391",
+            "title": "VA-24: Can the service fail over to an alternate processing region?",
+            "description": "Gate status met for CP-6, CP-7.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-24"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "cp-6_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "04fabd80-964b-5f51-96d8-98df651ae343"
+              }
+            ]
+          },
+          {
+            "uuid": "95f039e4-5d1a-5f97-98c4-8fe3a56e09be",
+            "title": "VA-25: Is a business impact analysis performed and refreshed annually?",
+            "description": "Gate status met for CP-2(8), RA-9.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-25"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "cp-2.8_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "294927ed-df5e-5e4a-b177-7fe46f4570b3"
+              }
+            ]
+          },
+          {
+            "uuid": "5ea724b9-02ec-5cda-8266-9fc9f492b0b9",
+            "title": "VA-26: Is a software bill of materials produced for every release and available to customers on request?",
+            "description": "Gate status not_met for CM-8, SR-4.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-26"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "not_met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "cm-8_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "4c3b1f22-4b52-545d-b1fc-0c48b19f7c75"
+              }
+            ]
+          },
+          {
+            "uuid": "0055ed96-53b6-5a66-bca4-79898a61d374",
+            "title": "VA-27: Are third-party dependencies scanned for known vulnerabilities before merge?",
+            "description": "Gate status met for SA-11, RA-5.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-27"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sa-11_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "7820479b-b9c9-5c9c-9cae-74b5bfc8c550"
+              }
+            ]
+          },
+          {
+            "uuid": "1cb9cb15-bdb6-512b-b153-abe63c831123",
+            "title": "VA-28: Are build artifacts signed with verifiable provenance before deployment?",
+            "description": "Gate status partial for SI-7(15), SR-4.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-28"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "partial"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "si-7.15_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "223669a5-a4d3-5a0b-bddd-12eb6bfa21b4"
+              }
+            ]
+          },
+          {
+            "uuid": "cc161458-8b04-5b89-a0fa-857feecb49ed",
+            "title": "VA-29: Do production changes require peer review and recorded approval before deployment?",
+            "description": "Gate status met for CM-3, SA-10.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-29"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "cm-3_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "a3cd9ef0-53e9-5b3d-ae90-231a03b65da6"
+              }
+            ]
+          },
+          {
+            "uuid": "8225fa90-0cfe-519c-b01f-16431453f353",
+            "title": "VA-30: Does the vendor follow a secure development lifecycle including threat modeling and developer training?",
+            "description": "Gate status met for SA-8, SA-15, AT-3.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-30"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sa-8_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "edeb9836-16ae-514d-9343-81c47e7b516d"
+              }
+            ]
+          },
+          {
+            "uuid": "c839eb2a-3e97-5f6b-bcc3-e8a2e809c4fe",
+            "title": "VA-31: Does the vendor publish a current subprocessor list and give advance notice of changes?",
+            "description": "Gate status met for SA-9, SR-6.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-31"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sa-9_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "043de0c3-2114-5989-ae12-b4987335f2d0"
+              }
+            ]
+          },
+          {
+            "uuid": "ecfa8e5a-5f67-5753-a46b-f69b4e82565c",
+            "title": "VA-32: Is customer data deleted within a defined period after contract termination?",
+            "description": "Gate status not_met for SI-12, MP-6.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-32"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "not_met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "si-12_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "7cd59bd7-ab42-58b8-87bf-62592c98c539"
+              }
+            ]
+          },
+          {
+            "uuid": "049d075e-7ea6-57d3-9bd7-967cd13ee93f",
+            "title": "VA-33: Is customer data classified and handled according to a written data classification standard?",
+            "description": "Gate status partial for RA-2.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-33"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "partial"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ra-2_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "41a4ed8b-f35d-5244-93c4-2ba89e30849a"
+              }
+            ]
+          },
+          {
+            "uuid": "327e9d50-e2ff-5d70-b046-df409944c4d5",
+            "title": "VA-34: Are contractual data residency commitments made and enforced for customer data?",
+            "description": "Gate status met for SA-9(5).",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-34"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sa-9.5_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "73e73677-3b63-5fc7-b81b-f54d1fa5e13b"
+              }
+            ]
+          },
+          {
+            "uuid": "aaa90b69-4b07-55e9-bde8-dcf707112b86",
+            "title": "VA-35: Does the vendor assess the security of its own critical suppliers?",
+            "description": "Gate status partial for SR-6, SA-9.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-35"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "partial"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "human_review"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "sr-6_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "f959b979-0e73-5403-9f50-a6e3d55d159a"
+              }
+            ]
+          },
+          {
+            "uuid": "b28c6fcb-6968-5fe3-b15e-105679898980",
+            "title": "VA-36: Does the vendor maintain an inventory of AI systems with documented intended use?",
+            "description": "Gate status met for CM-8, PM-5.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-36"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "cm-8_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "9e349429-59b7-5b62-b371-bb9d0a11e968"
+              }
+            ]
+          },
+          {
+            "uuid": "0472be4e-2ee1-5595-9331-18812da1da6c",
+            "title": "VA-37: Is customer data excluded from model training unless the customer opts in?",
+            "description": "Gate status met for PT-2, PT-3, AC-23.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-37"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "pt-2_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "8690c8f3-24b4-5cce-9ad1-2198edd30b04"
+              }
+            ]
+          },
+          {
+            "uuid": "5d99b327-bc12-5dc6-9089-a14ab3d0b5c2",
+            "title": "VA-38: Are AI features tested against prompt injection and adversarial inputs before release?",
+            "description": "Gate status met for SI-10, SA-11, CA-8.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-38"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "si-10_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "f54a2c87-988d-5840-b041-71ea8d49a15f"
+              }
+            ]
+          },
+          {
+            "uuid": "22a06421-a46b-5b96-b6b1-adb920798172",
+            "title": "VA-39: Has the vendor performed an AI impact assessment covering affected users and misuse?",
+            "description": "Gate status insufficient_evidence for RA-3, RA-8.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-39"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient_evidence"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "insufficient"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "ra-3_obj",
+              "status": {
+                "state": "not-satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "0fe4d23e-c5f9-5cf1-812f-96fe56cd40bc"
+              }
+            ]
+          },
+          {
+            "uuid": "392f15fd-8e5b-59d8-a3c2-19b5d796f164",
+            "title": "VA-40: Are AI-generated outputs disclosed to users and subject to human review for consequential decisions?",
+            "description": "Gate status met for PT-5, SA-8.",
+            "props": [
+              {
+                "name": "question-id",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "VA-40"
+              },
+              {
+                "name": "status",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "met"
+              },
+              {
+                "name": "bucket",
+                "ns": "https://vendoraudit.invalid/ns/oscal",
+                "value": "exact_match"
+              }
+            ],
+            "target": {
+              "type": "objective-id",
+              "target-id": "pt-5_obj",
+              "status": {
+                "state": "satisfied"
+              }
+            },
+            "related-observations": [
+              {
+                "observation-uuid": "14b9300c-a5a5-5c61-bf90-6e4d7e64363c"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

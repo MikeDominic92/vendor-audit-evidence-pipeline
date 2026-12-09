@@ -1,0 +1,27 @@
+name: Link check
+
+on:
+  schedule:
+    - cron: "17 6 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live-url:
+    name: Logged-out HTTP 200 on the deployed browser build
+    runs-on: ubuntu-latest
+    env:
+      LIVE_URL: ${{ vars.LIVE_URL }}
+    steps:
+      - name: Skip until a deployment URL is configured
+        if: env.LIVE_URL == ''
+        run: echo "Repository variable LIVE_URL is not set; nothing to probe."
+      - name: Probe
+        if: env.LIVE_URL != ''
+        run: |
+          out=$(curl -sS -o /dev/null -w '%{http_code} %{redirect_url}' "$LIVE_URL")
+          echo "$out"
+          test "$out" = "200 "
+          if curl -sSI "$LIVE_URL" | grep -qi '^x-robots-tag:.*noindex'; then echo "noindex header present"; exit 1; fi

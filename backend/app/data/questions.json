@@ -1,0 +1,927 @@
+[
+  {
+    "id": "VA-01",
+    "domain": "Identity & Access",
+    "question": "Is phishing-resistant multi-factor authentication enforced for every workforce login to production systems?",
+    "weight": 5,
+    "critical": true,
+    "nist_800_53": [
+      "IA-2(1)",
+      "IA-2(2)",
+      "IA-2(8)"
+    ],
+    "nist_csf_2": [
+      "PR.AA-03"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "phishing-resistant",
+      "multi-factor authentication",
+      "FIDO2"
+    ]
+  },
+  {
+    "id": "VA-02",
+    "domain": "Identity & Access",
+    "question": "Are privileged and production access rights recertified by a named owner at least quarterly?",
+    "weight": 4,
+    "critical": false,
+    "nist_800_53": [
+      "AC-2",
+      "AC-6(7)"
+    ],
+    "nist_csf_2": [
+      "PR.AA-05"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "access review",
+      "recertification",
+      "recertified"
+    ]
+  },
+  {
+    "id": "VA-03",
+    "domain": "Identity & Access",
+    "question": "Is access revoked for departing workers within one business day of termination?",
+    "weight": 4,
+    "critical": true,
+    "nist_800_53": [
+      "AC-2(3)",
+      "PS-4"
+    ],
+    "nist_csf_2": [
+      "PR.AA-01"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "deprovision",
+      "access is revoked",
+      "termination"
+    ]
+  },
+  {
+    "id": "VA-04",
+    "domain": "Identity & Access",
+    "question": "Is privileged access granted just-in-time under least privilege rather than held as standing administrator rights?",
+    "weight": 4,
+    "critical": false,
+    "nist_800_53": [
+      "AC-6",
+      "AC-6(5)"
+    ],
+    "nist_csf_2": [
+      "PR.AA-05"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "least privilege",
+      "just-in-time",
+      "privileged access"
+    ]
+  },
+  {
+    "id": "VA-05",
+    "domain": "Identity & Access",
+    "question": "Do all workforce applications authenticate through a central identity provider using SAML or OIDC federation?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "IA-2",
+      "IA-8",
+      "IA-13"
+    ],
+    "nist_csf_2": [
+      "PR.AA-01",
+      "PR.AA-04"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "identity provider",
+      "single sign-on",
+      "OIDC",
+      "SAML"
+    ]
+  },
+  {
+    "id": "VA-06",
+    "domain": "Encryption & Key Custody",
+    "question": "Is customer data encrypted at rest with AES-256 or stronger in every production datastore?",
+    "weight": 5,
+    "critical": true,
+    "nist_800_53": [
+      "SC-28",
+      "SC-28(1)"
+    ],
+    "nist_csf_2": [
+      "PR.DS-01"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "encrypted at rest",
+      "AES-256"
+    ]
+  },
+  {
+    "id": "VA-07",
+    "domain": "Encryption & Key Custody",
+    "question": "Is all customer data encrypted in transit with TLS 1.2 or later, including internal service traffic?",
+    "weight": 4,
+    "critical": true,
+    "nist_800_53": [
+      "SC-8",
+      "SC-8(1)"
+    ],
+    "nist_csf_2": [
+      "PR.DS-02"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "TLS 1.2",
+      "TLS 1.3",
+      "encrypted in transit"
+    ]
+  },
+  {
+    "id": "VA-08",
+    "domain": "Encryption & Key Custody",
+    "question": "Are encryption keys held in a managed KMS or HSM with documented rotation?",
+    "weight": 4,
+    "critical": false,
+    "nist_800_53": [
+      "SC-12",
+      "SC-12(1)"
+    ],
+    "nist_csf_2": [
+      "PR.DS-01"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "key management",
+      "key rotation",
+      "hardware security module"
+    ]
+  },
+  {
+    "id": "VA-09",
+    "domain": "Encryption & Key Custody",
+    "question": "Can customers supply and revoke their own encryption keys for their tenant data?",
+    "weight": 2,
+    "critical": false,
+    "nist_800_53": [
+      "SC-12",
+      "SC-13"
+    ],
+    "nist_csf_2": [
+      "PR.DS-01"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "customer-managed keys",
+      "bring your own key"
+    ]
+  },
+  {
+    "id": "VA-10",
+    "domain": "Encryption & Key Custody",
+    "question": "Are FIPS 140-validated cryptographic modules used for production encryption?",
+    "weight": 2,
+    "critical": false,
+    "nist_800_53": [
+      "SC-13"
+    ],
+    "nist_csf_2": [
+      "PR.DS-01",
+      "PR.DS-02"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "FIPS 140",
+      "validated cryptographic module"
+    ]
+  },
+  {
+    "id": "VA-11",
+    "domain": "Logging & Incident Response",
+    "question": "Are security logs centralized and retained for at least 12 months?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "AU-2",
+      "AU-11",
+      "AU-12"
+    ],
+    "nist_csf_2": [
+      "PR.PS-04"
+    ],
+    "soc2_tsc": [
+      "CC7"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "centralized logging",
+      "log retention",
+      "SIEM"
+    ]
+  },
+  {
+    "id": "VA-12",
+    "domain": "Logging & Incident Response",
+    "question": "Is security monitoring staffed 24x7 with documented alert triage?",
+    "weight": 4,
+    "critical": false,
+    "nist_800_53": [
+      "AU-6",
+      "SI-4"
+    ],
+    "nist_csf_2": [
+      "DE.CM-01",
+      "DE.AE-02"
+    ],
+    "soc2_tsc": [
+      "CC7"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "24x7",
+      "security monitoring",
+      "alert triage"
+    ]
+  },
+  {
+    "id": "VA-13",
+    "domain": "Logging & Incident Response",
+    "question": "Is there a documented incident response plan that has been exercised in the last 12 months?",
+    "weight": 5,
+    "critical": true,
+    "nist_800_53": [
+      "IR-3",
+      "IR-8"
+    ],
+    "nist_csf_2": [
+      "RS.MA-01",
+      "ID.IM-04"
+    ],
+    "soc2_tsc": [
+      "CC7"
+    ],
+    "iso_42001": "Clause 10.2 (indirect)",
+    "required_evidence_phrases": [
+      "incident response plan",
+      "tabletop exercise"
+    ]
+  },
+  {
+    "id": "VA-14",
+    "domain": "Logging & Incident Response",
+    "question": "Will the vendor notify affected customers of a confirmed security breach within 72 hours?",
+    "weight": 5,
+    "critical": true,
+    "nist_800_53": [
+      "IR-6"
+    ],
+    "nist_csf_2": [
+      "RS.CO-02"
+    ],
+    "soc2_tsc": [
+      "CC2",
+      "CC7"
+    ],
+    "iso_42001": "Clause 7.4 (indirect)",
+    "required_evidence_phrases": [
+      "notify affected customers",
+      "breach notification",
+      "72 hours"
+    ]
+  },
+  {
+    "id": "VA-15",
+    "domain": "Logging & Incident Response",
+    "question": "Are audit logs protected against tampering, for example with immutable or write-once storage?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "AU-9",
+      "AU-9(2)"
+    ],
+    "nist_csf_2": [
+      "PR.PS-04"
+    ],
+    "soc2_tsc": [
+      "CC7"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "immutable",
+      "write-once",
+      "tamper"
+    ]
+  },
+  {
+    "id": "VA-16",
+    "domain": "Vulnerability & Patch Hygiene",
+    "question": "Are authenticated vulnerability scans run at least weekly across production hosts and images?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "RA-5",
+      "RA-5(5)"
+    ],
+    "nist_csf_2": [
+      "ID.RA-01"
+    ],
+    "soc2_tsc": [
+      "CC7"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "vulnerability scan",
+      "authenticated scan"
+    ]
+  },
+  {
+    "id": "VA-17",
+    "domain": "Vulnerability & Patch Hygiene",
+    "question": "Are critical vulnerabilities remediated within 15 days of discovery?",
+    "weight": 5,
+    "critical": true,
+    "nist_800_53": [
+      "SI-2",
+      "RA-5"
+    ],
+    "nist_csf_2": [
+      "PR.PS-02",
+      "ID.RA-06"
+    ],
+    "soc2_tsc": [
+      "CC7"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "critical vulnerabilities",
+      "remediation SLA",
+      "patched within"
+    ]
+  },
+  {
+    "id": "VA-18",
+    "domain": "Vulnerability & Patch Hygiene",
+    "question": "Is an independent third-party penetration test performed at least annually?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "CA-8",
+      "CA-8(1)"
+    ],
+    "nist_csf_2": [
+      "ID.IM-02"
+    ],
+    "soc2_tsc": [
+      "CC4"
+    ],
+    "iso_42001": "Clause 9.2 (indirect)",
+    "required_evidence_phrases": [
+      "penetration test"
+    ]
+  },
+  {
+    "id": "VA-19",
+    "domain": "Vulnerability & Patch Hygiene",
+    "question": "Are penetration test findings tracked to closure and verified by retest?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "CA-5",
+      "CA-8"
+    ],
+    "nist_csf_2": [
+      "ID.IM-02",
+      "ID.RA-06"
+    ],
+    "soc2_tsc": [
+      "CC4"
+    ],
+    "iso_42001": "Clause 10.2 (indirect)",
+    "required_evidence_phrases": [
+      "retest",
+      "remediated",
+      "findings were closed"
+    ]
+  },
+  {
+    "id": "VA-20",
+    "domain": "Vulnerability & Patch Hygiene",
+    "question": "Are production systems built from hardened configuration baselines with drift detection?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "CM-2",
+      "CM-6"
+    ],
+    "nist_csf_2": [
+      "PR.PS-01"
+    ],
+    "soc2_tsc": [
+      "CC7",
+      "CC8"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "configuration baseline",
+      "CIS Benchmark",
+      "hardening"
+    ]
+  },
+  {
+    "id": "VA-21",
+    "domain": "Business Continuity & Recovery Copies",
+    "question": "Are encrypted recovery copies of customer data kept in a separate account or region with deletion protection?",
+    "weight": 4,
+    "critical": false,
+    "nist_800_53": [
+      "CP-9",
+      "CP-9(8)"
+    ],
+    "nist_csf_2": [
+      "PR.DS-11"
+    ],
+    "soc2_tsc": [
+      "CC7"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "recovery copies",
+      "snapshots",
+      "replicated"
+    ]
+  },
+  {
+    "id": "VA-22",
+    "domain": "Business Continuity & Recovery Copies",
+    "question": "Are restores from recovery copies tested at least twice a year with recorded results?",
+    "weight": 4,
+    "critical": true,
+    "nist_800_53": [
+      "CP-4",
+      "CP-9(1)"
+    ],
+    "nist_csf_2": [
+      "RC.RP-03",
+      "PR.DS-11"
+    ],
+    "soc2_tsc": [
+      "CC7"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "restore test",
+      "restoration test"
+    ]
+  },
+  {
+    "id": "VA-23",
+    "domain": "Business Continuity & Recovery Copies",
+    "question": "Does a business continuity plan define recovery time and recovery point objectives for the service?",
+    "weight": 4,
+    "critical": true,
+    "nist_800_53": [
+      "CP-2",
+      "CP-10"
+    ],
+    "nist_csf_2": [
+      "RC.RP-01",
+      "GV.OC-04"
+    ],
+    "soc2_tsc": [
+      "CC9"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "recovery time objective",
+      "recovery point objective",
+      "RTO"
+    ]
+  },
+  {
+    "id": "VA-24",
+    "domain": "Business Continuity & Recovery Copies",
+    "question": "Can the service fail over to an alternate processing region?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "CP-6",
+      "CP-7"
+    ],
+    "nist_csf_2": [
+      "PR.IR-03"
+    ],
+    "soc2_tsc": [
+      "CC9"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "secondary region",
+      "alternate processing",
+      "failover"
+    ]
+  },
+  {
+    "id": "VA-25",
+    "domain": "Business Continuity & Recovery Copies",
+    "question": "Is a business impact analysis performed and refreshed annually?",
+    "weight": 2,
+    "critical": false,
+    "nist_800_53": [
+      "CP-2(8)",
+      "RA-9"
+    ],
+    "nist_csf_2": [
+      "GV.OC-04",
+      "ID.RA-04"
+    ],
+    "soc2_tsc": [
+      "CC9"
+    ],
+    "iso_42001": "Clause 6.1 (indirect)",
+    "required_evidence_phrases": [
+      "business impact analysis"
+    ]
+  },
+  {
+    "id": "VA-26",
+    "domain": "Software Supply Chain",
+    "question": "Is a software bill of materials produced for every release and available to customers on request?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "CM-8",
+      "SR-4"
+    ],
+    "nist_csf_2": [
+      "ID.AM-02"
+    ],
+    "soc2_tsc": [
+      "CC8"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "software bill of materials",
+      "SBOM"
+    ]
+  },
+  {
+    "id": "VA-27",
+    "domain": "Software Supply Chain",
+    "question": "Are third-party dependencies scanned for known vulnerabilities before merge?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "SA-11",
+      "RA-5"
+    ],
+    "nist_csf_2": [
+      "ID.RA-01"
+    ],
+    "soc2_tsc": [
+      "CC8"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "dependency scanning",
+      "software composition analysis"
+    ]
+  },
+  {
+    "id": "VA-28",
+    "domain": "Software Supply Chain",
+    "question": "Are build artifacts signed with verifiable provenance before deployment?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "SI-7(15)",
+      "SR-4"
+    ],
+    "nist_csf_2": [
+      "PR.PS-06",
+      "ID.RA-09"
+    ],
+    "soc2_tsc": [
+      "CC8"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "signed",
+      "provenance",
+      "SLSA"
+    ]
+  },
+  {
+    "id": "VA-29",
+    "domain": "Software Supply Chain",
+    "question": "Do production changes require peer review and recorded approval before deployment?",
+    "weight": 5,
+    "critical": true,
+    "nist_800_53": [
+      "CM-3",
+      "SA-10"
+    ],
+    "nist_csf_2": [
+      "PR.PS-06"
+    ],
+    "soc2_tsc": [
+      "CC8"
+    ],
+    "iso_42001": "Clause 6.3 (indirect)",
+    "required_evidence_phrases": [
+      "peer review",
+      "change approval",
+      "pull request"
+    ]
+  },
+  {
+    "id": "VA-30",
+    "domain": "Software Supply Chain",
+    "question": "Does the vendor follow a secure development lifecycle including threat modeling and developer training?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "SA-8",
+      "SA-15",
+      "AT-3"
+    ],
+    "nist_csf_2": [
+      "PR.PS-06",
+      "PR.AT-02"
+    ],
+    "soc2_tsc": [
+      "CC8"
+    ],
+    "iso_42001": "Clause 7.2 (indirect)",
+    "required_evidence_phrases": [
+      "secure development",
+      "threat model"
+    ]
+  },
+  {
+    "id": "VA-31",
+    "domain": "Data Governance & Subprocessors",
+    "question": "Does the vendor publish a current subprocessor list and give advance notice of changes?",
+    "weight": 4,
+    "critical": true,
+    "nist_800_53": [
+      "SA-9",
+      "SR-6"
+    ],
+    "nist_csf_2": [
+      "GV.SC-04",
+      "ID.AM-04"
+    ],
+    "soc2_tsc": [
+      "CC9"
+    ],
+    "iso_42001": "A.10 (partial reuse)",
+    "required_evidence_phrases": [
+      "subprocessor"
+    ]
+  },
+  {
+    "id": "VA-32",
+    "domain": "Data Governance & Subprocessors",
+    "question": "Is customer data deleted within a defined period after contract termination?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "SI-12",
+      "MP-6"
+    ],
+    "nist_csf_2": [
+      "ID.AM-08"
+    ],
+    "soc2_tsc": [
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "deleted within",
+      "data deletion",
+      "retention schedule"
+    ]
+  },
+  {
+    "id": "VA-33",
+    "domain": "Data Governance & Subprocessors",
+    "question": "Is customer data classified and handled according to a written data classification standard?",
+    "weight": 2,
+    "critical": false,
+    "nist_800_53": [
+      "RA-2"
+    ],
+    "nist_csf_2": [
+      "ID.AM-05",
+      "ID.AM-07"
+    ],
+    "soc2_tsc": [
+      "CC2",
+      "CC6"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "data classification"
+    ]
+  },
+  {
+    "id": "VA-34",
+    "domain": "Data Governance & Subprocessors",
+    "question": "Are contractual data residency commitments made and enforced for customer data?",
+    "weight": 2,
+    "critical": false,
+    "nist_800_53": [
+      "SA-9(5)"
+    ],
+    "nist_csf_2": [
+      "GV.OC-03"
+    ],
+    "soc2_tsc": [
+      "CC2"
+    ],
+    "iso_42001": "None (SOC 2 gap)",
+    "required_evidence_phrases": [
+      "data residency",
+      "hosted exclusively in"
+    ]
+  },
+  {
+    "id": "VA-35",
+    "domain": "Data Governance & Subprocessors",
+    "question": "Does the vendor assess the security of its own critical suppliers?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "SR-6",
+      "SA-9"
+    ],
+    "nist_csf_2": [
+      "GV.SC-07",
+      "ID.RA-10"
+    ],
+    "soc2_tsc": [
+      "CC9"
+    ],
+    "iso_42001": "A.10 (partial reuse)",
+    "required_evidence_phrases": [
+      "supplier assessment",
+      "vendor risk assessment",
+      "fourth-party"
+    ]
+  },
+  {
+    "id": "VA-36",
+    "domain": "AI Model Governance",
+    "question": "Does the vendor maintain an inventory of AI systems with documented intended use?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "CM-8",
+      "PM-5"
+    ],
+    "nist_csf_2": [
+      "ID.AM-02"
+    ],
+    "soc2_tsc": [
+      "CC2"
+    ],
+    "iso_42001": "A.6 (no SOC 2 reuse)",
+    "required_evidence_phrases": [
+      "AI system inventory",
+      "model inventory",
+      "intended use"
+    ]
+  },
+  {
+    "id": "VA-37",
+    "domain": "AI Model Governance",
+    "question": "Is customer data excluded from model training unless the customer opts in?",
+    "weight": 5,
+    "critical": true,
+    "nist_800_53": [
+      "PT-2",
+      "PT-3",
+      "AC-23"
+    ],
+    "nist_csf_2": [
+      "GV.PO-01",
+      "PR.DS-10"
+    ],
+    "soc2_tsc": [
+      "CC2",
+      "CC6"
+    ],
+    "iso_42001": "A.7 (no SOC 2 reuse)",
+    "required_evidence_phrases": [
+      "model training",
+      "training data",
+      "opt-in"
+    ]
+  },
+  {
+    "id": "VA-38",
+    "domain": "AI Model Governance",
+    "question": "Are AI features tested against prompt injection and adversarial inputs before release?",
+    "weight": 4,
+    "critical": false,
+    "nist_800_53": [
+      "SI-10",
+      "SA-11",
+      "CA-8"
+    ],
+    "nist_csf_2": [
+      "ID.RA-01",
+      "DE.CM-09"
+    ],
+    "soc2_tsc": [
+      "CC7",
+      "CC8"
+    ],
+    "iso_42001": "A.6 (no SOC 2 reuse)",
+    "required_evidence_phrases": [
+      "prompt injection",
+      "adversarial testing",
+      "red team"
+    ]
+  },
+  {
+    "id": "VA-39",
+    "domain": "AI Model Governance",
+    "question": "Has the vendor performed an AI impact assessment covering affected users and misuse?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "RA-3",
+      "RA-8"
+    ],
+    "nist_csf_2": [
+      "ID.RA-04"
+    ],
+    "soc2_tsc": [
+      "CC3"
+    ],
+    "iso_42001": "A.5 (no SOC 2 reuse)",
+    "required_evidence_phrases": [
+      "impact assessment"
+    ]
+  },
+  {
+    "id": "VA-40",
+    "domain": "AI Model Governance",
+    "question": "Are AI-generated outputs disclosed to users and subject to human review for consequential decisions?",
+    "weight": 3,
+    "critical": false,
+    "nist_800_53": [
+      "PT-5",
+      "SA-8"
+    ],
+    "nist_csf_2": [
+      "GV.OC-03",
+      "GV.RR-02"
+    ],
+    "soc2_tsc": [
+      "CC2"
+    ],
+    "iso_42001": "A.8 and A.9 (no SOC 2 reuse)",
+    "required_evidence_phrases": [
+      "human review",
+      "human oversight",
+      "disclosed to users"
+    ]
+  }
+]
