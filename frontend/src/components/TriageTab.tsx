@@ -44,6 +44,16 @@ export function TriageTab(p: Props) {
   const previewRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLElement>(null);
 
+  // Open each exhibit on its first met quote, starting one paragraph earlier for lead-in context.
+  useEffect(() => {
+    const box = previewRef.current;
+    const first = box?.querySelector<HTMLElement>('mark.mark-met') ?? box?.querySelector<HTMLElement>('mark');
+    if (!box || !first) return;
+    const para = first.closest('p');
+    const anchor = para?.previousElementSibling ?? para ?? first;
+    box.scrollTop = Math.max(0, anchor.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8);
+  }, [p.packet.packet_id, p.activeDoc]);
+
   useEffect(() => {
     if (!jump) return;
     const el = previewRef.current?.querySelector<HTMLElement>(`#mark-${jump.qid}`);
@@ -130,7 +140,7 @@ export function TriageTab(p: Props) {
               {p.review.quarantine.map((q) => (
                 <li key={`${q.doc}-${q.line_index}`}>
                   <span className="mono q-where">{DOC_TITLE[q.doc as DocKey]} · line {q.line_index + 1}</span>
-                  <span className="neutralized">Neutralized directive <code className="mono directive">{q.directive}</code></span>
+                  <span className="neutralized">Neutralized <code className="mono directive">{q.directive}</code></span>
                 </li>
               ))}
             </ul>

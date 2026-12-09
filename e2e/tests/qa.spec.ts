@@ -132,6 +132,7 @@ test('viewports: axe WCAG 2.2 AA, overflow and screenshots on every tab', async 
     { width: 390, height: 844, theme: 'light', shot: '390x844-light.png' },
     { width: 360, height: 800, theme: 'light', shot: '' },
     { width: 390, height: 844, theme: 'dark', shot: '' },
+    { width: 360, height: 800, theme: 'dark', shot: '' },
   ];
   for (const c of cases) {
     const ctx = await browser.newContext({ viewport: { width: c.width, height: c.height }, deviceScaleFactor: c.width < 500 ? 2 : 1 });
@@ -147,6 +148,14 @@ test('viewports: axe WCAG 2.2 AA, overflow and screenshots on every tab', async 
     if (c.shot) {
       await page.screenshot({ path: `${SHOTS}/${c.shot}` });
       report.screenshots.push(`${SHOTS}/${c.shot}`);
+    }
+    if (c.width === 1440 && c.theme === 'light') {
+      const va03 = page.locator('[data-testid=bucket-exact] .row[data-qid="VA-03"]');
+      await va03.getByRole('button', { name: 'Approve' }).click();
+      await expect(page.getByTestId('stamp-VA-03')).toBeVisible();
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: `${SHOTS}/1440x900-stamped.png` });
+      report.screenshots.push(`${SHOTS}/1440x900-stamped.png`);
     }
     let violations = 0;
     let over = false;
@@ -169,17 +178,21 @@ test('viewports: axe WCAG 2.2 AA, overflow and screenshots on every tab', async 
 
 test('mobile touch targets are at least 44x44 and tabs wrap without overflow', async ({ browser, baseURL }) => {
   const failures: string[] = [];
-  for (const width of [360, 390]) {
+  for (const [width, theme] of [[360, 'light'], [360, 'dark'], [390, 'light'], [390, 'dark']] as const) {
     const ctx = await browser.newContext({ viewport: { width, height: 800 } });
     const page = await ctx.newPage();
     watch(page, baseURL!);
     await page.goto('/');
     await ready(page);
+    if (theme === 'dark') {
+      await page.getByTestId('theme-toggle').click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    }
     const tabbar = await page.evaluate(() => {
       const el = document.querySelector('.folder-tabs') as HTMLElement;
       return { sw: el.scrollWidth, cw: el.clientWidth };
     });
-    if (tabbar.sw > tabbar.cw) failures.push(`${width}: tab bar scrollWidth ${tabbar.sw} > clientWidth ${tabbar.cw}`);
+    if (tabbar.sw > tabbar.cw) failures.push(`${width}-${theme}: tab bar scrollWidth ${tabbar.sw} > clientWidth ${tabbar.cw}`);
     for (const t of TABS) {
       await page.click(`#tab-${t}`);
       const small = await page.evaluate(() => {
@@ -194,8 +207,8 @@ test('mobile touch targets are at least 44x44 and tabs wrap without overflow', a
         });
         return out;
       });
-      failures.push(...small.map((s) => `${width}/${t}: ${s}`));
-      if (await overflow(page)) failures.push(`${width}/${t}: horizontal overflow`);
+      failures.push(...small.map((s) => `${width}-${theme}/${t}: ${s}`));
+      if (await overflow(page)) failures.push(`${width}-${theme}/${t}: horizontal overflow`);
     }
     await ctx.close();
   }
