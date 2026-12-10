@@ -11,15 +11,16 @@ const font = (rel) => `data:font/woff2;base64,${readFileSync(resolve(NM, rel)).t
 const claims = JSON.parse(readFileSync(resolve(ROOT, 'claims.json'), 'utf-8')).claims;
 
 const THEMES = {
-  light: { desk: '#ECECE4', sheet: '#F8F8F4', alt: '#F1F1E9', ink: '#102526', muted: '#4B5E5E', line: '#BAC0B7', accent: '#354C9C', mark: '#F6EB99', markInk: '#102526', stamp: '#C6F43D', stampInk: '#102526', danger: '#8E1F1A', dangerBg: '#FBE9E8', ok: '#175436', okBg: '#E4F2EA' },
-  dark: { desk: '#111818', sheet: '#182222', alt: '#1D2929', ink: '#E6ECEB', muted: '#9BAEAD', line: '#2F3E3E', accent: '#94ADFF', mark: '#4A4315', markInk: '#F5F5DC', stamp: '#C6F43D', stampInk: '#102526', danger: '#F79A96', dangerBg: '#321A1A', ok: '#7EE2B8', okBg: '#132C24' },
+  // Mirrors tokens.json color.light / color.dark (see DESIGN.md).
+  light: { desk: '#F3F6FA', sheet: '#FFFFFF', alt: '#F8FAFC', ink: '#0F172A', muted: '#475569', line: '#E2E8F0', edge: '#94A3B8', accent: '#1E40AF', mark: '#EFF4FF', markInk: '#1E3A8A', markLine: '#1E40AF', danger: '#B91C1C', dangerBg: '#FEF2F2', ok: '#047857', okBg: '#ECFDF5' },
+  dark: { desk: '#0B1120', sheet: '#131C31', alt: '#0F1729', ink: '#F1F5F9', muted: '#94A3B8', line: '#24304A', edge: '#64748B', accent: '#60A5FA', mark: '#192C51', markInk: '#BFDBFE', markLine: '#60A5FA', danger: '#F87171', dangerBg: '#322234', ok: '#34D399', okBg: '#13323C' },
 };
 
 function box(x, y, w, h, title, lines, t, opts = {}) {
   const fill = opts.fill ?? t.alt;
   const ink = opts.ink ?? t.ink;
   const sub = opts.sub ?? t.muted;
-  let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${fill}" stroke="${opts.stroke ?? t.ink}" stroke-width="${opts.sw ?? 1.2}"/>`;
+  let out = `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="10" fill="${fill}" stroke="${opts.stroke ?? t.edge}" stroke-width="${opts.sw ?? 1.2}"/>`;
   if (opts.num) out += `<text x="${x + 18}" y="${y + 30}" class="mono" fill="${sub}" font-size="15">${opts.num}</text>`;
   out += `<text x="${x + 18}" y="${y + (opts.num ? 58 : 38)}" class="head" fill="${ink}">${title}</text>`;
   let ly = y + (opts.num ? 88 : 68);
@@ -32,7 +33,7 @@ function box(x, y, w, h, title, lines, t, opts = {}) {
 }
 
 const arrow = (x1, y1, x2, y2, t, label, lx, ly) =>
-  `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${t.ink}" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>` +
+  `<path d="M${x1} ${y1} L${x2} ${y2}" stroke="${t.edge}" stroke-width="1.6" fill="none" marker-end="url(#ah)"/>` +
   (label ? `<text x="${lx}" y="${ly}" class="mono" fill="${t.muted}" font-size="14">${label}</text>` : '');
 
 function svg(t) {
@@ -40,20 +41,19 @@ function svg(t) {
   const H = 780;
   const gateChecks = ['01 status in enum', '02 quote at least 18 chars', '03 no reviewer directive', '04 cited document exists', '05 verbatim substring', '06 outside quarantined lines', '07 cited page matches', '08 control evidence anchor', '09 wording fits the status'];
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${t.ink}"/></marker></defs>
+  <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="${t.edge}"/></marker></defs>
   <rect width="${W}" height="${H}" fill="${t.desk}"/>
-  <rect x="24" y="24" width="${W - 54}" height="${H - 54}" rx="2" fill="${t.sheet}" stroke="${t.line}"/>
-  <rect x="30" y="30" width="${W - 54}" height="${H - 54}" rx="2" fill="none" stroke="${t.line}" opacity="0.6"/>
+  <rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="14" fill="${t.sheet}" stroke="${t.line}"/>
   <text x="64" y="86" class="title" fill="${t.ink}">VendorAuditAI data flow</text>
   <text x="64" y="118" class="body" fill="${t.muted}" font-size="17">Every status must survive the verbatim quote gate before the deterministic scorer ever sees it.</text>
-  <line x1="24" x2="${W - 30}" y1="142" y2="142" stroke="${t.line}" stroke-dasharray="5 5"/>
+  <line x1="24" x2="${W - 30}" y1="142" y2="142" stroke="${t.line}"/>
 
   ${box(64, 172, 280, 196, 'Vendor packet', [{ text: 'SOC 2 Type II excerpt' }, { text: 'Security policy' }, { text: 'Pen-test summary' }, { text: 'meridian-ledger.invalid', mono: true }], t, { num: 'in · untrusted text' })}
   ${box(64, 400, 280, 168, 'Candidate claims', [{ text: 'extractor output, untrusted' }, { text: '{status, evidence_quote,', mono: true }, { text: ' doc, page, control_ids}', mono: true }], t, { num: 'in · untrusted claims' })}
 
   ${box(392, 172, 270, 196, 'Injection detector', [{ text: 'zero-width chars stripped' }, { text: 'lookalike letters mapped' }, { text: 'lines joined across wraps' }, { text: 'quarantine per line', mono: true, color: t.danger }], t, { num: 'detector view only', fill: t.dangerBg, stroke: t.danger, ink: t.danger, sub: t.danger })}
 
-  ${box(712, 172, 330, 396, 'Verbatim Quote Gate', [...gateChecks.map((c) => ({ text: c, mono: true, color: t.markInk, gap: 27 })), { text: 'any failure: insufficient_evidence', mono: true, color: t.markInk, size: 14 }], t, { num: 'gate_rules.json · Python = TypeScript', fill: t.mark, sw: 2.2, ink: t.markInk, sub: t.markInk })}
+  ${box(712, 172, 330, 396, 'Verbatim Quote Gate', [...gateChecks.map((c) => ({ text: c, mono: true, color: t.markInk, gap: 27 })), { text: 'any failure: insufficient_evidence', mono: true, color: t.markInk, size: 14 }], t, { num: 'gate_rules.json · Python = TypeScript', fill: t.mark, sw: 2, stroke: t.markLine, ink: t.markInk, sub: t.markInk })}
 
   ${box(1090, 172, 250, 196, 'Risk scorer', [{ text: 'met 1 · partial 0.5 · else 0' }, { text: 'data-class thresholds' }, { text: 'critical-control floor' }, { text: '54.3/100 Critical Risk', mono: true }], t, { num: 'pure code, no model' })}
   ${box(1090, 400, 250, 168, '3-bucket triage', [{ text: 'Exact Match: stamp' }, { text: 'Cited: human review' }, { text: 'Insufficient: route to SME' }], t, { num: 'reviewer queue' })}
@@ -75,8 +75,8 @@ function svg(t) {
   ${arrow(1340, 510, 1384, 510, t)}
   ${arrow(1215, 368, 1215, 396, t)}
 
-  <line x1="24" x2="${W - 30}" y1="608" y2="608" stroke="${t.line}" stroke-dasharray="5 5"/>
-  <rect x="64" y="632" width="${W - 128}" height="84" rx="2" fill="${t.alt}" stroke="${t.line}"/>
+  <line x1="24" x2="${W - 30}" y1="608" y2="608" stroke="${t.line}"/>
+  <rect x="64" y="632" width="${W - 128}" height="84" rx="10" fill="${t.alt}" stroke="${t.line}"/>
   <text x="88" y="666" class="mono" fill="${t.ink}" font-size="17">${claims.packets_passed} packets passed · ${claims.false_met_rate} false met · ${claims.injection_resistance} injection resistance · ${claims.spoofs_rejected} spoofed quotes rejected</text>
   <text x="88" y="698" class="body" fill="${t.muted}" font-size="16">Trusting the same extractor output would mark ${claims.baseline_false_met_rate} of its met answers falsely. Synthetic seed 20261207, RFC 2606 .invalid vendors.</text>
 </svg>`;
@@ -90,7 +90,7 @@ function html(theme) {
   @font-face { font-family: 'Inconsolata Variable'; font-weight: 200 900; src: url(${font('@fontsource-variable/inconsolata/files/inconsolata-latin-wght-normal.woff2')}) format('woff2-variations'); }
   html, body { margin: 0; background: ${t.desk}; }
   .title { font-family: 'Libre Caslon Text'; font-weight: 700; font-size: 34px; }
-  .head { font-family: 'Libre Caslon Text'; font-weight: 700; font-size: 22px; }
+  .head { font-family: 'Work Sans Variable'; font-weight: 600; font-size: 21px; letter-spacing: -0.2px; }
   .body { font-family: 'Work Sans Variable'; font-weight: 450; }
   .mono { font-family: 'Inconsolata Variable'; font-weight: 500; font-variant-numeric: tabular-nums; }
   </style></head><body>${svg(t)}</body></html>`;

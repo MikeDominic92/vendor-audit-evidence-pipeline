@@ -1,6 +1,6 @@
 # Focus Profiles
 
-The `?profile=` query parameter changes which dossier tab opens first. It does not change data, scoring or copy, and no organization names or logos are displayed.
+The `?profile=` query parameter changes which workspace section opens first (the Role Focus control in the header sets the same value). It does not change data, scoring or copy, and no organization names or logos are displayed.
 
 | Profile | Query values | Opens on | Emphasis |
 |---|---|---|---|

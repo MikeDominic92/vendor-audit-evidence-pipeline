@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EvalTab } from './components/EvalTab.tsx';
-import { FolderTabs } from './components/FolderTabs.tsx';
 import { IntakeTab } from './components/IntakeTab.tsx';
-import { Masthead } from './components/Masthead.tsx';
 import { OscalTab } from './components/OscalTab.tsx';
+import { Sidebar } from './components/Sidebar.tsx';
 import { TinesTab } from './components/TinesTab.tsx';
+import { TopBar } from './components/TopBar.tsx';
 import { TriageTab } from './components/TriageTab.tsx';
 import { FEATURED_PACKET, PACKETS, QUESTIONS, SEED } from './engine/data.ts';
+import { runEval, type EvalResults } from './engine/evaluation.ts';
 import { DEFAULT_PAYLOAD, runInjectionTest } from './engine/injectionTest.ts';
-import { assessmentResults } from './engine/oscal.ts';
 import { reviewPacket } from './engine/review.ts';
 import type { DocKey, Packet, Review } from './engine/types.ts';
 import { downloadText } from './lib/browser.ts';
@@ -42,6 +42,12 @@ function syncProfileParam(profile: ProfileKey | null) {
   history.replaceState(null, '', url);
 }
 
+function timedEval() {
+  const t0 = performance.now();
+  const r = runEval(QUESTIONS, PACKETS);
+  return { r, ms: Math.max(1, Math.round(performance.now() - t0)) };
+}
+
 export default function App() {
   const [state, setState] = useState<AppState>(initialState);
   const [hydrated, setHydrated] = useState(false);
@@ -49,6 +55,7 @@ export default function App() {
   const [payload, setPayload] = useState(DEFAULT_PAYLOAD);
   const [focusQuarantine, setFocusQuarantine] = useState(0);
   const heavyGen = useRef(0);
+  const [evalRun, setEvalRun] = useState<{ r: EvalResults; ms: number }>(timedEval);
 
   // Hydrate the IndexedDB tier once; never clobber edits typed during the first milliseconds.
   useEffect(() => {
@@ -65,8 +72,12 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    document.documentElement.dataset.theme = state.theme;
+    const root = document.documentElement;
+    root.classList.add('theme-swap');
+    root.dataset.theme = state.theme;
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => root.classList.remove('theme-swap')));
     document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', state.theme);
+    return () => cancelAnimationFrame(id);
   }, [state.theme]);
 
   useEffect(() => {
@@ -164,23 +175,32 @@ export default function App() {
 
   const qDomain = (qid: string) => QUESTIONS.find((q) => q.id === qid)?.domain ?? 'Security';
 
+  const assurance = {
+    passed: `${evalRun.r.packets_passed}/${evalRun.r.packets_total}`,
+    falseMet: evalRun.r.false_met_rate,
+    resistance: evalRun.r.injection_resistance.replace(/\.0%$/, '%'),
+    leak: `${Math.round(((evalRun.r.injection_probes - evalRun.r.injections_blocked) / Math.max(1, evalRun.r.injection_probes)) * 100)}% leak`,
+  };
+
   return (
-    <div className="desk" data-hydrated={hydrated ? 'true' : 'false'}>
-      <a className="skip-link" href="#folio">Skip to dossier</a>
-      <div className="binder">
-        <FolderTabs active={state.activeTab} onSelect={selectTab} />
-        <main id="folio" className="sheet" tabIndex={-1}>
-          <Masthead
-            profile={state.profile}
-            theme={state.theme}
-            onProfile={onProfile}
-            onTheme={() => update((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}
-            onGoldenPath={goldenPath}
-            onReset={reset}
-            onExport={exportState}
-            onImport={importState}
-          />
-          <div className="perf perf-masthead" aria-hidden="true" />
+    <div className="app-shell" data-hydrated={hydrated ? 'true' : 'false'}>
+      <a className="skip-link" href="#workspace">Skip to workspace</a>
+      <Sidebar
+        active={state.activeTab}
+        onSelect={selectTab}
+        reviews={allReviews}
+        selected={packet.packet_id}
+        onVendor={(id) => update((s) => ({ ...s, selectedPacket: id, activeTab: s.activeTab === 'intake' ? 'triage' : s.activeTab }))}
+        theme={state.theme}
+        onTheme={() => update((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}
+        assurance={assurance}
+        onReset={reset}
+        onExport={exportState}
+        onImport={importState}
+      />
+      <div className="workspace">
+        <TopBar packet={packet} profile={state.profile} onProfile={onProfile} onGoldenPath={goldenPath} />
+        <main id="workspace" className="workspace-body" tabIndex={-1}>
           <section role="tabpanel" id={`panel-${state.activeTab}`} aria-labelledby={`tab-${state.activeTab}`} className="panel" data-testid={`panel-${state.activeTab}`}>
             {state.activeTab === 'intake' && (
               <IntakeTab
@@ -247,8 +267,9 @@ export default function App() {
             )}
             {state.activeTab === 'oscal' && (
               <OscalTab
-                vendorLabel={`${packet.vendor} (${packet.domain})`}
-                onDownload={() => downloadText(`${packet.packet_id}.assessment-results.json`, JSON.stringify(assessmentResults(QUESTIONS, packet, review), null, 2) + '\n')}
+                packet={packet}
+                review={review}
+                onDownload={(json) => downloadText(`${packet.packet_id}.assessment-results.json`, json)}
               />
             )}
             {state.activeTab === 'eval' && (
@@ -259,17 +280,19 @@ export default function App() {
                 onPayload={setPayload}
                 runs={state.injectionRuns}
                 onRecord={(r) => update((s) => ({ ...s, injectionRuns: [...s.injectionRuns, r].slice(-20) }))}
+                results={evalRun}
+                onRerun={() => setEvalRun(timedEval())}
               />
             )}
             {state.activeTab === 'tines' && <TinesTab />}
           </section>
+          <footer className="app-footer">
+            <p data-testid="honest-footer">Runs locally in your browser · synthetic seed 20261207 · state persists in this browser profile until reset or evicted · full FastAPI + PostgreSQL 16 stack in repo.</p>
+            <p className="mono save-line" data-testid="save-status" data-saved={saved?.ok ? 'true' : 'false'} aria-live="polite">
+              {saved === null ? 'Local state: seed' : saved.ok ? `Local state saved ${saved.at}` : 'Local storage unavailable: changes last for this session only'}
+            </p>
+          </footer>
         </main>
-        <footer className="honest-footer">
-          <p data-testid="honest-footer">Runs locally in your browser · synthetic seed 20261207 · state persists in this browser profile until reset or evicted · full FastAPI + PostgreSQL 16 stack in repo.</p>
-          <p className="mono save-line" data-testid="save-status" data-saved={saved?.ok ? 'true' : 'false'} aria-live="polite">
-            {saved === null ? 'Local state: seed' : saved.ok ? `Local state saved ${saved.at}` : 'Local storage unavailable: changes last for this session only'}
-          </p>
-        </footer>
       </div>
     </div>
   );

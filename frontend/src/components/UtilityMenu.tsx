@@ -1,6 +1,6 @@
 import { Popover } from '@base-ui/react/popover';
 import { useRef, useState } from 'react';
-import { BinderIcon } from './Icons.tsx';
+import { DownloadIcon, RestoreIcon, SlidersIcon, UploadIcon } from './Icons.tsx';
 
 interface Props {
   onReset: () => Promise<void>;
@@ -27,24 +27,24 @@ export function UtilityMenu({ onReset, onExport, onImport }: Props) {
 
   return (
     <Popover.Root open={open} onOpenChange={(o) => { setOpen(o); if (o) setNote(null); }}>
-      <Popover.Trigger className="ctl ctl-utility" aria-label="Utilities: reset, export or import state">
-        <BinderIcon />
-        <span>Utilities</span>
+      <Popover.Trigger className="ctl-btn ctl-utility" aria-label="Utilities: reset, export or import state">
+        <SlidersIcon />
+        <span className="ctl-text">Utilities</span>
       </Popover.Trigger>
       <Popover.Portal>
-        <Popover.Positioner className="pop-positioner" side="bottom" align="end" sideOffset={8} collisionPadding={12}>
+        <Popover.Positioner className="pop-positioner" side="top" align="start" sideOffset={10} collisionPadding={12}>
           <Popover.Popup className="glass-popover" data-testid="utility-popover">
-            <Popover.Title className="pop-title">Local state</Popover.Title>
-            <Popover.Description className="pop-desc">Everything stays in this browser profile.</Popover.Description>
+            <Popover.Title className="pop-title">Local workspace state</Popover.Title>
+            <Popover.Description className="pop-desc">Everything stays in this browser profile. Nothing leaves the page.</Popover.Description>
             <div className="pop-actions">
               <button type="button" className="pop-item" onClick={async () => { await onReset(); setNote({ kind: 'ok', text: 'Seed 20261207 restored.' }); }}>
-                Reset Demo
+                <RestoreIcon /> Reset Demo
               </button>
               <button type="button" className="pop-item" onClick={() => { onExport(); setNote({ kind: 'ok', text: 'State exported.' }); }}>
-                Export State (.json)
+                <DownloadIcon /> Export State (.json)
               </button>
               <button type="button" className="pop-item" onClick={() => fileRef.current?.click()}>
-                Import State (.json)
+                <UploadIcon /> Import State (.json)
               </button>
               <input ref={fileRef} type="file" accept="application/json,.json" className="visually-hidden" tabIndex={-1} aria-label="Choose a state file to import" data-testid="import-input" onChange={handleFile} />
             </div>

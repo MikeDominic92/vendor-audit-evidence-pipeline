@@ -75,7 +75,7 @@ function watch(page: Page, origin: string) {
 }
 
 async function ready(page: Page) {
-  await page.waitForSelector('.desk[data-hydrated="true"]');
+  await page.waitForSelector('.app-shell[data-hydrated="true"]');
   await page.evaluate(() => document.fonts.ready);
 }
 
@@ -162,6 +162,11 @@ test('viewports: axe WCAG 2.2 AA, overflow and screenshots on every tab', async 
     for (const t of TABS) {
       await page.click(`#tab-${t}`);
       await expect(page.getByTestId(`panel-${t}`)).toBeVisible();
+      if (c.width === 1440 && c.theme === 'light' && (t === 'intake' || t === 'tines')) {
+        await page.evaluate(() => window.scrollTo(0, 0));
+        await page.screenshot({ path: `${SHOTS}/1440x900-${t}.png` });
+        report.screenshots.push(`${SHOTS}/1440x900-${t}.png`);
+      }
       violations += await axe(page, `${c.width}x${c.height}-${c.theme}-${t}`);
       over ||= await overflow(page);
       const html = await page.content();
@@ -189,7 +194,7 @@ test('mobile touch targets are at least 44x44 and tabs wrap without overflow', a
       await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
     }
     const tabbar = await page.evaluate(() => {
-      const el = document.querySelector('.folder-tabs') as HTMLElement;
+      const el = document.querySelector('[role="tablist"]') as HTMLElement;
       return { sw: el.scrollWidth, cw: el.clientWidth };
     });
     if (tabbar.sw > tabbar.cw) failures.push(`${width}-${theme}: tab bar scrollWidth ${tabbar.sw} > clientWidth ${tabbar.cw}`);
@@ -296,7 +301,7 @@ test('tabs switch instantly and glass lives only on the utility popover', async 
   await expect(page.getByTestId('panel-oscal')).toBeVisible();
   report.tab_switch_roundtrip_ms = Date.now() - t0;
   const motion = await page.evaluate(() => {
-    const tab = getComputedStyle(document.querySelector('.folder-tab')!);
+    const tab = getComputedStyle(document.querySelector('[role="tab"]')!);
     const panel = getComputedStyle(document.querySelector('.panel')!);
     return { tabTransition: tab.transitionDuration, panelAnimation: panel.animationName, panelTransition: panel.transitionDuration };
   });
@@ -542,7 +547,7 @@ test('profile presets pick the focus tab and sync ?profile=', async ({ page, bas
     await ready(page);
     await expect(page.getByTestId(`panel-${tab}`)).toBeVisible();
   }
-  await page.getByTestId('profile-select').selectOption('grc-engineering');
+  await page.getByTestId('profile-select').getByRole('radio', { name: 'GRC Engineering' }).click();
   await expect(page).toHaveURL(/profile=grc-engineering/);
   await expect(page.getByTestId('panel-oscal')).toBeVisible();
   await page.getByRole('button', { name: /Utilities/ }).click();
@@ -561,7 +566,7 @@ test('reduced motion: the verification stamp lands without animation', async ({ 
   await expect(stamp).toBeVisible();
   const anim = await stamp.evaluate((el) => getComputedStyle(el).animationName);
   const rotate = await stamp.evaluate((el) => getComputedStyle(el).rotate);
-  report.reduced_motion_pass = anim === 'none' && rotate === '-2deg';
+  report.reduced_motion_pass = anim === 'none' && rotate === 'none';
   expect(report.reduced_motion_pass).toBe(true);
   await page.getByRole('button', { name: /Utilities/ }).click();
   await page.getByRole('button', { name: 'Reset Demo' }).click();

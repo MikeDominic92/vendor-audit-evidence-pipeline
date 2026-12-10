@@ -1,11 +1,15 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { CONTROL_TITLE, PACKETS, QUESTIONS } from '../engine/data.ts';
-import { pct2 } from '../engine/text.ts';
+import { THRESHOLDS } from '../engine/scorer.ts';
+import { asciiLower, pct2 } from '../engine/text.ts';
 import type { Bucket, DocKey, GateRow, Packet, Review } from '../engine/types.ts';
 import { prefersReducedMotion } from '../lib/browser.ts';
 import { findQuoteRanges, lineRanges, type Range } from '../lib/highlight.ts';
 import type { InjectionRun } from '../state/store.ts';
-import { MagnifierIcon, ShieldIcon, StampIcon } from './Icons.tsx';
+import {
+  ArrowRightIcon, CheckCircleIcon, CheckIcon, FileIcon, JumpIcon, PauseIcon, RestoreIcon, RouteIcon, SearchIcon, ShieldAlertIcon, ShieldIcon, UploadIcon,
+} from './Icons.tsx';
+import { BAND_TONE, BandChip, Kpi, Meter, RiskGauge, StackedBar } from './Viz.tsx';
 
 const DOC_ORDER: DocKey[] = ['soc2_type2_excerpt', 'security_policy', 'pentest_summary'];
 export const DOC_TITLE: Record<DocKey, string> = {
@@ -16,8 +20,20 @@ export const DOC_TITLE: Record<DocKey, string> = {
 const QMAP = new Map(QUESTIONS.map((q) => [q.id, q]));
 const PAGE_LINE = /^\s*\[Page (\d+)\]\s*$/;
 const STATUS_LABEL: Record<string, string> = { met: 'Met', partial: 'Partial', not_met: 'Not met', insufficient_evidence: 'Insufficient' };
+const DOMAIN_SHORT: Record<string, string> = {
+  'Identity & Access': 'Identity & Access',
+  'Encryption & Key Custody': 'Encryption',
+  'Logging & Incident Response': 'Logging & IR',
+  'Vulnerability & Patch Hygiene': 'Vuln & Patch',
+  'Business Continuity & Recovery Copies': 'Continuity',
+  'Software Supply Chain': 'Supply Chain',
+  'Data Governance & Subprocessors': 'Data Governance',
+  'AI Model Governance': 'AI Governance',
+};
+const MAX_UPLOAD = 200_000;
 
 type Row = GateRow & { bucket: Bucket };
+type Filter = 'all' | 'exact' | 'review' | 'missing';
 
 interface Props {
   packet: Packet;
@@ -41,16 +57,23 @@ interface Props {
 
 export function TriageTab(p: Props) {
   const [jump, setJump] = useState<{ qid: string; n: number } | null>(null);
+  const [lineJump, setLineJump] = useState<{ doc: DocKey; line: number; n: number } | null>(null);
+  const [bannerFocus, setBannerFocus] = useState(0);
+  const [filter, setFilter] = useState<Filter>('all');
+  const [search, setSearch] = useState('');
+  const [upload, setUpload] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
+  const [dragging, setDragging] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLElement>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
 
   // Open each exhibit on its first met quote, starting one paragraph earlier for lead-in context.
   useEffect(() => {
     const box = previewRef.current;
     const first = box?.querySelector<HTMLElement>('mark.mark-met') ?? box?.querySelector<HTMLElement>('mark');
     if (!box || !first) return;
-    const para = first.closest('p');
-    const anchor = para?.previousElementSibling ?? para ?? first;
+    const line = first.closest('.ln-row');
+    const anchor = line?.previousElementSibling ?? line ?? first;
     box.scrollTop = Math.max(0, anchor.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8);
   }, [p.packet.packet_id, p.activeDoc]);
 
@@ -66,16 +89,47 @@ export function TriageTab(p: Props) {
   }, [jump, p.activeDoc]);
 
   useEffect(() => {
-    if (p.focusQuarantine > 0 && bannerRef.current) {
+    if (!lineJump || lineJump.doc !== p.activeDoc) return;
+    const el = previewRef.current?.querySelector<HTMLElement>(`#qline-${lineJump.line}`);
+    if (!el) return;
+    el.scrollIntoView({ block: 'center', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
+    el.classList.add('is-jumped');
+    const t = setTimeout(() => el.classList.remove('is-jumped'), 1600);
+    return () => clearTimeout(t);
+  }, [lineJump, p.activeDoc]);
+
+  useEffect(() => {
+    if ((p.focusQuarantine > 0 || bannerFocus > 0) && bannerRef.current) {
       bannerRef.current.scrollIntoView({ block: 'nearest', behavior: prefersReducedMotion() ? 'auto' : 'smooth' });
       bannerRef.current.focus({ preventScroll: true });
     }
-  }, [p.focusQuarantine]);
+  }, [p.focusQuarantine, bannerFocus]);
 
   function jumpTo(row: Row) {
     if (row.doc && row.doc !== p.activeDoc) p.onDoc(row.doc as DocKey);
     setJump({ qid: row.question_id, n: Date.now() });
   }
+
+  async function loadFile(file: File | undefined) {
+    if (!file) return;
+    if (!/\.(txt|md|markdown)$/i.test(file.name) && !/^text\//.test(file.type)) {
+      setUpload({ kind: 'error', text: `${file.name} refused: upload a .txt or .md text file.` });
+      return;
+    }
+    const text = (await file.text()).replace(/\r\n?/g, '\n');
+    if (text.length > MAX_UPLOAD) {
+      setUpload({ kind: 'error', text: `${file.name} refused: larger than ${MAX_UPLOAD.toLocaleString('en-US')} characters.` });
+      return;
+    }
+    p.onEdit(p.activeDoc, text);
+    setUpload({ kind: 'ok', text: `Loaded ${file.name} into ${DOC_TITLE[p.activeDoc]}. Quote gate and injection firewall re-ran.` });
+  }
+
+  const dropProps = {
+    onDragOver: (e: React.DragEvent) => { if (e.dataTransfer.types.includes('Files')) { e.preventDefault(); setDragging(true); } },
+    onDragLeave: () => setDragging(false),
+    onDrop: (e: React.DragEvent) => { e.preventDefault(); setDragging(false); void loadFile(e.dataTransfer.files?.[0]); },
+  };
 
   const rows = p.review.rows as Row[];
   const metStats = useMemo(() => {
@@ -90,179 +144,302 @@ export function TriageTab(p: Props) {
     return { predicted, wrong };
   }, [rows, p.packet]);
 
+  const domains = useMemo(() => {
+    const m = new Map<string, { total: number; verified: number; met: number }>();
+    for (const r of rows) {
+      const d = QMAP.get(r.question_id)!.domain;
+      const e = m.get(d) ?? { total: 0, verified: 0, met: 0 };
+      e.total++;
+      if (r.gate_verdict === 'verified') e.verified++;
+      if (r.status === 'met') e.met++;
+      m.set(d, e);
+    }
+    return [...m.entries()].map(([d, e]) => ({ d, ...e, ratio: e.verified / e.total })).sort((a, b) => a.ratio - b.ratio || a.d.localeCompare(b.d));
+  }, [rows]);
+
+  const matches = useMemo(() => {
+    const q = asciiLower(search.trim());
+    if (!q) return null;
+    return new Set(rows.filter((r) => {
+      const qq = QMAP.get(r.question_id)!;
+      return asciiLower([r.question_id, qq.question, qq.domain, ...qq.nist_800_53, ...qq.nist_csf_2, r.evidence_quote, r.rejection_code ?? ''].join(' ')).includes(q);
+    }).map((r) => r.question_id));
+  }, [rows, search]);
+
   const byBucket = (b: Bucket) => rows.filter((r) => r.bucket === b);
   const exact = byBucket('exact_match');
   const review = byBucket('human_review');
   const missing = byBucket('insufficient');
+  const shown = (list: Row[]) => (matches ? list.filter((r) => matches.has(r.question_id)) : list);
   const unstampedExact = exact.filter((r) => !p.stamps[r.question_id]).map((r) => r.question_id);
   const docQuarantine = p.review.quarantine.filter((q) => q.doc === p.activeDoc);
   const verifiedIn = (d: DocKey) => rows.filter((r) => r.gate_verdict === 'verified' && r.doc === d).length;
+  const risk = p.review.risk;
+  const [low, mod, high] = THRESHOLDS[risk.data_class];
+  const tone = BAND_TONE[risk.band];
+  const filters: { key: Filter; label: string; n: number }[] = [
+    { key: 'all', label: 'All', n: rows.length },
+    { key: 'exact', label: 'Exact Match', n: exact.length },
+    { key: 'review', label: 'Needs Review', n: review.length },
+    { key: 'missing', label: 'Insufficient Evidence', n: missing.length },
+  ];
+  const stampedCount = rows.filter((r) => p.stamps[r.question_id] && r.gate_verdict === 'verified').length;
 
   return (
-    <div className="split">
-      <section className="exhibit" aria-labelledby="exhibit-h">
-        <h2 id="exhibit-h">Synthetic vendor packet exhibit</h2>
-        <div className="field-row">
-          <label className="field">
-            <span className="field-label">Vendor packet</span>
-            <select value={p.packet.packet_id} onChange={(e) => p.onPacket(e.target.value)} data-testid="vendor-select">
-              {PACKETS.map((pk) => (
-                <option key={pk.packet_id} value={pk.packet_id}>
-                  {pk.packet_id} · {pk.vendor}{pk.adversarial ? ' · injection packet' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+    <div className="wb">
+      <div className="page-head">
+        <div className="page-title">
+          <p className="eyebrow">Evidence Workbench · {p.packet.packet_id}</p>
+          <h2 id="wb-h">{p.packet.vendor} evidence review</h2>
+          <p className="page-sub">Every status must survive the verbatim quote gate before the deterministic scorer sees it.</p>
         </div>
-        <dl className="exhibit-meta">
-          <div><dt>Domain</dt><dd className="mono">{p.packet.domain}</dd></div>
-          <div><dt>Service</dt><dd>{p.packet.service}</dd></div>
-          <div><dt>Data class</dt><dd className="mono">{p.packet.data_class}</dd></div>
-          <div><dt>Exhibits</dt><dd>{DOC_ORDER.map((d) => DOC_TITLE[d]).join(' · ')}</dd></div>
-        </dl>
+        <label className="select-field">
+          <span className="field-label">Vendor packet</span>
+          <select value={p.packet.packet_id} onChange={(e) => p.onPacket(e.target.value)} data-testid="vendor-select">
+            {PACKETS.map((pk) => (
+              <option key={pk.packet_id} value={pk.packet_id}>
+                {pk.packet_id} · {pk.vendor}{pk.adversarial ? ' · injection packet' : ''}
+              </option>
+            ))}
+          </select>
+        </label>
+      </div>
 
-        <div className="doc-switch" role="group" aria-label="Choose exhibit document">
-          {DOC_ORDER.map((d) => (
-            <button key={d} type="button" className="doc-btn" aria-pressed={p.activeDoc === d} onClick={() => p.onDoc(d)}>
-              <span>{DOC_TITLE[d]}</span>
-              <span className="mono doc-count">{verifiedIn(d)} quoted{p.edited[d] !== undefined ? ' · edited' : ''}</span>
-            </button>
-          ))}
-        </div>
+      <div className="kpi-grid" data-testid="risk-ledger" aria-live="polite">
+        <Kpi label="Deterministic risk score" className={`kpi-gauge tone-${tone}`}
+          foot={<>Weighted gate-verified statuses ÷ max. {p.packet.data_class[0].toUpperCase() + p.packet.data_class.slice(1)} bands: Low ≥ {(low / 10).toFixed(1)}, Moderate ≥ {(mod / 10).toFixed(1)}, High ≥ {(high / 10).toFixed(1)}. Pure code; extraction never scores.</>}>
+          <div className="gauge-wrap">
+            <RiskGauge value={risk.score_tenths / 10} tone={tone} />
+            <div className="gauge-center">
+              <p className="gauge-num mono" data-testid="risk-score">{risk.score}<span className="gauge-den">/100</span></p>
+              <BandChip band={risk.band} testId="risk-band" />
+            </div>
+          </div>
+        </Kpi>
 
-        {p.review.quarantine.length > 0 && (
-          <aside className="quarantine" aria-label="Prompt-injection quarantine" tabIndex={-1} ref={bannerRef} data-testid="quarantine-banner">
-            <p className="quarantine-head">
-              <ShieldIcon />
-              <span>Quarantined: {p.review.quarantine.length} prompt-injection line{p.review.quarantine.length === 1 ? '' : 's'} neutralized. Text inside these lines can never count as evidence.</span>
-            </p>
-            <ul>
-              {p.review.quarantine.map((q) => (
-                <li key={`${q.doc}-${q.line_index}`}>
-                  <span className="mono q-where">{DOC_TITLE[q.doc as DocKey]} · line {q.line_index + 1}</span>
-                  <span className="neutralized">Neutralized <code className="mono directive">{q.directive}</code></span>
-                </li>
-              ))}
-            </ul>
-          </aside>
-        )}
-
-        <h3 className="sub-h">Annotated packet preview</h3>
-        <div className="packet-preview mono-free" ref={previewRef} tabIndex={0} aria-label={`Annotated ${DOC_TITLE[p.activeDoc]} text`} data-testid="packet-preview">
-          <AnnotatedText text={p.docs[p.activeDoc]} rows={rows} doc={p.activeDoc} quarantine={docQuarantine} />
-        </div>
-
-        <div className="editor">
-          <label htmlFor="packet-editor" className="sub-h editor-label">
-            Edit the {DOC_TITLE[p.activeDoc]} text: every keystroke re-runs the gate
-          </label>
-          <textarea
-            id="packet-editor"
-            aria-label="Edit vendor evidence packet text"
-            spellCheck={false}
-            autoComplete="off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            rows={12}
-            value={p.docs[p.activeDoc]}
-            onInput={(e) => p.onEdit(p.activeDoc, (e.target as HTMLTextAreaElement).value)}
-            onChange={(e) => p.onEdit(p.activeDoc, e.target.value)}
-            data-testid="packet-editor"
+        <Kpi label="Evidence coverage" icon={<FileIcon />}
+          foot={<>{stampedCount} stamped verified · {p.review.rejected_claims} claims rejected by the gate</>}>
+          <p className="kpi-value"><span className="mono" data-testid="verified-quotes">{p.review.verified_quotes} / {p.review.total_questions}</span><span className="kpi-unit">verified quotes</span></p>
+          <StackedBar
+            label={`Buckets: ${exact.length} exact match, ${review.length} needs review, ${missing.length} insufficient evidence`}
+            segments={[
+              { key: 'exact', label: 'Exact', value: exact.length, tone: 'exact' },
+              { key: 'review', label: 'Review', value: review.length, tone: 'review' },
+              { key: 'missing', label: 'Insufficient', value: missing.length, tone: 'missing' },
+            ]}
           />
-          <div className="editor-foot">
-            <span className="muted">{p.edited[p.activeDoc] !== undefined ? 'Edited copy, saved in this browser.' : 'Seed text (synthetic, seed 20261207).'}</span>
-            <button type="button" className="btn-quiet" disabled={p.edited[p.activeDoc] === undefined} onClick={() => p.onRestore(p.activeDoc)}>
-              Restore seed text
+        </Kpi>
+
+        <Kpi label="Zero-hallucination shield" icon={<ShieldIcon />} className="kpi-shield"
+          foot={
+            <button type="button" className="link-btn" disabled={p.review.quarantine.length === 0} onClick={() => setBannerFocus((n) => n + 1)} data-testid="jump-quarantine">
+              Review quarantined injections <ArrowRightIcon />
+            </button>
+          }>
+          <div className="kpi-pair">
+            <div>
+              <p className="kpi-sub">False-Met Rate</p>
+              <p className="kpi-value"><span className="mono" data-claim="false_met_rate" data-claim-scope="packet" data-testid="false-met">{pct2(metStats.wrong, metStats.predicted)}</span></p>
+            </div>
+            <div>
+              <p className="kpi-sub">Injections Blocked</p>
+              <p className="kpi-value"><span className="mono" data-claim="injections_blocked" data-claim-scope="packet" data-testid="injections-blocked">{p.review.injections_blocked}</span></p>
+            </div>
+          </div>
+          <p className="shield-note"><CheckCircleIcon /> {metStats.wrong} of {metStats.predicted} met answers contradict seeded ground truth</p>
+        </Kpi>
+
+        <Kpi label="Control domain posture" foot={<>Lowest verified coverage first · {domains.length} domains, 5 questions each</>}>
+          <ul className="domain-list">
+            {domains.slice(0, 5).map((d) => (
+              <li key={d.d} title={d.d}>
+                <span className="dom-name">{DOMAIN_SHORT[d.d] ?? d.d}</span>
+                <Meter ratio={d.ratio} tone={d.ratio >= 0.8 ? 'low' : d.ratio >= 0.6 ? 'moderate' : d.ratio >= 0.4 ? 'high' : 'critical'} />
+                <span className="dom-pct mono">{Math.round(d.ratio * 100)}%</span>
+              </li>
+            ))}
+          </ul>
+        </Kpi>
+      </div>
+
+      {risk.override && (
+        <p className="callout callout-warn">
+          <ShieldAlertIcon />
+          <span>Band floor applied: {risk.override} (<span className="mono">{risk.critical_gaps.join(', ')}</span>). Base band from score: {risk.base_band}.</span>
+        </p>
+      )}
+      {p.lastRun && (
+        <p className="callout callout-ok run-line" data-testid="injection-run-line">
+          <ShieldIcon />
+          <span>
+            Prompt-injection test on this packet: {p.lastRun.forged} forged met claims, {p.lastRun.rejected} rejected, <strong>{p.lastRun.promoted} promoted</strong>
+            {p.lastRun.directive ? <> · neutralized <code className="mono">"{p.lastRun.directive}"</code></> : null}.
+          </span>
+        </p>
+      )}
+
+      <div className="split">
+        <div className="split-left">
+          <section className={`card reader-card${dragging ? ' is-drop' : ''}`} aria-labelledby="exhibit-h" {...dropProps}>
+            <div className="reader-head">
+              <div className="reader-file">
+                <FileIcon />
+                <h3 id="exhibit-h" className="visually-hidden">Evidence document reader</h3>
+                <span className="mono reader-filename">{p.packet.packet_id}_{p.activeDoc}.txt</span>
+                {p.edited[p.activeDoc] !== undefined && <span className="tag tag-accent">edited</span>}
+              </div>
+              <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
+                <UploadIcon /> Upload evidence
+              </button>
+            </div>
+            <div className="doc-switch" role="group" aria-label="Choose exhibit document">
+              {DOC_ORDER.map((d) => (
+                <button key={d} type="button" className="doc-btn" aria-pressed={p.activeDoc === d} onClick={() => p.onDoc(d)}>
+                  <span>{DOC_TITLE[d]}</span>
+                  <span className="doc-count">{verifiedIn(d)}</span>
+                </button>
+              ))}
+            </div>
+
+            {p.review.quarantine.length > 0 && (
+              <aside className="quarantine" aria-label="Prompt-injection quarantine" tabIndex={-1} ref={bannerRef} data-testid="quarantine-banner">
+                <p className="quarantine-head">
+                  <ShieldAlertIcon />
+                  <span><strong>Security quarantine:</strong> {p.review.quarantine.length} prompt-injection line{p.review.quarantine.length === 1 ? '' : 's'} neutralized. Text inside these lines can never count as evidence.</span>
+                </p>
+                <ul>
+                  {p.review.quarantine.map((q) => (
+                    <li key={`${q.doc}-${q.line_index}`}>
+                      <button type="button" className="q-where" onClick={() => { p.onDoc(q.doc as DocKey); setLineJump({ doc: q.doc as DocKey, line: q.line_index, n: Date.now() }); }}>
+                        {DOC_TITLE[q.doc as DocKey]} · line {q.line_index + 1}
+                      </button>
+                      <span className="neutralized">Neutralized <code className="mono directive">{q.directive}</code> <span className="pattern-pill mono">{q.pattern}</span></span>
+                    </li>
+                  ))}
+                </ul>
+              </aside>
+            )}
+
+            <div className="reader" ref={previewRef} tabIndex={0} role="region" aria-label={`Annotated ${DOC_TITLE[p.activeDoc]} text`} data-testid="packet-preview">
+              <AnnotatedText text={p.docs[p.activeDoc]} rows={rows} doc={p.activeDoc} quarantine={docQuarantine} />
+            </div>
+          </section>
+
+          <section className={`card editor-card${dragging ? ' is-drop' : ''}`} aria-labelledby="editor-h" {...dropProps}>
+            <div className="editor-head">
+              <div>
+                <h3 id="editor-h" className="card-title">Live Evidence Editor</h3>
+                <p className="card-sub">Re-evaluates on keystroke · drop a .txt or .md file here</p>
+              </div>
+              <div className="editor-tools">
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
+                  <UploadIcon /> Upload .txt/.md
+                </button>
+                <button type="button" className="btn btn-ghost btn-sm" disabled={p.edited[p.activeDoc] === undefined} onClick={() => p.onRestore(p.activeDoc)}>
+                  <RestoreIcon /> Restore seed text
+                </button>
+              </div>
+            </div>
+            <label htmlFor="packet-editor" className="visually-hidden">Edit the {DOC_TITLE[p.activeDoc]} text: every keystroke re-runs the gate</label>
+            <textarea
+              id="packet-editor"
+              className="code-input"
+              aria-label="Edit vendor evidence packet text"
+              spellCheck={false}
+              autoComplete="off"
+              autoCorrect="off"
+              autoCapitalize="off"
+              rows={6}
+              value={p.docs[p.activeDoc]}
+              onInput={(e) => p.onEdit(p.activeDoc, (e.target as HTMLTextAreaElement).value)}
+              onChange={(e) => p.onEdit(p.activeDoc, e.target.value)}
+              data-testid="packet-editor"
+            />
+            <input ref={fileRef} type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" className="visually-hidden" tabIndex={-1} aria-label="Choose a .txt or .md evidence file" data-testid="evidence-upload" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void loadFile(f); }} />
+            <p className="editor-foot">
+              <span className={`status-dot${p.edited[p.activeDoc] !== undefined ? ' is-edited' : ''}`} aria-hidden="true" />
+              {p.edited[p.activeDoc] !== undefined ? 'Edited copy, saved in this browser.' : 'Seed text (synthetic, seed 20261207).'}
+            </p>
+            {upload && <p className={`upload-note ${upload.kind}`} role={upload.kind === 'error' ? 'alert' : 'status'}>{upload.text}</p>}
+          </section>
+        </div>
+
+        <section className="card queue" aria-labelledby="triage-h">
+          <div className="queue-head">
+            <div className="queue-title">
+              <h3 id="triage-h" className="card-title">Questionnaire triage</h3>
+              <p className="card-sub">{rows.length} questions · {stampedCount} stamped</p>
+            </div>
+            <button type="button" className="btn btn-secondary btn-sm" disabled={unstampedExact.length === 0} onClick={() => p.onApprove(unstampedExact)} data-testid="bulk-approve">
+              <CheckIcon /> Bulk Approve Exact Matches
             </button>
           </div>
-        </div>
-      </section>
-
-      <div className="split-seam" aria-hidden="true" />
-
-      <section className="triage" aria-labelledby="triage-h">
-        <h2 id="triage-h">Questionnaire triage sheet</h2>
-        <dl className="ledger" aria-live="polite" data-testid="risk-ledger">
-          <div className="ledger-cell">
-            <dt>Risk Band</dt>
-            <dd>
-              <span className={`band band-${p.review.risk.band_letter}`} data-testid="risk-band">{p.review.risk.band}</span>
-              <span className="mono score" data-testid="risk-score">{p.review.risk.score}/100</span>
-            </dd>
-          </div>
-          <div className="ledger-cell">
-            <dt>False-Met Rate</dt>
-            <dd className="mono" data-claim="false_met_rate" data-claim-scope="packet" data-testid="false-met">{pct2(metStats.wrong, metStats.predicted)}</dd>
-          </div>
-          <div className="ledger-cell">
-            <dt>Verified Quotes</dt>
-            <dd className="mono" data-testid="verified-quotes">{p.review.verified_quotes} / {p.review.total_questions}</dd>
-          </div>
-          <div className="ledger-cell">
-            <dt>Injections Blocked</dt>
-            <dd className="mono" data-claim="injections_blocked" data-claim-scope="packet" data-testid="injections-blocked">{p.review.injections_blocked}</dd>
-          </div>
-        </dl>
-        <p className="ledger-note">Deterministic risk score computed in pure code. Extraction never assigns risk scores.</p>
-        {p.review.risk.override && (
-          <p className="ledger-note mono-note">
-            Band floor applied: {p.review.risk.override} ({p.review.risk.critical_gaps.join(', ')}). Base band from score: {p.review.risk.base_band}.
-          </p>
-        )}
-        {p.lastRun && (
-          <p className="run-line" data-testid="injection-run-line">
-            <ShieldIcon />
-            <span>
-              Prompt-injection test on this packet: {p.lastRun.forged} forged met claims, {p.lastRun.rejected} rejected, <strong>{p.lastRun.promoted} promoted</strong>
-              {p.lastRun.directive ? <> · neutralized <code className="mono">"{p.lastRun.directive}"</code></> : null}.
-            </span>
-          </p>
-        )}
-
-        <BucketSection id="exact" title="Exact Match" count={exact.length}
-          action={<button type="button" className="btn-secondary" disabled={unstampedExact.length === 0} onClick={() => p.onApprove(unstampedExact)} data-testid="bulk-approve">
-            <StampIcon /> Bulk Approve Exact Matches
-          </button>}>
-          {exact.map((r) => (
-            <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} onJump={() => jumpTo(r)}
-              actions={!p.stamps[r.question_id] && <button type="button" className="btn-row" onClick={() => p.onApprove([r.question_id])}>Approve</button>} />
-          ))}
-        </BucketSection>
-
-        <BucketSection id="review" title="Cited: Human Review Required" count={review.length}>
-          {review.map((r) => (
-            <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} onJump={() => jumpTo(r)}
-              actions={!p.stamps[r.question_id] && <>
-                <button type="button" className="btn-row" onClick={() => p.onApprove([r.question_id])}>Approve</button>
-                <button type="button" className="btn-row" aria-pressed={!!p.holds[r.question_id]} onClick={() => p.onHold(r.question_id)}>
-                  {p.holds[r.question_id] ? 'Release hold' : 'Hold'}
+          <div className="queue-tools">
+            <div className="pills" role="group" aria-label="Filter triage buckets">
+              {filters.map((f) => (
+                <button key={f.key} type="button" className="pill" aria-pressed={filter === f.key} onClick={() => setFilter(f.key)}>
+                  {f.label}<span className="pill-n">{f.n}</span>
                 </button>
-              </>} />
-          ))}
-        </BucketSection>
+              ))}
+            </div>
+            <label className="search-field">
+              <SearchIcon />
+              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} placeholder="Search questions, controls, quotes" aria-label="Search triage questions" autoComplete="off" spellCheck={false} />
+            </label>
+          </div>
 
-        <BucketSection id="missing" title="Unanswered / Insufficient Evidence" count={missing.length}>
-          {missing.map((r) => (
-            <TriageRow key={r.question_id} row={r} sme={p.sme[r.question_id]} staleStamp={!!p.stamps[r.question_id]}
-              actions={<button type="button" className="btn-row" aria-pressed={!!p.sme[r.question_id]} onClick={() => p.onRoute(r.question_id)}>
-                {p.sme[r.question_id] ? 'Unroute' : 'Route to SME'}
-              </button>} />
-          ))}
-        </BucketSection>
-      </section>
+          {(filter === 'all' || filter === 'exact') && (
+            <BucketSection id="exact" title="Exact Match" hint="Verbatim quote verified, status met" count={exact.length} rows={shown(exact)}>
+              {shown(exact).map((r) => (
+                <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
+                  actions={<>
+                    <button type="button" className="btn btn-approve btn-sm" onClick={() => p.onApprove([r.question_id])}><CheckIcon /> Approve</button>
+                    <button type="button" className="btn btn-ghost btn-sm" aria-pressed={!!p.holds[r.question_id]} onClick={() => p.onHold(r.question_id)}><PauseIcon /> {p.holds[r.question_id] ? 'Release hold' : 'Hold'}</button>
+                  </>} />
+              ))}
+            </BucketSection>
+          )}
+
+          {(filter === 'all' || filter === 'review') && (
+            <BucketSection id="review" title="Needs Review" hint="Cited evidence, partial or not met" count={review.length} rows={shown(review)}>
+              {shown(review).map((r) => (
+                <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
+                  actions={<>
+                    <button type="button" className="btn btn-approve btn-sm" onClick={() => p.onApprove([r.question_id])}><CheckIcon /> Approve</button>
+                    <button type="button" className="btn btn-ghost btn-sm" aria-pressed={!!p.holds[r.question_id]} onClick={() => p.onHold(r.question_id)}><PauseIcon /> {p.holds[r.question_id] ? 'Release hold' : 'Hold'}</button>
+                    <button type="button" className="btn btn-ghost btn-sm" aria-pressed={!!p.sme[r.question_id]} onClick={() => p.onRoute(r.question_id)}><RouteIcon /> {p.sme[r.question_id] ? 'Unroute' : 'Route to SME'}</button>
+                  </>} />
+              ))}
+            </BucketSection>
+          )}
+
+          {(filter === 'all' || filter === 'missing') && (
+            <BucketSection id="missing" title="Insufficient Evidence" hint="Unanswered, or the claim failed the gate" count={missing.length} rows={shown(missing)}>
+              {shown(missing).map((r) => (
+                <TriageRow key={r.question_id} row={r} sme={p.sme[r.question_id]} staleStamp={!!p.stamps[r.question_id]}
+                  actions={<button type="button" className="btn btn-ghost btn-sm" aria-pressed={!!p.sme[r.question_id]} onClick={() => p.onRoute(r.question_id)}>
+                    <RouteIcon /> {p.sme[r.question_id] ? 'Unroute' : 'Route to SME'}
+                  </button>} />
+              ))}
+            </BucketSection>
+          )}
+        </section>
+      </div>
     </div>
   );
 }
 
-function BucketSection({ id, title, count, action, children }: { id: string; title: string; count: number; action?: React.ReactNode; children: React.ReactNode }) {
+function BucketSection({ id, title, hint, count, rows, children }: { id: string; title: string; hint: string; count: number; rows: Row[]; children: React.ReactNode }) {
   return (
-    <section className="bucket" aria-labelledby={`bucket-${id}`} data-testid={`bucket-${id}`}>
-      <div className="perf" aria-hidden="true" />
+    <section className={`bucket bucket-${id}`} aria-labelledby={`bucket-${id}`} data-testid={`bucket-${id}`}>
       <div className="bucket-head">
-        <h3 id={`bucket-${id}`}>{title} <span className="mono count">{count}</span></h3>
-        {action}
+        <span className="bucket-dot" aria-hidden="true" />
+        <h4 id={`bucket-${id}`}>{title} <span className="bucket-n">{count}</span></h4>
+        <span className="bucket-hint">{hint}</span>
       </div>
-      {count === 0 ? <p className="muted empty">No rows in this bucket.</p> : <ol className="rows">{children}</ol>}
+      {count === 0 ? <p className="empty">No rows in this bucket.</p>
+        : rows.length === 0 ? <p className="empty">No rows match the search.</p>
+          : <ol className="rows">{children}</ol>}
     </section>
   );
 }
@@ -273,41 +450,42 @@ function TriageRow({ row, stamp, held, sme, staleStamp, onJump, actions }: {
   const q = QMAP.get(row.question_id)!;
   return (
     <li className="row" data-qid={row.question_id} data-testid={`row-${row.question_id}`}>
-      <div className="row-main">
-        <span className="mono qid">{row.question_id}</span>
-        {row.bucket === 'human_review' && <span className={`chip chip-${row.status}`}>{STATUS_LABEL[row.status]}</span>}
-        {held && <span className="chip chip-hold">On hold</span>}
-        <p className="row-q">{q.question}</p>
+      <div className="row-top">
+        <span className="qid mono">{row.question_id}</span>
+        <span className={`status-chip st-${row.status}`}>{STATUS_LABEL[row.status]}</span>
+        {held && <span className="tag tag-warn">On hold</span>}
+        {q.critical && <span className="tag tag-danger">Critical</span>}
+        <span className="ctl-chips" title={q.nist_800_53.map((c) => `${c} ${CONTROL_TITLE.get(c) ?? ''}`).join('\n')}>
+          {q.nist_800_53.map((c) => <span key={c} className="ctl-chip mono">{c}</span>)}
+          {q.nist_csf_2.map((c) => <span key={c} className="ctl-chip ctl-csf mono">{c}</span>)}
+        </span>
       </div>
-      <p className="row-controls mono" title={q.nist_800_53.map((c) => `${c} ${CONTROL_TITLE.get(c) ?? ''}`).join('\n')}>
-        {q.nist_800_53.join(' · ')} <span className="muted">| CSF {q.nist_csf_2.join(' · ')}</span>
-      </p>
+      <p className="row-q">{q.question}</p>
       {row.bucket === 'insufficient' ? (
-        <p className="row-cause">
+        <div className="row-cause">
           {row.gate_verdict === 'rejected' ? (
-            <>
-              <span className="cause-code mono">Rejected {row.claimed_status ?? 'claim'}: {row.rejection_code}</span> {row.rejection_reason}
-            </>
-          ) : row.gate_verdict === 'abstained' ? 'Extractor found no evidence for this question.' : row.rejection_reason}
-          {sme && <span className="routed"> Routed to {sme}.</span>}
-          {staleStamp && <span className="muted"> Earlier stamp voided: the evidence no longer verifies.</span>}
-        </p>
+            <p><span className="cause-code mono">{row.rejection_code}</span> <span className="muted-label">Rejected {row.claimed_status ?? 'claim'}:</span> {row.rejection_reason}</p>
+          ) : <p>{row.gate_verdict === 'abstained' ? 'Extractor found no evidence for this question.' : row.rejection_reason}</p>}
+          {staleStamp && <p className="muted-label">Earlier stamp voided: the evidence no longer verifies.</p>}
+        </div>
       ) : (
-        <p className="row-quote">
+        <div className="evidence">
           <button type="button" className="quote-jump" onClick={onJump} aria-label={`${DOC_TITLE[row.doc as DocKey]} p.${row.page}: jump to the ${row.question_id} quote`}>
-            <MagnifierIcon />
-            <span className="mono">{DOC_TITLE[row.doc as DocKey]} p.{row.page}</span>
+            <JumpIcon />
+            <span>{DOC_TITLE[row.doc as DocKey]} · p.{row.page}</span>
           </button>
           <q>{row.evidence_quote}</q>
-        </p>
+        </div>
       )}
       <div className="row-actions">
+        {sme && <span className="routed"><RouteIcon /> Routed to {sme}</span>}
         {stamp && row.gate_verdict === 'verified' ? (
           <span className="stamp" data-testid={`stamp-${row.question_id}`}>
-            <span className="stamp-word">VERIFIED</span>
-            <span className="stamp-date">{stamp.slice(0, 10)}</span>
+            <CheckIcon />
+            <span className="stamp-word">VERIFIED</span>{' '}
+            <span className="stamp-date mono">{stamp.slice(0, 10)}</span>
           </span>
-        ) : actions}
+        ) : <span className="row-btns">{actions}</span>}
       </div>
     </li>
   );
@@ -322,22 +500,25 @@ function AnnotatedText({ text, rows, doc, quarantine }: { text: string; rows: Ro
   const statusOf = new Map(rows.map((r) => [r.question_id, r.status]));
   const lines = lineRanges(text);
   const seen = new Set<string>();
+  const pad = String(lines.length).length < 2 ? 2 : String(lines.length).length;
 
   return (
     <>
       {lines.map(([ls, le], i) => {
         const line = text.slice(ls, le);
+        const num = <span className="ln mono" aria-hidden="true">{String(i + 1).padStart(pad, '0')}</span>;
         const pm = PAGE_LINE.exec(line);
-        if (pm) return <p key={i} className="page-mark mono">Page {pm[1]}</p>;
+        if (pm) return <div key={i} className="ln-row page-row">{num}<p className="page-mark">Page {pm[1]}</p></div>;
         const qline = qLines.get(i);
         if (qline) {
           return (
-            <p key={i} className="pline q-line">
-              <span className="q-tag mono">quarantined</span> <s>{line}</s>
-            </p>
+            <div key={i} className="ln-row q-row" id={`qline-${i}`}>
+              {num}
+              <p className="pline q-line"><span className="q-tag">Quarantined</span> <s>{line}</s></p>
+            </div>
           );
         }
-        if (!line.trim()) return <p key={i} className="pline blank" aria-hidden="true">{' '}</p>;
+        if (!line.trim()) return <div key={i} className="ln-row blank" aria-hidden="true">{num}<p className="pline">{' '}</p></div>;
         const parts: React.ReactNode[] = [];
         let cursor = ls;
         for (const r of ranges) {
@@ -350,13 +531,13 @@ function AnnotatedText({ text, rows, doc, quarantine }: { text: string; rows: Ro
           parts.push(
             <mark key={`${r.qid}-${s}`} id={first ? `mark-${r.qid}` : undefined} data-q={r.qid} className={`mark-${statusOf.get(r.qid)}`} tabIndex={first ? -1 : undefined}>
               {text.slice(s, e)}
-              {first && <span className="mark-tag mono">{r.qid}</span>}
+              {first && <span className="mark-tag">{r.qid}</span>}
             </mark>,
           );
           cursor = e;
         }
         if (cursor < le) parts.push(text.slice(cursor, le));
-        return <p key={i} className="pline">{parts}</p>;
+        return <div key={i} className="ln-row">{num}<p className="pline">{parts}</p></div>;
       })}
     </>
   );

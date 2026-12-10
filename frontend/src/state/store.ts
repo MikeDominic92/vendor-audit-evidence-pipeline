@@ -32,16 +32,16 @@ export interface AppState {
   injectionRuns: InjectionRun[];
 }
 
-export const TABS: { key: TabKey; num: string; label: string }[] = [
-  { key: 'intake', num: '01', label: 'Vendor Intake' },
-  { key: 'triage', num: '02', label: 'Evidence Triage' },
-  { key: 'oscal', num: '03', label: 'NIST OSCAL Map' },
-  { key: 'eval', num: '04', label: 'Injection Eval' },
-  { key: 'tines', num: '05', label: 'Tines Story Export' },
+export const TABS: { key: TabKey; num: string; label: string; short: string }[] = [
+  { key: 'intake', num: '01', label: 'Vendor Portfolio', short: 'Vendors' },
+  { key: 'triage', num: '02', label: 'Evidence Workbench', short: 'Evidence' },
+  { key: 'oscal', num: '03', label: 'NIST OSCAL Map', short: 'OSCAL' },
+  { key: 'eval', num: '04', label: 'Prompt-Injection Lab', short: 'Inj. Lab' },
+  { key: 'tines', num: '05', label: 'Tines Story Export', short: 'Tines' },
 ];
 
 export const PROFILES: Record<ProfileKey, { label: string; tab: TabKey; focus: string }> = {
-  'third-party-risk': { label: 'Third-Party Risk', tab: 'triage', focus: 'Evidence triage and the risk ledger open first.' },
+  'third-party-risk': { label: 'Third-Party Risk', tab: 'triage', focus: 'The Evidence Workbench and risk telemetry open first.' },
   'grc-engineering': { label: 'GRC Engineering', tab: 'oscal', focus: 'Control mappings and the OSCAL 1.2.1 export open first.' },
   'soar-automation': { label: 'SOAR Automation', tab: 'tines', focus: 'The flat Tines story export opens first.' },
 };
