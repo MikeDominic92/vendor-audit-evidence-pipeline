@@ -23,6 +23,16 @@ def crosswalk() -> dict:
 
 
 @lru_cache(maxsize=1)
+def frameworks_crosswalk() -> dict:
+    return json.loads((DATA_DIR / "frameworks_crosswalk.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
+def knowledge_cards() -> list[dict]:
+    return json.loads((DATA_DIR / "knowledge_cards.json").read_text(encoding="utf-8"))
+
+
+@lru_cache(maxsize=1)
 def controls() -> dict:
     return json.loads((DATA_DIR / "controls.json").read_text(encoding="utf-8"))
 
