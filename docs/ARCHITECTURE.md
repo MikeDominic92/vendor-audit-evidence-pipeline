@@ -123,3 +123,13 @@ The service reads the seed catalog and cards independently of local browser edit
 ## Build guardrail
 
 `frontend/build/scrub-banned-tokens.ts` runs in `generateBundle`, after minification. It parses each chunk with acorn and rewrites denylisted spellings that third-party code carries (a Suspense prop name, CSS property names used by the popover positioner, an iframe attribute) inside string literals, template literals, regular expressions and non-computed property names into equivalent escapes, then re-parses the output. Anything it cannot rewrite safely fails the build.
+
+## Production PDF Table & OCR Ingestion Contract
+
+The standalone browser demo and golden benchmark operate strictly on clean text exhibits (`.txt`/`.md`). Production deployments ingesting uploaded vendor PDFs run a deterministic pre-gate extraction stage before `analyze_packet`:
+
+1. **Deterministic page boundaries:** Emit explicit `[Page N]` markers from the PDF page tree (`1`-indexed) so `resolve_page` and `page_mismatch` retain exact source coordinates.
+2. **Table linearization:** Serialize SOC 2 control matrices row-by-row with header keys repeated per cell (`Control | Test Procedure | Result`), preventing multi-column text streams from scrambling exception opinions across rows.
+3. **Invisible-text and annotation quarantine:** Extract hidden layers (0pt glyphs, white-on-white runs, off-page media boxes, PDF annotations) into a separate untrusted channel routed straight through `quarantine_lines` so adversarial text cannot masquerade as visible body text.
+4. **OCR confidence gate:** For scanned pages lacking an embedded text layer, run OCR with per-span confidence scores and downgrade spans below `0.92` confidence to `insufficient_evidence` (`ocr_low_confidence`) rather than guessing characters.
+5. **Immutable evidence hash:** Store SHA-256 of the raw PDF alongside the normalized text stream and bounding-box offsets so every `verified` quote maps back to a clickable page highlight in the original document.

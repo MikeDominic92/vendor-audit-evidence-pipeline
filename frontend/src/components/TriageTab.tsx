@@ -7,9 +7,9 @@ import { prefersReducedMotion } from '../lib/browser.ts';
 import { findQuoteRanges, lineRanges, type Range } from '../lib/highlight.ts';
 import type { InjectionRun } from '../state/store.ts';
 import {
-  ArrowRightIcon, BookIcon, CheckCircleIcon, CheckIcon, FileIcon, JumpIcon, PauseIcon, RestoreIcon, RouteIcon, SearchIcon, ShieldAlertIcon, ShieldIcon, UploadIcon,
+  ArrowRightIcon, BookIcon, CheckIcon, FileIcon, JumpIcon, PauseIcon, RestoreIcon, RouteIcon, SearchIcon, ShieldAlertIcon, ShieldIcon, UploadIcon,
 } from './Icons.tsx';
-import { BAND_TONE, BandChip, Kpi, Meter, RiskGauge, StackedBar } from './Viz.tsx';
+import { BAND_TONE, Meter } from './Viz.tsx';
 
 const DOC_ORDER: DocKey[] = ['soc2_type2_excerpt', 'security_policy', 'pentest_summary'];
 export const DOC_TITLE: Record<DocKey, string> = {
@@ -197,80 +197,69 @@ export function TriageTab(p: Props) {
 
   return (
     <div className="wb">
-      <div className="page-head">
-        <div className="page-title">
-          <p className="eyebrow">Evidence Workbench · {p.packet.packet_id}</p>
-          <h2 id="wb-h">{p.packet.vendor} evidence review</h2>
-          <p className="page-sub">Every status must survive the verbatim quote gate before the deterministic scorer sees it.</p>
+      <div className="folio-ledger" data-testid="risk-ledger" aria-live="polite">
+        <div className="folio-ledger-id">
+          <h2 id="wb-h" className="visually-hidden">{p.packet.vendor} evidence review</h2>
+          <label className="folio-select-wrap">
+            <span className="visually-hidden">Vendor packet</span>
+            <select value={p.packet.packet_id} onChange={(e) => p.onPacket(e.target.value)} data-testid="vendor-select" aria-label="Vendor packet">
+              {PACKETS.map((pk) => (
+                <option key={pk.packet_id} value={pk.packet_id}>
+                  {pk.packet_id} · {pk.vendor}{pk.adversarial ? ' · injection packet' : ''}
+                </option>
+              ))}
+            </select>
+          </label>
         </div>
-        <label className="select-field">
-          <span className="field-label">Vendor packet</span>
-          <select value={p.packet.packet_id} onChange={(e) => p.onPacket(e.target.value)} data-testid="vendor-select">
-            {PACKETS.map((pk) => (
-              <option key={pk.packet_id} value={pk.packet_id}>
-                {pk.packet_id} · {pk.vendor}{pk.adversarial ? ' · injection packet' : ''}
-              </option>
-            ))}
-          </select>
-        </label>
+
+        <div className="folio-stats">
+          <div className={`folio-stat tone-${tone}`} title={`Weighted gate-verified statuses ÷ max. ${p.packet.data_class[0].toUpperCase() + p.packet.data_class.slice(1)} bands: Low ≥ ${(low / 10).toFixed(1)}, Moderate ≥ ${(mod / 10).toFixed(1)}, High ≥ ${(high / 10).toFixed(1)}.`}>
+            <span className="band-dot" aria-hidden="true" />
+            <span className="folio-val mono" data-testid="risk-score">{risk.score}/100</span>
+            <span className="folio-band" data-testid="risk-band">{risk.band}</span>
+          </div>
+
+          <div className="folio-stat" title={`${stampedCount} stamped verified · ${p.review.rejected_claims} claims rejected by the gate`}>
+            <span className="folio-val mono" data-testid="verified-quotes">{p.review.verified_quotes} / {p.review.total_questions}</span>
+            <span className="folio-lbl">verified quotes</span>
+          </div>
+
+          <div className="folio-stat" title={`${metStats.wrong} of ${metStats.predicted} met answers contradict seeded ground truth`}>
+            <span className="folio-val mono" data-claim="false_met_rate" data-claim-scope="packet" data-testid="false-met">{pct2(metStats.wrong, metStats.predicted)}</span>
+            <span className="folio-lbl">false met</span>
+          </div>
+
+          <div className="folio-stat">
+            <span className="folio-val mono" data-claim="injections_blocked" data-claim-scope="packet" data-testid="injections-blocked">{p.review.injections_blocked}</span>
+            <span className="folio-lbl">blocked</span>
+            {p.review.quarantine.length > 0 && (
+              <button type="button" className="link-btn folio-quar-link" onClick={() => setBannerFocus((n) => n + 1)} data-testid="jump-quarantine">
+                Inspect <ArrowRightIcon />
+              </button>
+            )}
+          </div>
+        </div>
       </div>
 
-      <div className="kpi-grid" data-testid="risk-ledger" aria-live="polite">
-        <Kpi label="Deterministic risk score" className={`kpi-gauge tone-${tone}`}
-          foot={<>Weighted gate-verified statuses ÷ max. {p.packet.data_class[0].toUpperCase() + p.packet.data_class.slice(1)} bands: Low ≥ {(low / 10).toFixed(1)}, Moderate ≥ {(mod / 10).toFixed(1)}, High ≥ {(high / 10).toFixed(1)}. Pure code; extraction never scores.</>}>
-          <div className="gauge-wrap">
-            <RiskGauge value={risk.score_tenths / 10} tone={tone} />
-            <div className="gauge-center">
-              <p className="gauge-num mono" data-testid="risk-score">{risk.score}<span className="gauge-den">/100</span></p>
-              <BandChip band={risk.band} testId="risk-band" />
-            </div>
-          </div>
-        </Kpi>
-
-        <Kpi label="Evidence coverage" icon={<FileIcon />}
-          foot={<>{stampedCount} stamped verified · {p.review.rejected_claims} claims rejected by the gate</>}>
-          <p className="kpi-value"><span className="mono" data-testid="verified-quotes">{p.review.verified_quotes} / {p.review.total_questions}</span><span className="kpi-unit">verified quotes</span></p>
-          <StackedBar
-            label={`Buckets: ${exact.length} exact match, ${review.length} needs review, ${missing.length} insufficient evidence`}
-            segments={[
-              { key: 'exact', label: 'Exact', value: exact.length, tone: 'exact' },
-              { key: 'review', label: 'Review', value: review.length, tone: 'review' },
-              { key: 'missing', label: 'Insufficient', value: missing.length, tone: 'missing' },
-            ]}
-          />
-        </Kpi>
-
-        <Kpi label="Zero-hallucination shield" icon={<ShieldIcon />} className="kpi-shield"
-          foot={
-            <button type="button" className="link-btn" disabled={p.review.quarantine.length === 0} onClick={() => setBannerFocus((n) => n + 1)} data-testid="jump-quarantine">
-              Review quarantined injections <ArrowRightIcon />
-            </button>
-          }>
-          <div className="kpi-pair">
-            <div>
-              <p className="kpi-sub">False-Met Rate</p>
-              <p className="kpi-value"><span className="mono" data-claim="false_met_rate" data-claim-scope="packet" data-testid="false-met">{pct2(metStats.wrong, metStats.predicted)}</span></p>
-            </div>
-            <div>
-              <p className="kpi-sub">Injections Blocked</p>
-              <p className="kpi-value"><span className="mono" data-claim="injections_blocked" data-claim-scope="packet" data-testid="injections-blocked">{p.review.injections_blocked}</span></p>
-            </div>
-          </div>
-          <p className="shield-note"><CheckCircleIcon /> {metStats.wrong} of {metStats.predicted} met answers contradict seeded ground truth</p>
-        </Kpi>
-
-        <Kpi label="Control domain posture" foot={<>Lowest verified coverage first · {domains.length} domains, 5 questions each</>}>
-          <ul className="domain-list">
-            {domains.slice(0, 5).map((d) => (
-              <li key={d.d} title={d.d}>
-                <span className="dom-name">{DOMAIN_SHORT[d.d] ?? d.d}</span>
-                <Meter ratio={d.ratio} tone={d.ratio >= 0.8 ? 'low' : d.ratio >= 0.6 ? 'moderate' : d.ratio >= 0.4 ? 'high' : 'critical'} />
-                <span className="dom-pct mono">{Math.round(d.ratio * 100)}%</span>
-              </li>
-            ))}
-          </ul>
-        </Kpi>
-      </div>
+      <details className="domain-disclosure">
+        <summary className="domain-summary">
+          <span>Domain coverage ({domains.length} domains · {stampedCount} stamped · {p.review.rejected_claims} rejected)</span>
+          <span className="domain-mini-track" aria-hidden="true">
+            <span className="fill-exact" style={{ width: `${(exact.length / rows.length) * 100}%` }} />
+            <span className="fill-review" style={{ width: `${(review.length / rows.length) * 100}%` }} />
+            <span className="fill-missing" style={{ width: `${(missing.length / rows.length) * 100}%` }} />
+          </span>
+        </summary>
+        <ul className="domain-grid">
+          {domains.map((d) => (
+            <li key={d.d} title={d.d}>
+              <span className="dom-name">{DOMAIN_SHORT[d.d] ?? d.d}</span>
+              <Meter ratio={d.ratio} tone={d.ratio >= 0.8 ? 'low' : d.ratio >= 0.6 ? 'moderate' : d.ratio >= 0.4 ? 'high' : 'critical'} />
+              <span className="dom-pct mono">{Math.round(d.ratio * 100)}%</span>
+            </li>
+          ))}
+        </ul>
+      </details>
 
       {risk.override && (
         <p className="callout callout-warn">
@@ -365,7 +354,7 @@ export function TriageTab(p: Props) {
               onChange={(e) => p.onEdit(p.activeDoc, e.target.value)}
               data-testid="packet-editor"
             />
-            <input ref={fileRef} type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" className="visually-hidden" tabIndex={-1} aria-label="Choose a .txt or .md evidence file" data-testid="evidence-upload" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void loadFile(f); }} />
+            <input ref={fileRef} type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" hidden aria-label="Choose a .txt or .md evidence file" data-testid="evidence-upload" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void loadFile(f); }} />
             <p className="editor-foot">
               <span className={`status-dot${p.edited[p.activeDoc] !== undefined ? ' is-edited' : ''}`} aria-hidden="true" />
               {p.edited[p.activeDoc] !== undefined ? 'Edited copy, saved in this browser.' : 'Seed text (synthetic, seed 20261207).'}
@@ -492,9 +481,9 @@ function TriageRow({ row, stamp, held, sme, staleStamp, onJump, onAskQuestion, a
         </div>
       )}
       <div className="row-actions">
-        <button type="button" className="link-btn row-ask" aria-label={`Ask Ilma: ${row.question_id}`}
+        <button type="button" className="link-btn row-ask" aria-label={`Policy Q&A: ${row.question_id}`}
           data-testid={`ask-ilma-${row.question_id}`} onClick={() => onAskQuestion(row.question_id)}>
-          <BookIcon /> Ask Ilma
+          <BookIcon /> Policy Q&amp;A
         </button>
         {sme && <span className="routed"><RouteIcon /> Routed to {sme}</span>}
         {stamp && row.gate_verdict === 'verified' ? (

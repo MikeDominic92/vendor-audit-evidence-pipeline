@@ -45,6 +45,8 @@ def test_validator_catches_structural_errors(questions, packets):
     doc, _ = build(questions, packets[0])
     for mutate, needle in [
         (lambda d: d["assessment-results"].pop("import-ap"), "import-ap"),
+        (lambda d: d["assessment-results"].__setitem__("import-ap", {"href": "#vendoraudit-assessment-plan"}), "invalid uuid"),
+        (lambda d: d["assessment-results"].pop("back-matter"), "dangling local reference"),
         (lambda d: d["assessment-results"]["metadata"].__setitem__("oscal-version", "1.0.0"), "oscal-version"),
         (lambda d: d["assessment-results"].__setitem__("uuid", "not-a-uuid"), "invalid uuid"),
         (lambda d: d["assessment-results"]["results"][0]["findings"][0]["target"].__setitem__("type", "control"), "target.type"),

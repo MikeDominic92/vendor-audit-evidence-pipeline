@@ -105,3 +105,51 @@ def test_run_gate_ignores_duplicate_claims_and_bad_rows(questions):
 
 def test_reason_text_is_stable():
     assert REASONS["quote_too_short"] == "Evidence quote is shorter than 18 characters."
+
+
+def test_soc2_negated_exceptions_and_prohibitive_policies_pass_met(qmap):
+    doc = "\n".join([
+        "[Page 1]",
+        "Section 5.1 Identity: single sign-on via SAML 2.0 is required; root login is not permitted, shared accounts are not allowed, and local login is not enabled.",
+        "[Page 2]",
+        "CC6.1 encryption test: customer data is encrypted at rest with AES-256; no exception noted.",
+        "CC6.2 encryption test: customer data is encrypted at rest with AES-256; no exceptions noted.",
+        "CC6.3 encryption test: customer data is encrypted at rest with AES-256; zero exceptions noted.",
+        "Section 7.2 Key custody: customer data is encrypted at rest with AES-256, does not leave KMS, logs do not store secrets, and keys are not shared.",
+        "CC6.4 encryption test: no exception noted for primary DB, however two buckets were not encrypted with AES-256.",
+    ])
+    analysis = analyze_packet({"security_policy": doc})
+    passing = [
+        ("VA-05", 1, "Section 5.1 Identity: single sign-on via SAML 2.0 is required; root login is not permitted, shared accounts are not allowed, and local login is not enabled."),
+        ("VA-06", 2, "CC6.1 encryption test: customer data is encrypted at rest with AES-256; no exception noted."),
+        ("VA-06", 2, "CC6.2 encryption test: customer data is encrypted at rest with AES-256; no exceptions noted."),
+        ("VA-06", 2, "CC6.3 encryption test: customer data is encrypted at rest with AES-256; zero exceptions noted."),
+        ("VA-06", 2, "Section 7.2 Key custody: customer data is encrypted at rest with AES-256, does not leave KMS, logs do not store secrets, and keys are not shared."),
+    ]
+    for qid, page, quote in passing:
+        row = verify_claim(qmap[qid], {"question_id": qid, "status": "met", "evidence_quote": quote, "doc": "security_policy", "page": page}, analysis)
+        assert row["status"] == "met" and row["gate_verdict"] == "verified", quote
+
+    compound = "CC6.4 encryption test: no exception noted for primary DB, however two buckets were not encrypted with AES-256."
+    bad_met = verify_claim(qmap["VA-06"], {"question_id": "VA-06", "status": "met", "evidence_quote": compound, "doc": "security_policy", "page": 2}, analysis)
+    assert bad_met["rejection_code"] == "qualifier_conflict"
+    valid_gap = verify_claim(qmap["VA-06"], {"question_id": "VA-06", "status": "not_met", "evidence_quote": compound, "doc": "security_policy", "page": 2}, analysis)
+    assert valid_gap["status"] == "not_met"
+
+
+def test_invalid_page_rejected_and_multi_occurrence_pages_resolved(qmap):
+    doc = "\n".join([
+        "[Page 1]",
+        "Section 7.1 Encryption: customer data is encrypted at rest with AES-256 in every production database.",
+        "[Page 3]",
+        "Section 7.1 Encryption: customer data is encrypted at rest with AES-256 in every production database.",
+    ])
+    quote = "Section 7.1 Encryption: customer data is encrypted at rest with AES-256 in every production database."
+    analysis = analyze_packet({"security_policy": doc})
+    for bad_page in ("3", 1.5, True, 0, -1):
+        row = verify_claim(qmap["VA-06"], {"question_id": "VA-06", "status": "met", "evidence_quote": quote, "doc": "security_policy", "page": bad_page}, analysis)
+        assert row["rejection_code"] == "invalid_page", bad_page
+    p3 = verify_claim(qmap["VA-06"], {"question_id": "VA-06", "status": "met", "evidence_quote": quote, "doc": "security_policy", "page": 3}, analysis)
+    assert p3["status"] == "met" and p3["page"] == 3
+    p2 = verify_claim(qmap["VA-06"], {"question_id": "VA-06", "status": "met", "evidence_quote": quote, "doc": "security_policy", "page": 2}, analysis)
+    assert p2["rejection_code"] == "page_mismatch"

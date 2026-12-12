@@ -144,7 +144,7 @@ async function openWorkspace(browser: Browser, baseURL: string, { width, height,
   });
   const page = await context.newPage();
   watch(page, baseURL);
-  await page.goto('/');
+  await page.goto('/console');
   await ready(page);
   if (theme === 'dark') await page.getByTestId('theme-toggle').click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
@@ -247,7 +247,7 @@ test('mobile touch targets are at least 44x44 and tabs wrap without overflow', a
 
 test('fonts: three self-hosted families, Inconsolata never below 14px, no faux Caslon weights', async ({ page, baseURL }) => {
   watch(page, baseURL!);
-  await page.goto('/');
+  await page.goto('/console');
   await ready(page);
   const audit = async () => page.evaluate(() => {
     const families = new Set<string>();
@@ -317,7 +317,7 @@ test('fonts: three self-hosted families, Inconsolata never below 14px, no faux C
 
 test('tabs switch instantly and glass lives only on the utility popover', async ({ page, baseURL }) => {
   watch(page, baseURL!);
-  await page.goto('/');
+  await page.goto('/console');
   await ready(page);
   const t0 = Date.now();
   await page.click('#tab-oscal');
@@ -343,7 +343,7 @@ test('tabs switch instantly and glass lives only on the utility popover', async 
 
 test('golden path audits the sample vendor and runs the prompt-injection test', async ({ page, baseURL }) => {
   watch(page, baseURL!);
-  await page.goto('/');
+  await page.goto('/console');
   await ready(page);
   await page.click('#tab-tines');
   await page.getByTestId('golden-path').click();
@@ -370,7 +370,7 @@ test('golden path audits the sample vendor and runs the prompt-injection test', 
 
 test('crosswalk and ask ilma: 35 frameworks, IR 8477 composition, verified cards, and conflict linter', async ({ page, baseURL }) => {
   watch(page, baseURL!);
-  await page.goto('/');
+  await page.goto('/console');
   await ready(page);
   await openTab(page, 'oscal');
   const frameworks = page.getByTestId('framework-list').getByRole('listitem');
@@ -465,7 +465,7 @@ test('crosswalk and ask ilma: 35 frameworks, IR 8477 composition, verified cards
 test('mutation fuzz: every keystroke re-runs the gate deterministically with zero errors', async ({ page, baseURL }) => {
   watch(page, baseURL!);
   const before = report.page_errors + report.console_errors;
-  await page.goto('/');
+  await page.goto('/console');
   await ready(page);
   const seedLedger = await ledger(page);
   const policy = PACKETS[0].documents.find((d) => d.doc === 'security_policy')!.text;
@@ -531,7 +531,7 @@ test('mutation fuzz: every keystroke re-runs the gate deterministically with zer
 
 test('persistence: stamps, SME routes, edits and theme survive reload; reset and import/export round-trip', async ({ page, baseURL }) => {
   watch(page, baseURL!);
-  await page.goto('/');
+  await page.goto('/console');
   await ready(page);
   const policy = PACKETS[0].documents.find((d) => d.doc === 'security_policy')!.text;
   const exactRow = page.locator('[data-testid=bucket-exact] .row').first();
@@ -633,7 +633,7 @@ test('downloads: Tines story and OSCAL 1.2.1 match the repository files byte for
 
 test('claims parity: UI data-claim values match claims.json and golden/results.json', async ({ page, baseURL }) => {
   watch(page, baseURL!);
-  await page.goto('/');
+  await page.goto('/console');
   await ready(page);
   const packetClaims = await page.$$eval('[data-claim][data-claim-scope=packet]', (els) => els.map((e) => [e.getAttribute('data-claim'), e.textContent]));
   expect(Object.fromEntries(packetClaims)).toEqual({ false_met_rate: CLAIMS.false_met_rate, injections_blocked: String(RESULTS.packets[0].injections_blocked) });
@@ -654,6 +654,19 @@ test('claims parity: UI data-claim values match claims.json and golden/results.j
   expect(report.browser_eval_matches_golden).toBe(true);
   expect(report.packets_passed).toBe(30);
   expect(report.false_met_rate).toBe(0);
+});
+
+test('legacy root query params normalize synchronously to /console', async ({ page, baseURL }) => {
+  watch(page, baseURL!);
+  for (const [query, panel] of [['tab=eval', 'panel-eval'], ['profile=grc', 'panel-oscal']]) {
+    await page.goto(`/?${query}`, { waitUntil: 'domcontentloaded' });
+    // Check the boot URL immediately, before waiting for hydration or retrying any assertions.
+    const url = new URL(page.url());
+    expect(url.pathname).toBe('/console');
+    expect(url.search).toBe(`?${query}`);
+    await ready(page);
+    await expect(page.getByTestId(panel)).toBeVisible();
+  }
 });
 
 test('profile presets pick the focus tab and sync ?profile=', async ({ page, baseURL }) => {
@@ -680,7 +693,7 @@ test('reduced motion: the verification stamp lands without animation', async ({ 
   const ctx = await browser.newContext({ reducedMotion: 'reduce' });
   const page = await ctx.newPage();
   watch(page, baseURL!);
-  await page.goto('/');
+  await page.goto('/console');
   await ready(page);
   await page.getByTestId('bulk-approve').click();
   const stamp = page.locator('.stamp').first();

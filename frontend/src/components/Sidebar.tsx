@@ -43,9 +43,9 @@ export function Sidebar(p: Props) {
   const badges: Record<TabKey, string> = {
     intake: String(PACKETS.length),
     triage: '40',
-    oscal: '35 FW',
+    oscal: '35',
     eval: p.assurance.leak,
-    tines: 'SOAR',
+    tines: '',
     knowledge: String(p.knowledgeBadge ?? '14'),
   };
 
@@ -94,13 +94,11 @@ export function Sidebar(p: Props) {
         <BrandMark className="brand-mark" />
         <div className="brand-text">
           <h1 className="wordmark">VendorAuditAI</h1>
-          <span className="serial mono ws-pill">OSCAL 1.2.1 · Clean-Room</span>
+          <span className="serial mono ws-pill">35-Standard Evidence Gate</span>
         </div>
       </div>
-      <p className="tagline">Evidence before risk.</p>
 
       <nav className="sb-nav" aria-label="Workspace sections">
-        <p className="sb-label" aria-hidden="true">Workspace</p>
         <div role="tablist" aria-orientation={horizontal ? 'horizontal' : 'vertical'} aria-label="Workspace sections" className="nav-list">
           {TABS.map((t, i) => {
             const Icon = TAB_ICON[t.key];
@@ -119,7 +117,6 @@ export function Sidebar(p: Props) {
                 onKeyDown={(e) => onKey(e, i)}
               >
                 <Icon className="nav-icon" />
-                <span className="nav-num" aria-hidden="true">{t.num}</span>
                 <span className="nav-label">{t.label}</span>
                 <span className="nav-short">{t.short}</span>
                 <span className="nav-badge">{badges[t.key]}</span>
@@ -129,7 +126,7 @@ export function Sidebar(p: Props) {
         </div>
       </nav>
 
-      <div className="scrim" onClick={close} aria-hidden="true" />
+      <button type="button" className="scrim" tabIndex={-1} aria-label="Close vendor list" onClick={close} />
       <section className="sb-vendors" id="vendor-drawer" aria-labelledby="vendors-h">
         <div className="sb-vendors-head">
           <h2 id="vendors-h" className="sb-label">Active vendors <span className="sb-count">{vendors.length}</span></h2>

@@ -9,9 +9,11 @@ const base = (p: P) => ({
 
 export const BrandMark = (p: P) => (
   <svg width={32} height={32} viewBox="0 0 32 32" aria-hidden focusable={false} {...p}>
-    <rect width="32" height="32" rx="8" className="brand-mark-bg" />
-    <path d="M16 6.5l7.5 2.8v5.6c0 4.7-3.2 8-7.5 10-4.3-2-7.5-5.3-7.5-10V9.3z" fill="none" stroke="#FFFFFF" strokeWidth="1.9" strokeLinejoin="round" />
-    <path d="M12.4 15.6l2.6 2.6 4.8-5.2" fill="none" stroke="#FFFFFF" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    <rect x="1" y="1" width="30" height="30" rx="5" className="brand-mark-bg" />
+    <path d="M11.5 8.5H8.5v15h3M20.5 8.5h3v15h-3" fill="none" stroke="#FFFDF8" strokeWidth="2.1" strokeLinecap="square" strokeLinejoin="miter" />
+    <path d="M11.5 16h9" fill="none" stroke="#FDE68A" strokeWidth="2.2" strokeLinecap="round" />
+    <path d="M16 12.2v7.6" fill="none" stroke="#FDE68A" strokeWidth="1.9" strokeLinecap="round" />
+    <circle cx="16" cy="16" r="2.1" fill="#FFFDF8" />
   </svg>
 );
 export const PortfolioIcon = (p: P) => (

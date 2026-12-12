@@ -194,11 +194,11 @@ function AskConsole({ initialQuery, cards, packet, review, onOpenQuestion, onSho
   return (
     <section className="card kn-panel kn-stack" data-testid="ask-ilma-console" aria-labelledby="kn-ask">
       <div className="kn-row">
-        <h3 className="card-title" id="kn-ask"><SearchIcon /> Ask Ilma</h3>
+        <h3 className="card-title" id="kn-ask"><SearchIcon /> Policy Q&amp;A</h3>
         <span className="kn-note kn-end">Answers cite up to three cards.</span>
       </div>
       <form className="kn-query" onSubmit={(e) => { e.preventDefault(); goTo(output.current); }}>
-        <input type="search" ref={input} data-testid="ask-ilma-input" aria-label="Ask Ilma about a policy"
+        <input type="search" ref={input} data-testid="ask-ilma-input" aria-label="Policy Q&A search"
           placeholder="Ask about GDPR 72h or VA-14"
           value={query} onChange={(e) => setQuery(e.target.value)} />
         <button type="button" className="btn btn-secondary" onClick={() => { setQuery(''); input.current?.focus(); }}>Clear</button>
@@ -597,7 +597,7 @@ export function KnowledgeTab({
     <div className="tab-page knowledge">
       <div className="page-head">
         <div className="page-title">
-          <p className="eyebrow">Ask Ilma · Verified Knowledge</p>
+          <p className="eyebrow">Policy Q&amp;A · Verified Knowledge</p>
           <h2>Verified policy cards and conflict linter</h2>
           <p className="page-sub">Find a policy, check its sources against the vendor review and fix conflicting claims.</p>
         </div>

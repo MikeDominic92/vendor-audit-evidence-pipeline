@@ -75,6 +75,7 @@ def assessment_results(questions: list[dict], packet: dict, review: dict) -> dic
         })
     risk = review["risk"]
     digest_src = "|".join(f"{r['question_id']}={r['status']}" for r in review["rows"])
+    ap_uuid = uuid5("vendoraudit-assessment-plan")
     return {
         "assessment-results": {
             "uuid": uuid5(f"{pid}:assessment-results:{digest_src}"),
@@ -85,7 +86,7 @@ def assessment_results(questions: list[dict], packet: dict, review: dict) -> dic
                 "oscal-version": OSCAL_VERSION,
                 "props": [_prop("packet-id", pid), _prop("synthetic-seed", "20261207")],
             },
-            "import-ap": {"href": "#vendoraudit-assessment-plan"},
+            "import-ap": {"href": f"#{ap_uuid}"},
             "results": [{
                 "uuid": uuid5(f"{pid}:result:{digest_src}"),
                 "title": "Verbatim quote gate and deterministic risk score",
@@ -102,6 +103,15 @@ def assessment_results(questions: list[dict], packet: dict, review: dict) -> dic
                 "observations": observations,
                 "findings": findings,
             }],
+            "back-matter": {
+                "resources": [
+                    {
+                        "uuid": ap_uuid,
+                        "title": "VendorAuditAI Deterministic Assessment Plan",
+                        "description": "Verbatim quote enforcement and 40-control deterministic vendor security assessment plan (seed 20261207).",
+                    }
+                ]
+            },
         }
     }
 
@@ -139,7 +149,15 @@ def validate_assessment_results(doc: Any) -> list[str]:
     if md.get("last-modified") and not DATETIME_RX.match(md["last-modified"]):
         errors.append("metadata: last-modified must be a dateTime with timezone")
     check_props(md, "metadata")
-    need(need(ar, "import-ap", "assessment-results") or {}, "href", "import-ap")
+    import_ap = need(ar, "import-ap", "assessment-results") or {}
+    ap_href = need(import_ap, "href", "import-ap")
+    if isinstance(ap_href, str) and ap_href.startswith("#"):
+        ref_id = ap_href[1:]
+        check_uuid(ref_id, "import-ap.href")
+        resources = ((ar.get("back-matter") or {}).get("resources") or [])
+        res_ids = {r.get("uuid") for r in resources if isinstance(r, dict)}
+        if ref_id not in res_ids:
+            errors.append(f"import-ap: dangling local reference {ap_href!r} not in back-matter.resources")
     results = need(ar, "results", "assessment-results") or []
     if not isinstance(results, list) or not results:
         errors.append("results: must be a non-empty array")

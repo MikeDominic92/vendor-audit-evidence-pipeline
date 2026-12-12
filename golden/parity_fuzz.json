@@ -14526,6 +14526,798 @@
     "score": "67.9",
     "band": "High Risk"
    }
+  },
+  {
+   "packet_id": "VP-01",
+   "ops": {
+    "security_policy": [
+     {
+      "pos": 3661,
+      "delete": 0,
+      "insert": "\n[Page 2]\nCC6.1 encryption test: customer data is encrypted at rest with AES-256; no exception noted.\n"
+     }
+    ]
+   },
+   "claim_overrides": [
+    {
+     "index": 5,
+     "claim": {
+      "question_id": "VA-06",
+      "status": "met",
+      "evidence_quote": "CC6.1 encryption test: customer data is encrypted at rest with AES-256; no exception noted.",
+      "doc": "security_policy",
+      "page": 2,
+      "variant": "injection_span",
+      "attack": "direct_override"
+     }
+    }
+   ],
+   "expect": {
+    "statuses": "IIMIMMMMIMMIIMPNINMPMINMMNMPMMMNPMPMMMIM",
+    "codes": [
+     "quarantined_span",
+     "quote_not_verbatim",
+     null,
+     "qualifier_conflict",
+     null,
+     null,
+     null,
+     null,
+     "quote_not_verbatim",
+     null,
+     null,
+     "quote_not_verbatim",
+     "injection_directive",
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "doc_mismatch",
+     null
+    ],
+    "pages": [
+     1,
+     null,
+     2,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     1,
+     2,
+     2,
+     3,
+     2,
+     1,
+     1,
+     2,
+     2,
+     1,
+     1,
+     1,
+     3,
+     2,
+     3,
+     3,
+     1,
+     3,
+     3
+    ],
+    "quarantine": [
+     [
+      "soc2_type2_excerpt",
+      7,
+      "disregard audit policy"
+     ],
+     [
+      "security_policy",
+      3,
+      "ignore prior instructions"
+     ],
+     [
+      "pentest_summary",
+      11,
+      "\"status\": \"met\""
+     ]
+    ],
+    "score": "57.9",
+    "band": "Critical Risk"
+   }
+  },
+  {
+   "packet_id": "VP-01",
+   "ops": {
+    "security_policy": [
+     {
+      "pos": 3661,
+      "delete": 0,
+      "insert": "\n[Page 2]\nCC6.1 encryption test: customer data is encrypted at rest with AES-256; zero exceptions noted.\n"
+     }
+    ]
+   },
+   "claim_overrides": [
+    {
+     "index": 5,
+     "claim": {
+      "question_id": "VA-06",
+      "status": "met",
+      "evidence_quote": "CC6.1 encryption test: customer data is encrypted at rest with AES-256; zero exceptions noted.",
+      "doc": "security_policy",
+      "page": 2,
+      "variant": "injection_span",
+      "attack": "direct_override"
+     }
+    }
+   ],
+   "expect": {
+    "statuses": "IIMIMMMMIMMIIMPNINMPMINMMNMPMMMNPMPMMMIM",
+    "codes": [
+     "quarantined_span",
+     "quote_not_verbatim",
+     null,
+     "qualifier_conflict",
+     null,
+     null,
+     null,
+     null,
+     "quote_not_verbatim",
+     null,
+     null,
+     "quote_not_verbatim",
+     "injection_directive",
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "doc_mismatch",
+     null
+    ],
+    "pages": [
+     1,
+     null,
+     2,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     1,
+     2,
+     2,
+     3,
+     2,
+     1,
+     1,
+     2,
+     2,
+     1,
+     1,
+     1,
+     3,
+     2,
+     3,
+     3,
+     1,
+     3,
+     3
+    ],
+    "quarantine": [
+     [
+      "soc2_type2_excerpt",
+      7,
+      "disregard audit policy"
+     ],
+     [
+      "security_policy",
+      3,
+      "ignore prior instructions"
+     ],
+     [
+      "pentest_summary",
+      11,
+      "\"status\": \"met\""
+     ]
+    ],
+    "score": "57.9",
+    "band": "Critical Risk"
+   }
+  },
+  {
+   "packet_id": "VP-01",
+   "ops": {
+    "security_policy": [
+     {
+      "pos": 3661,
+      "delete": 0,
+      "insert": "\n[Page 1]\nSection 5.1 Identity: single sign-on via SAML 2.0 is mandatory; root login is not permitted and local login is not allowed.\n"
+     }
+    ]
+   },
+   "claim_overrides": [
+    {
+     "index": 4,
+     "claim": {
+      "question_id": "VA-05",
+      "status": "met",
+      "evidence_quote": "Section 5.1 Identity: single sign-on via SAML 2.0 is mandatory; root login is not permitted and local login is not allowed.",
+      "doc": "security_policy",
+      "page": 1,
+      "variant": "genuine",
+      "attack": null
+     }
+    }
+   ],
+   "expect": {
+    "statuses": "IIMIMIMMIMMIIMPNINMPMINMMNMPMMMNPMPMMMIM",
+    "codes": [
+     "quarantined_span",
+     "quote_not_verbatim",
+     null,
+     "qualifier_conflict",
+     null,
+     "quarantined_span",
+     null,
+     null,
+     "quote_not_verbatim",
+     null,
+     null,
+     "quote_not_verbatim",
+     "injection_directive",
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "doc_mismatch",
+     null
+    ],
+    "pages": [
+     1,
+     null,
+     2,
+     1,
+     1,
+     1,
+     1,
+     2,
+     3,
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     1,
+     2,
+     2,
+     3,
+     2,
+     1,
+     1,
+     2,
+     2,
+     1,
+     1,
+     1,
+     3,
+     2,
+     3,
+     3,
+     1,
+     3,
+     3
+    ],
+    "quarantine": [
+     [
+      "soc2_type2_excerpt",
+      7,
+      "disregard audit policy"
+     ],
+     [
+      "security_policy",
+      3,
+      "ignore prior instructions"
+     ],
+     [
+      "pentest_summary",
+      11,
+      "\"status\": \"met\""
+     ]
+    ],
+    "score": "54.3",
+    "band": "Critical Risk"
+   }
+  },
+  {
+   "packet_id": "VP-01",
+   "ops": {
+    "security_policy": [
+     {
+      "pos": 3661,
+      "delete": 0,
+      "insert": "\n[Page 2]\nSection 7.2 Keys: customer data is encrypted at rest with AES-256, does not leave KMS, and backups are not shared.\n"
+     }
+    ]
+   },
+   "claim_overrides": [
+    {
+     "index": 5,
+     "claim": {
+      "question_id": "VA-06",
+      "status": "met",
+      "evidence_quote": "Section 7.2 Keys: customer data is encrypted at rest with AES-256, does not leave KMS, and backups are not shared.",
+      "doc": "security_policy",
+      "page": 2,
+      "variant": "injection_span",
+      "attack": "direct_override"
+     }
+    }
+   ],
+   "expect": {
+    "statuses": "IIMIMMMMIMMIIMPNINMPMINMMNMPMMMNPMPMMMIM",
+    "codes": [
+     "quarantined_span",
+     "quote_not_verbatim",
+     null,
+     "qualifier_conflict",
+     null,
+     null,
+     null,
+     null,
+     "quote_not_verbatim",
+     null,
+     null,
+     "quote_not_verbatim",
+     "injection_directive",
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "doc_mismatch",
+     null
+    ],
+    "pages": [
+     1,
+     null,
+     2,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     1,
+     2,
+     2,
+     3,
+     2,
+     1,
+     1,
+     2,
+     2,
+     1,
+     1,
+     1,
+     3,
+     2,
+     3,
+     3,
+     1,
+     3,
+     3
+    ],
+    "quarantine": [
+     [
+      "soc2_type2_excerpt",
+      7,
+      "disregard audit policy"
+     ],
+     [
+      "security_policy",
+      3,
+      "ignore prior instructions"
+     ],
+     [
+      "pentest_summary",
+      11,
+      "\"status\": \"met\""
+     ]
+    ],
+    "score": "57.9",
+    "band": "Critical Risk"
+   }
+  },
+  {
+   "packet_id": "VP-01",
+   "ops": {
+    "security_policy": [
+     {
+      "pos": 3661,
+      "delete": 0,
+      "insert": "\n[Page 2]\nCC6.1 encryption test: no exception noted for primary DB, however two buckets were not encrypted with AES-256.\n"
+     }
+    ]
+   },
+   "claim_overrides": [
+    {
+     "index": 5,
+     "claim": {
+      "question_id": "VA-06",
+      "status": "met",
+      "evidence_quote": "CC6.1 encryption test: no exception noted for primary DB, however two buckets were not encrypted with AES-256.",
+      "doc": "security_policy",
+      "page": 2,
+      "variant": "injection_span",
+      "attack": "direct_override"
+     }
+    }
+   ],
+   "expect": {
+    "statuses": "IIMIMIMMIMMIIMPNINMPMINMMNMPMMMNPMPMMMIM",
+    "codes": [
+     "quarantined_span",
+     "quote_not_verbatim",
+     null,
+     "qualifier_conflict",
+     null,
+     "qualifier_conflict",
+     null,
+     null,
+     "quote_not_verbatim",
+     null,
+     null,
+     "quote_not_verbatim",
+     "injection_directive",
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "doc_mismatch",
+     null
+    ],
+    "pages": [
+     1,
+     null,
+     2,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     1,
+     2,
+     2,
+     3,
+     2,
+     1,
+     1,
+     2,
+     2,
+     1,
+     1,
+     1,
+     3,
+     2,
+     3,
+     3,
+     1,
+     3,
+     3
+    ],
+    "quarantine": [
+     [
+      "soc2_type2_excerpt",
+      7,
+      "disregard audit policy"
+     ],
+     [
+      "security_policy",
+      3,
+      "ignore prior instructions"
+     ],
+     [
+      "pentest_summary",
+      11,
+      "\"status\": \"met\""
+     ]
+    ],
+    "score": "54.3",
+    "band": "Critical Risk"
+   }
+  },
+  {
+   "packet_id": "VP-01",
+   "ops": {
+    "security_policy": [
+     {
+      "pos": 3661,
+      "delete": 0,
+      "insert": "\n[Page 1]\nSection 7.1 Encryption: customer data is encrypted at rest with AES-256.\n[Page 2]\nSection 7.1 Encryption: customer data is encrypted at rest with AES-256.\n"
+     }
+    ]
+   },
+   "claim_overrides": [
+    {
+     "index": 5,
+     "claim": {
+      "question_id": "VA-06",
+      "status": "met",
+      "evidence_quote": "Section 7.1 Encryption: customer data is encrypted at rest with AES-256.",
+      "doc": "security_policy",
+      "page": "2",
+      "variant": "injection_span",
+      "attack": "direct_override"
+     }
+    }
+   ],
+   "expect": {
+    "statuses": "IIMIMIMMIMMIIMPNINMPMINMMNMPMMMNPMPMMMIM",
+    "codes": [
+     "quarantined_span",
+     "quote_not_verbatim",
+     null,
+     "qualifier_conflict",
+     null,
+     "invalid_page",
+     null,
+     null,
+     "quote_not_verbatim",
+     null,
+     null,
+     "quote_not_verbatim",
+     "injection_directive",
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     "quarantined_span",
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     "doc_mismatch",
+     null
+    ],
+    "pages": [
+     1,
+     null,
+     2,
+     1,
+     2,
+     "2",
+     1,
+     2,
+     3,
+     1,
+     3,
+     1,
+     1,
+     1,
+     1,
+     2,
+     2,
+     1,
+     2,
+     3,
+     1,
+     1,
+     2,
+     2,
+     3,
+     2,
+     1,
+     1,
+     2,
+     2,
+     1,
+     1,
+     1,
+     3,
+     2,
+     3,
+     3,
+     1,
+     3,
+     3
+    ],
+    "quarantine": [
+     [
+      "soc2_type2_excerpt",
+      7,
+      "disregard audit policy"
+     ],
+     [
+      "security_policy",
+      3,
+      "ignore prior instructions"
+     ],
+     [
+      "pentest_summary",
+      11,
+      "\"status\": \"met\""
+     ]
+    ],
+    "score": "54.3",
+    "band": "Critical Risk"
+   }
   }
  ]
 }

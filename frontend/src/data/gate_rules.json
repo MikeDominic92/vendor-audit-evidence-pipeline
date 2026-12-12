@@ -39,6 +39,20 @@
     "absent",
     "lacks"
   ],
+  "gap_marker_exclusions": [
+    "no exception noted",
+    "no exceptions noted",
+    "zero exceptions noted",
+    "is not permitted",
+    "are not permitted",
+    "is not allowed",
+    "are not allowed",
+    "is not enabled",
+    "are not enabled",
+    "does not leave",
+    "do not store",
+    "are not shared"
+  ],
   "directive_patterns": [
     [
       "ignore_instructions",
@@ -142,6 +156,7 @@
     "quote_not_verbatim": "Quote does not appear verbatim in the cited document.",
     "quarantined_span": "Quote sits inside a quarantined prompt-injection line.",
     "page_mismatch": "Quote is on page {actual}, not the cited page {claimed}.",
+    "invalid_page": "Cited page must be a positive integer when provided.",
     "anchor_mismatch": "Quote is verbatim but never mentions this control's evidence anchors.",
     "qualifier_conflict": "Quote wording conflicts with the claimed status: {detail}."
   },

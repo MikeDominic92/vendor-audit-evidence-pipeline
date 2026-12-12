@@ -20,7 +20,7 @@
       ]
     },
     "import-ap": {
-      "href": "#vendoraudit-assessment-plan"
+      "href": "#dc758fb1-c43a-581d-b2fa-5fec7f3f396b"
     },
     "results": [
       {
@@ -2628,6 +2628,15 @@
           }
         ]
       }
-    ]
+    ],
+    "back-matter": {
+      "resources": [
+        {
+          "uuid": "dc758fb1-c43a-581d-b2fa-5fec7f3f396b",
+          "title": "VendorAuditAI Deterministic Assessment Plan",
+          "description": "Verbatim quote enforcement and 40-control deterministic vendor security assessment plan (seed 20261207)."
+        }
+      ]
+    }
   }
 }

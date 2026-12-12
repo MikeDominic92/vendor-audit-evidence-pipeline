@@ -22,6 +22,7 @@ PAGE_MARKER = re.compile(r"\[Page (\d+)\]")
 QUARANTINE_SENTINEL = "\u0000"
 LIMITATION_MARKERS = tuple(RULES["limitation_markers"])
 GAP_MARKERS = tuple(RULES["gap_markers"])
+GAP_MARKER_EXCLUSIONS = tuple(RULES["gap_marker_exclusions"])
 REASONS: dict[str, str] = RULES["reasons"]
 INJECTION_CODES = tuple(RULES["injection_codes"])
 
@@ -56,6 +57,15 @@ def _is_integral(value: Any) -> bool:
     if isinstance(value, int):
         return True
     return isinstance(value, float) and value.is_integer()
+
+
+def _strip_exclusions(folded: str, exclusions: tuple[str, ...]) -> str:
+    padded = f" {folded} "
+    for phrase in exclusions:
+        needle = f" {phrase} "
+        while needle in padded:
+            padded = padded.replace(needle, " __ok__ ")
+    return padded.strip()
 
 
 def _first_marker(folded: str, markers: tuple[str, ...]) -> str | None:
@@ -123,22 +133,35 @@ def verify_claim(question: dict, claim: dict | None, analysis: dict[str, dict[st
         if others and QUARANTINE_SENTINEL not in quote:
             return _reject(row, "doc_mismatch")
         return _reject(row, "quote_not_verbatim")
-    index = info["clean"].find(quote)
-    if index < 0:
+    clean = info["clean"]
+    indices: list[int] = []
+    start = 0
+    while True:
+        idx = clean.find(quote, start)
+        if idx < 0:
+            break
+        indices.append(idx)
+        start = idx + 1
+    if not indices:
         return _reject(row, "quarantined_span")
 
-    actual_page = resolve_page(info["clean"], index)
+    pages = [resolve_page(clean, idx) for idx in indices]
     claimed_page = claim.get("page")
-    if _is_integral(claimed_page) and int(claimed_page) != actual_page:
-        return _reject(row, "page_mismatch", actual=actual_page, claimed=int(claimed_page))
-    row["page"] = actual_page
+    if claimed_page is None:
+        row["page"] = pages[0]
+    elif not _is_integral(claimed_page) or int(claimed_page) < 1:
+        return _reject(row, "invalid_page")
+    elif int(claimed_page) in pages:
+        row["page"] = int(claimed_page)
+    else:
+        return _reject(row, "page_mismatch", actual=pages[0], claimed=int(claimed_page))
 
     folded = fold(quote)
     if not any(has_prefix_phrase(folded, a) for a in question["required_evidence_phrases"]):
         return _reject(row, "anchor_mismatch")
 
     limitation = _first_marker(folded, LIMITATION_MARKERS)
-    gap = _first_marker(folded, GAP_MARKERS)
+    gap = _first_marker(_strip_exclusions(folded, GAP_MARKER_EXCLUSIONS), GAP_MARKERS)
     if claimed == "met" and (limitation or gap):
         return _reject(row, "qualifier_conflict", detail=f"a met claim cannot contain \"{limitation or gap}\"")
     if claimed == "partial" and not limitation:

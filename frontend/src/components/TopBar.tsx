@@ -19,7 +19,6 @@ interface Props {
 
 export function TopBar({ packet, profile, onProfile, onGoldenPath }: Props) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const initials = packet.vendor.split(' ').map((w) => w[0]).join('').slice(0, 2);
 
   function onKey(e: React.KeyboardEvent, i: number) {
     let next = -1;
@@ -35,7 +34,6 @@ export function TopBar({ packet, profile, onProfile, onGoldenPath }: Props) {
   return (
     <header className="topbar">
       <div className="tb-vendor">
-        <span className="tb-avatar" aria-hidden="true">{initials}</span>
         <div className="tb-vendor-text">
           <p className="tb-name">
             <span className="tb-vendor-name">{packet.vendor}</span>

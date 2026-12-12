@@ -105,5 +105,5 @@ def test_parity_fuzz_corpus_is_reproducible(tmp_path, monkeypatch):
     assert build_parity_fuzz.main() == 0
     assert (ROOT / "golden" / "parity_fuzz.json").read_bytes() == before
     cases = json.loads(before)["cases"]
-    assert len(cases) == 120
+    assert len(cases) == 126
     assert any(c["expect"]["quarantine"] for c in cases)

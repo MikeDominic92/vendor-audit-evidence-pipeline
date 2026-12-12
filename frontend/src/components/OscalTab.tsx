@@ -337,7 +337,7 @@ function FrameworkDetail({ active, vendor, onAsk }: {
             <a className="link-btn" href={entry.source_url} target="_blank" rel="noreferrer">
               Publisher source <JumpIcon /><span className="visually-hidden"> (opens in a new tab)</span>
             </a>
-            {onAsk && <button type="button" className="btn btn-secondary btn-sm" onClick={() => onAsk(entry.id)}>Ask Ilma</button>}
+            {onAsk && <button type="button" className="btn btn-secondary btn-sm" onClick={() => onAsk(entry.id)}>Policy Q&amp;A</button>}
           </div>
         </div>
         <p>{entry.title}</p>

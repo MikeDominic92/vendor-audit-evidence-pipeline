@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>VendorAuditAI test host</title>
+  <style>body { margin: 0; } iframe { display: block; width: 100%; height: 100vh; border: 0; }</style>
+</head>
+<body>
+  <iframe title="Vendor review" sandbox="allow-scripts"></iframe>
+  <script>
+    const frame = document.querySelector('iframe');
+    const chat = new URLSearchParams(location.search).has('chat');
+    const hostContext = { theme: 'light', styles: { variables: { '--color-border-primary': '#ddd6c7' } } };
+    window.events = [];
+    const send = message => frame.contentWindow.postMessage({ jsonrpc: '2.0', ...message }, '*');
+    window.theme = value => {
+      hostContext.theme = value;
+      hostContext.styles.variables['--color-border-primary'] = value === 'light' ? '#ddd6c7' : '#4e433c';
+      send({ method: 'ui/notifications/host-context-changed', params: hostContext });
+    };
+    window.notify = (method, params) => send({ method: 'ui/notifications/' + method, params });
+    window.addEventListener('message', async e => {
+      if (e.source !== frame.contentWindow || e.origin !== 'null' || e.data?.jsonrpc !== '2.0') return;
+      const { id, method, params } = e.data;
+      window.events.push({ method, params });
+      switch (method) {
+        case 'ui/initialize':
+          send({ id, result: {
+            protocolVersion: params.protocolVersion,
+            hostInfo: { name: 'Folio QA', version: '1.0.0' },
+            hostCapabilities: {
+              serverTools: {}, ...(chat ? { message: { text: {} }, updateModelContext: { text: {} } } : {}),
+            },
+            hostContext,
+          } });
+          break;
+        case 'ui/notifications/initialized':
+          window.notify('tool-input', { arguments: {} });
+          window.notify('tool-result', await window.initialResult());
+          break;
+        case 'tools/call':
+          send({ id, result: await window.proxyTool(params.name, params.arguments) });
+          break;
+        case 'ui/message':
+        case 'ui/update-model-context':
+          send({ id, result: {} });
+          break;
+        default:
+          if (id !== undefined) send({ id, error: { code: -32601, message: 'Unknown method' } });
+      }
+    });
+    frame.src = '/app.html';
+  </script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+  "name": "vendoraudit",
+  "displayName": "VendorAuditAI",
+  "logo": "folio.svg",
+  "version": "1.0.0",
+  "description": "Review synthetic vendor evidence, test quote integrity, compare standards and ask cited policy questions.",
+  "suggestedPrompts": [
+    "Open VendorAuditAI for Meridian Ledger and show the evidence workbench.",
+    "Check DORA readiness and find breach notice guidance for this vendor."
+  ]
+}

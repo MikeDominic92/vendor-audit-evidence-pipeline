@@ -1,0 +1,32 @@
+{
+  "name": "vendoraudit-mcp-app",
+  "version": "1.0.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "build:ui": "vite build",
+    "build:server": "tsc --noEmit && vite build --ssr src/server.ts",
+    "build": "npm run build:ui && npm run build:server",
+    "verify": "node verify/verify.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.2",
+    "@modelcontextprotocol/ext-apps": "^2.0.4",
+    "zod": "^4.6.7",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "vite": "^8.4.2",
+    "vite-plugin-singlefile": "^2.3.4",
+    "typescript": "^7.0.2",
+    "tsx": "^4.23.15",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5"
+  }
+}

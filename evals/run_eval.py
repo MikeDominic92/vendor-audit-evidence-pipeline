@@ -33,7 +33,7 @@ def write_oscal_sample() -> None:
     p = data.packet_by_id("VP-01")
     r = review_packet(data.questions(), data.documents_of(p), p["claims"], p["data_class"])
     OSCAL_SAMPLE.parent.mkdir(parents=True, exist_ok=True)
-    OSCAL_SAMPLE.write_text(json.dumps(assessment_results(data.questions(), p, r), indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    OSCAL_SAMPLE.write_text(json.dumps(assessment_results(data.questions(), p, r), indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
 
 
 def main() -> int:
@@ -44,7 +44,7 @@ def main() -> int:
     started = time.perf_counter()
     results = run_eval(data.questions(), data.packets())
     elapsed_ms = (time.perf_counter() - started) * 1000
-    RESULTS.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    RESULTS.write_text(json.dumps(results, indent=2, ensure_ascii=False) + "\n", encoding="utf-8", newline="\n")
     claims_now = headline_claims(results)
     write_oscal_sample()
 

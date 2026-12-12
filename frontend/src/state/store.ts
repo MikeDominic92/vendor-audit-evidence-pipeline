@@ -36,12 +36,12 @@ export interface AppState {
 }
 
 export const TABS: { key: TabKey; num: string; label: string; short: string }[] = [
-  { key: 'intake', num: '01', label: 'Vendor Portfolio', short: 'Vendors' },
-  { key: 'triage', num: '02', label: 'Evidence Workbench', short: 'Evidence' },
-  { key: 'oscal', num: '03', label: 'NIST OSCAL Map', short: 'OSCAL' },
-  { key: 'eval', num: '04', label: 'Prompt-Injection Lab', short: 'Inj. Lab' },
-  { key: 'tines', num: '05', label: 'Tines Story Export', short: 'Tines' },
-  { key: 'knowledge', num: '06', label: 'Ask Ilma', short: 'Ask Ilma' },
+  { key: 'intake', num: '01', label: 'Vendor portfolio', short: 'Vendors' },
+  { key: 'triage', num: '02', label: 'Evidence workbench', short: 'Evidence' },
+  { key: 'oscal', num: '03', label: '35-standard map', short: '35 Map' },
+  { key: 'eval', num: '04', label: 'Injection lab', short: 'Inj. Lab' },
+  { key: 'tines', num: '05', label: 'Workflow export', short: 'Workflows' },
+  { key: 'knowledge', num: '06', label: 'Policy Q&A', short: 'Policy Q&A' },
 ];
 
 export const PROFILES: Record<ProfileKey, { label: string; tab: TabKey; focus: string }> = {

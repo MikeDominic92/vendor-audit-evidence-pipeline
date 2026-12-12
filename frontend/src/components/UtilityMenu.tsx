@@ -6,7 +6,7 @@ const OPEN_MS = 250;
 const CLOSE_MS = 200;
 const OPEN_EASE = 'cubic-bezier(0.22, 1.12, 0.36, 1)';
 const CLOSE_EASE = 'cubic-bezier(0.23, 1, 0.32, 1)';
-const PORTFOLIO_HUB_URL = 'https://6b1a2570c74087c2aa3ba576--mikedominic-portfolio-26.netlify.app/';
+const PORTFOLIO_HUB_URL = 'https://mikedominic-portfolio-26.netlify.app';
 
 function prefersReducedMotion(): boolean {
   return (
@@ -194,7 +194,7 @@ export function UtilityMenu({ onReset, onExport, onImport }: Props) {
                 <button type="button" className="pop-item" onClick={() => fileRef.current?.click()}>
                   <UploadIcon /> Import State (.json)
                 </button>
-                <input ref={fileRef} type="file" accept="application/json,.json" className="visually-hidden" tabIndex={-1} aria-label="Choose a state file to import" data-testid="import-input" onChange={handleFile} />
+                <input ref={fileRef} type="file" accept="application/json,.json" hidden aria-label="Choose a state file to import" data-testid="import-input" onChange={handleFile} />
               </div>
               {note && (
                 <p className={`pop-note ${note.kind}`} role={note.kind === 'error' ? 'alert' : 'status'}>{note.text}</p>

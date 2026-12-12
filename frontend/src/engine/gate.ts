@@ -45,6 +45,15 @@ export function resolvePage(clean: string, index: number): number {
   return page;
 }
 
+function stripExclusions(folded: string, exclusions: string[]): string {
+  let padded = ` ${folded} `;
+  for (const phrase of exclusions) {
+    const needle = ` ${phrase} `;
+    while (padded.includes(needle)) padded = padded.replace(needle, ' __ok__ ');
+  }
+  return padded.trim();
+}
+
 function firstMarker(folded: string, markers: string[]): string | null {
   for (const m of markers) if (hasTokenPhrase(folded, m)) return m;
   return null;
@@ -104,17 +113,32 @@ export function verifyClaim(q: Question, claim: Claim | null, analysis: PacketAn
     if (others.length && !quote.includes(SENTINEL)) return reject(row, 'doc_mismatch');
     return reject(row, 'quote_not_verbatim');
   }
-  const index = info.clean.indexOf(quote);
-  if (index < 0) return reject(row, 'quarantined_span');
+  const clean = info.clean;
+  const indices: number[] = [];
+  let start = 0;
+  while (true) {
+    const idx = clean.indexOf(quote, start);
+    if (idx < 0) break;
+    indices.push(idx);
+    start = idx + 1;
+  }
+  if (!indices.length) return reject(row, 'quarantined_span');
 
-  const actual = resolvePage(info.clean, index);
-  if (isInt(claim.page) && claim.page !== actual) return reject(row, 'page_mismatch', { actual, claimed: claim.page });
-  row.page = actual;
+  const pages = indices.map((idx) => resolvePage(clean, idx));
+  if (claim.page === null || claim.page === undefined) {
+    row.page = pages[0];
+  } else if (!isInt(claim.page) || claim.page < 1) {
+    return reject(row, 'invalid_page');
+  } else if (pages.includes(claim.page)) {
+    row.page = claim.page;
+  } else {
+    return reject(row, 'page_mismatch', { actual: pages[0], claimed: claim.page });
+  }
 
   const folded = fold(quote);
   if (!q.required_evidence_phrases.some((a) => hasPrefixPhrase(folded, a))) return reject(row, 'anchor_mismatch');
   const limitation = firstMarker(folded, RULES.limitation_markers);
-  const gap = firstMarker(folded, RULES.gap_markers);
+  const gap = firstMarker(stripExclusions(folded, RULES.gap_marker_exclusions), RULES.gap_markers);
   if (claimed === 'met' && (limitation || gap)) {
     return reject(row, 'qualifier_conflict', { detail: `a met claim cannot contain "${limitation ?? gap}"` });
   }

@@ -1,56 +1,58 @@
 # VendorAuditAI design system
 
-VendorAuditAI organizes vendor review into six tabs. The browser computes risk, framework coverage and policy findings locally. The TypeScript and Python engines share rules and seed data.
+**Archival Folio** puts the vendor's words beside the decision they support. The landing page introduces the review, and the console lets a reviewer follow a claim to its source, edit the evidence and see the score change.
 
-Tokens live in [`tokens.json`](./tokens.json) (W3C Design Tokens Community Group format 2025.10). `frontend/src/styles.css` mirrors them as CSS custom properties on `:root` and `[data-theme='dark']`.
+[`tokens.json`](./tokens.json) defines the design roles in W3C Design Tokens Community Group format 2025.10. [`frontend/src/styles.css`](./frontend/src/styles.css) sets the rendered values on `:root` and `[data-theme='dark']`.
 
 ## 1. Application shell
 
-* **Desktop layout.** The `.app-shell` grid fills at least `100dvh`. The sidebar stays in view while the workspace scrolls with the document. The sticky header shows the active vendor, domain, data class and Low Risk threshold, service description, Role Focus and **Audit Vendor + Injection Test**.
-* **Navigation.** The sidebar places the six tabs between the wordmark and the searchable vendor list. Each tab has an icon, a number and a badge. Arrow keys move between tabs. Home and End select the first and last tabs. The sidebar footer holds the assurance badge, theme toggle and Utilities menu.
-* **Compact layout.** At 960px and below the brand and controls sit above a six-column tab bar. At 600px and below the tabs wrap into two rows of three. The vendor list opens in a drawer that closes on Escape, selection or a click on the scrim.
+* **Landing page (`/`).** The Archival Evidence Folio uses Three.js `0.187.0` to present a vendor packet. Visitors can watch the film at `#pitch` or open the live console. The shell loads the two routes independently. Visiting the landing page leaves the evaluation engine and IndexedDB idle.
+* **Workspace (`/console`).** The six-tab console runs the review locally. The sticky sidebar holds the tabs, searchable vendor list, suite results, theme switch and Utilities. The sticky header identifies the vendor, data class and Low Risk threshold alongside Role focus and **Audit Vendor + Injection Test**.
+* **Navigation.** Opening the console adds a history entry and scrolls to the top. Back and Forward switch views without reloading the document. Links to `/` or `/index.html` with a `profile`, `tab` or `mode` parameter become `/console` links with the original query before the workspace mounts. A direct link under `/console/` keeps its path.
+* **Compact layout.** At 960px and below, six tabs sit below the brand and controls. At 600px and below, they wrap into two rows of three. Escape, a vendor selection or a click on the scrim closes the vendor drawer. Arrow keys move between tabs, and Home and End select the first and last tabs.
 
 ## 2. Surfaces
 
-| Surface | Purpose | Shape |
+| Surface | Purpose | Treatment |
 | --- | --- | --- |
-| `.card` | Every content block | 12px radius, 1px border, card shadow (light) or inset rim (dark) |
-| `.kpi` | Telemetry cards in the strip above the fold | `.card` with label, value in Inconsolata, visualization, footnote |
-| `.inset` | Reader gutter, editor, table heads, JSON wells | Inset color, no shadow |
-| `.glass-popover` | Utilities menu only | 20px blur and 165% saturation, solid surface with reduced transparency or increased contrast |
+| `.folio-ledger` | Packet selector, score, risk band, verified quotes, false "met" rate and blocked claims | 52px in a single desktop row, with a 34px selector, 8px vertical padding and 1px borders. Statistics wrap on narrower screens. |
+| `.card` and `.domain-disclosure` | Group a reader, editor, review queue or domain breakdown | Flat surface, 4px corners, 1px border and no card shadow in either theme |
+| `.kpi` | Summarize portfolio or suite results | A label, numeric value, chart or supporting text and a footnote where needed |
+| `--inset` | Separate the reader gutter, table headings and editor from the page | Recessed linen or umber fill |
+| `.glass-popover` | Utilities menu | 20px blur and 165% saturation, with a solid surface for reduced transparency or increased contrast |
 
-**Optical glass rule.** Only `.glass-popover` uses `backdrop-filter`. The mobile drawer has a solid background and a translucent scrim. Playwright opens Utilities and checks that only the popover filters the backdrop.
+Only the Utilities popover filters the backdrop. The vendor drawer uses a solid panel over a translucent scrim.
 
 ## 3. Color
 
-Day uses the default light palette. The **Dark theme** toggle selects Night. See `tokens.json` for the full palette.
+Day uses **Warm Archival Linen**. The **Dark theme** switch selects **Warm Charcoal-Umber** for Night. The table gives the live CSS values. In Day, the sidebar, inset and border use slightly different shades from the reference tokens.
 
-| Role | Light | Dark |
+| Role | Day | Night |
 | --- | --- | --- |
-| Canvas | `#F3F6FA` | `#0B1120` |
-| Sidebar | `#FFFFFF` | `#0F172A` |
-| Card | `#FFFFFF` + `1px #E2E8F0` | `#131C31` + `1px rgba(148,163,184,0.16)` + `inset 0 1px 0 rgba(255,255,255,0.05)` |
-| Inset | `#F8FAFC` | `#0F1729` |
-| Ink | `#0F172A` / `#475569` / `#64748B` | `#F1F5F9` / `#94A3B8` / `#8796AE` |
-| Accent | `#1E40AF` (hover `#1E3A8A`, focus `#2563EB`, soft `#EFF4FF`) | text `#93C5FD`, focus `#60A5FA`, solid button `#2563EB` with white text |
-| Success | `#047857` on `#ECFDF5` | `#34D399` on `#13323C` |
-| Warning | `#B45309` on `#FFFBEB` | `#FBBF24` on `#332E2C` |
-| Danger | `#B91C1C` on `#FEF2F2` | `#F87171` on `#322234` |
+| Canvas / card | `#F7F4EC` / `#FFFDF8` | `#12100E` / `#1A1715` |
+| Sidebar / inset | `#F1ECE1` / `#F3EEE4` | `#161311` / `#151210` |
+| Card border | `#DDD4C6` | `#E5DFD2` at 16% opacity |
+| Primary / secondary / muted ink | `#1C1714` / `#524A43` / `#635A52` | `#F5F1E8` / `#C2B8AA` / `#A89D8E` |
+| Deep Claret Burgundy for links and active tabs | `#881337` | `#FDA4AF` |
+| Solid action / hover, both with white text | `#881337` / `#6E0E2C` | `#9F1B3F` / `#B5234C` |
+| Focus ring | `#9F1239` | `#FDA4AF` |
+| Citation Gold edge / fill | `#B45309` / `#FDECC8` | `#D97706` / `#3A2D14` |
+| Emerald for verified evidence | `#047857` on `#ECFDF5` | `#34D399` on `#102E26` |
+| Warning | `#92400E` on `#FFFBEB` | `#FCD34D` on `#352815` |
+| Crimson for quarantine and errors | `#B91C1C` on `#FEF2F2` | `#FCA5A5` on `#3B171B` |
 
-Normal text requires 4.5:1 contrast. Muted `#64748B` reaches 4.76:1 on white and 4.39:1 on the light canvas, so canvas text uses the secondary ink.
+A met citation uses a 2px gold underline. Partial and unmet citations use a claret underline. A focused quote gets a separate outline so the reviewer can follow the jump without losing the status cue. Normal text requires at least 4.5:1 contrast.
 
-### Data visualization palette
+### Risk and evidence charts
 
-Risk bands and evidence buckets are status encodings, always shipped with a text label and count, never color alone. Both sets pass the dataviz validator (lightness band, chroma floor, CVD and normal-vision separation, 3:1 against the surface).
+Pair each band or bucket with a text label and value. The chart fills and dots use these colors.
 
-| Band | Light | Dark |
-| --- | --- | --- |
-| Critical Risk | `#B91C1C` | `#D9365A` |
-| High Risk | `#D97706` | `#C2830A` |
-| Moderate Risk | `#2553C7` | `#4C82F0` |
-| Low Risk | `#059669` | `#14A06F` |
-
-Evidence coverage uses Exact Match emerald, Needs Review amber, Insufficient rose (`#BE123C` light, `#D9365A` dark). The first proposal paired crimson `#DC2626` with amber `#D97706`; the validator measured their normal-vision separation at 14.4 (below the floor of 15), so crimson moved to `#B91C1C`.
+| Risk band | Evidence bucket | Day | Night |
+| --- | --- | --- | --- |
+| Critical Risk | Insufficient Evidence | `#9F1239` | `#FB7185` |
+| High Risk | Needs Review | `#B45309` | `#F59E0B` |
+| Moderate Risk | | `#0F766E` | `#2DD4BF` |
+| Low Risk | Exact Match | `#047857` | `#34D399` |
 
 ## 4. Typography
 
@@ -59,29 +61,34 @@ Exactly three self-hosted `@fontsource` families. No CDN, no other families.
 | Family | Use | Rules |
 | --- | --- | --- |
 | Work Sans Variable | All UI, page titles, tables, controls, body | 15px body, 24px page titles at 600, question text 15px at 500 |
-| Libre Caslon Text | `<h1>` wordmark (700, 20px, -0.2px tracking) and the italic tagline | Only the shipped 400, 400 italic and 700 faces; no synthesized weights |
+| Libre Caslon Text | Console wordmark and vendor name (700, 18px on desktop) | Only the shipped 400, 400 italic and 700 faces; no synthesized weights |
 | Inconsolata Variable | Evidence lines, IDs, control labels, scores, JSON | Never below 14px; `font-variant-numeric: tabular-nums` |
 
 Count pills and captions that need to be smaller than 14px use Work Sans, never Inconsolata.
 
 ## 5. Work surfaces
 
-1. **Vendor Portfolio** (`panel-intake`) shows the distribution of vendor risk. Selecting a risk band filters the vendor table. **Verify All 30 Packets** runs the timed benchmark.
-2. **Evidence Workbench** (`panel-triage`) shows the risk score, evidence coverage, false positives, blocked injections and control domain coverage. The document reader and editor sit beside the triage queue on wide screens. Reviewers can jump from a citation to a highlighted line, approve verified rows or route gaps for review.
-3. **NIST OSCAL Map** (`panel-oscal`) shows CSF 2.0 coverage and a searchable directory of 35 clean-room public and pointer frameworks. Selecting a framework updates the coverage, edition, publisher link and mapped controls. Five NIST IR 8477 set relationship filters pair text labels with symbols. The composer shows each shared question and any edition warning. Below it are the question table, OSCAL 1.2.1 viewer and SOC 2 to ISO/IEC 42001 crosswalk.
-4. **Prompt-Injection Lab** (`panel-eval`) displays the suite metrics, a console with preset probes, recorded runs, precision and recall by status, rejection counts and results for each packet.
-5. **Tines Story Export** (`panel-tines`) draws the workflow from the story agents and links. Selecting a node reveals its JSON. Reviewers can copy or download the full story.
-6. **Ask Ilma** (`panel-knowledge`) places a search box above the Verified Knowledge Cards and Conflict Linter. The library starts with 14 cards. Each shows an owner, review dates, a citation and linked IDs. The linter lists findings by severity and links to the editor. Its live status explains why a draft cannot be saved.
+### Landing page and film theater
 
-Choosing **Ask Ilma** from a question or framework opens the sixth tab with that ID in the search field and moves focus to the answer. A grounded answer links to the cited cards and the vendor's review rows. Choosing a row returns focus to that question in the Evidence Workbench. The answer's live region also announces abstentions and blocked queries.
+The **Archival Evidence Folio** introduces the document under review. The **30-second live-software film theater** at `/#pitch` shows an audit, the quarantine and the change in score when a reviewer removes a quote. The poster, WebM and MP4 files and English WebVTT captions share the local `/media/vendor-audit-pitch` filename prefix. Keep the console action available without requiring playback.
+
+### Six workspace tabs at `/console`
+
+1. **Vendor portfolio** (`panel-intake`). Filter the vendor table by risk band or run **Verify All 30 Packets** to time a batch review.
+2. **Evidence workbench** (`panel-triage`). The ledger reports the active packet's results. **Inspect** moves focus to quarantined lines. Expand **Domain coverage** for a breakdown. Above 1024px, the sticky reader and editor take 56% of the split and the queue takes 44%. On smaller screens they stack. A quote link focuses its source line. Edits immediately update the ledger and review rows.
+3. **35-standard map** (`panel-oscal`). Search 35 clean-room frameworks, inspect publisher and edition details, and compare controls through shared questions using NIST IR 8477 relationships. Review coverage and export OSCAL 1.2.1 assessment results.
+4. **Injection lab** (`panel-eval`). Run a probe, inspect rejected claims and compare packet results with the suite's precision, recall and rejection counts.
+5. **Workflow export** (`panel-tines`). Select a Tines workflow node to inspect its JSON, then copy or download the complete flat story.
+6. **Policy Q&A** (`panel-knowledge`). Ask Ilma searches 14 seeded Verified Knowledge Cards. Each card shows ownership, review dates, a citation and linked IDs. The Conflict Linter links findings to the editor and explains why a draft cannot be saved.
+
+Choosing **Policy Q&A** from a question or framework opens the sixth tab with that ID in the search field and moves focus to the answer. The answer links to cited cards and review rows. Selecting a row returns focus to that question in the workbench. The live region also announces abstentions and blocked queries.
 
 ## 6. Motion
 
-* Tabs and panels switch in 0ms; no panel animation or transition.
-* Hover and press feedback 120ms. The risk gauge arc sweeps in 600ms with `cubic-bezier(0.23, 1, 0.32, 1)`.
-* The verified badge settles with a short scale-in.
-* `prefers-reduced-motion: reduce` removes every animation and transition and scrolls without smoothing.
-* CSS uses the individual `translate`, `scale` and `rotate` properties only.
+* **Landing page.** Keep the folio still when visitors request reduced motion. Film playback starts on request, with controls and captions available in the theater.
+* **Console.** Tabs and panels switch in 0ms. Ledger values update immediately. Hover and press feedback takes 120ms. Meter fills take 400ms and the gauge arc uses a 600ms sweep with `cubic-bezier(0.23, 1, 0.32, 1)`.
+* **Evidence.** A citation jump draws attention to its target with one 1.2s ring animation. The verified stamp scales from 86% to full size in 260ms.
+* **Reduced motion.** `prefers-reduced-motion: reduce` removes CSS animations, transitions and smooth scrolling. Focus outlines, citation underlines and text labels remain visible.
 
 ## 7. Accessibility contract
 

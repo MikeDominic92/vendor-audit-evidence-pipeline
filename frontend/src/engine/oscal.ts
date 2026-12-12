@@ -53,6 +53,7 @@ export function assessmentResults(questions: Question[], packet: Pick<Packet, 'p
   }
   const risk = review.risk;
   const digest = review.rows.map((r) => `${r.question_id}=${r.status}`).join('|');
+  const apUuid = vaUuid5('vendoraudit-assessment-plan');
   return {
     'assessment-results': {
       uuid: vaUuid5(`${pid}:assessment-results:${digest}`),
@@ -63,7 +64,7 @@ export function assessmentResults(questions: Question[], packet: Pick<Packet, 'p
         'oscal-version': OSCAL_VERSION,
         props: [prop('packet-id', pid), prop('synthetic-seed', '20261207')],
       },
-      'import-ap': { href: '#vendoraudit-assessment-plan' },
+      'import-ap': { href: `#${apUuid}` },
       results: [{
         uuid: vaUuid5(`${pid}:result:${digest}`),
         title: 'Verbatim quote gate and deterministic risk score',
@@ -80,6 +81,15 @@ export function assessmentResults(questions: Question[], packet: Pick<Packet, 'p
         observations,
         findings,
       }],
+      'back-matter': {
+        resources: [
+          {
+            uuid: apUuid,
+            title: 'VendorAuditAI Deterministic Assessment Plan',
+            description: 'Verbatim quote enforcement and 40-control deterministic vendor security assessment plan (seed 20261207).',
+          },
+        ],
+      },
     },
   };
 }
