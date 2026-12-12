@@ -1,14 +1,27 @@
 # Focus Profiles
 
-The `?profile=` query parameter changes which workspace section opens first (the Role Focus control in the header sets the same value). It does not change data, scoring or copy, and no organization names or logos are displayed.
+Each Role Focus profile selects an opening tab. All three profiles have access to the same six tabs, vendor packets and scoring rules.
 
 | Profile | Query values | Opens on | Emphasis |
 |---|---|---|---|
-| Third-Party Risk | `third-party-risk`, `tprm`, `principal`, `mozilla` | 02 Evidence Triage | Verbatim evidence, the risk ledger and the three triage buckets |
-| GRC Engineering | `grc-engineering`, `grc` | 03 NIST OSCAL Map | Control mappings, the SOC 2 to ISO/IEC 42001 crosswalk, OSCAL 1.2.1 export |
+| Third-Party Risk | `third-party-risk`, `tprm`, `principal`, `mozilla` | 02 Evidence Workbench | Verbatim evidence, the risk ledger and the three triage buckets |
+| GRC Engineering | `grc-engineering`, `grc` | 03 NIST OSCAL Map | 35 clean-room public and pointer frameworks, NIST IR 8477 set relationships and OSCAL 1.2.1 export |
 | SOAR Automation | `soar-automation`, `soar`, `tines` | 05 Tines Story Export | The flat six-stage story and its import-ready JSON |
 
-Changing the Focus profile selector rewrites `?profile=` with `history.replaceState`, so the URL can be shared. **Reset Demo** clears it.
+The Role Focus control updates `?profile=` with `history.replaceState`. A recognized profile takes precedence over `?tab=` when opening a link. **Reset Demo** clears these parameters.
+
+## Direct links
+
+| Tab | Query | Review task |
+|---|---|---|
+| 01 Vendor Portfolio | `?tab=intake` | Compare vendors by risk band. |
+| 02 Evidence Workbench | `?tab=triage` | Open Ask Ilma from VA-01 and follow the cited policy back to the review. |
+| 03 NIST OSCAL Map | `?tab=oscal` | Search for DORA or compare CMMC Level 2 with SP 800-171 Rev 3 to see the edition warning. |
+| 04 Prompt-Injection Lab | `?tab=eval` | Inspect rejected claims and run a probe. |
+| 05 Tines Story Export | `?tab=tines` | Inspect the routing actions and download the workflow. |
+| 06 Ask Ilma | `?tab=knowledge` | Search the 14 seeded Verified Knowledge Cards and inspect KC-13 and KC-14 in the Conflict Linter. |
+
+Append `&mode=day` or `&mode=night` to any of these links to select the opening theme. For example, `?tab=knowledge&mode=night` opens Ask Ilma in Night mode. Enter `breach SLA GDPR`, inspect KC-04 and select VA-14 under **Vendor context** to return to the evidence row.
 
 ## Competencies this repository demonstrates
 

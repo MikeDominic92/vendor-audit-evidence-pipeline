@@ -1,27 +1,14 @@
 # VendorAuditAI design system
 
-VendorAuditAI is a third-party risk and trust assurance workspace. The interface is a full-viewport B2B SaaS application: a persistent workspace sidebar, a sticky workspace header, and five work surfaces. Every number on screen comes from the clean-room TypeScript engine in `frontend/src/engine/`, which is byte-for-byte parity checked against the Python backend. The design never invents a metric.
+VendorAuditAI organizes vendor review into six tabs. The browser computes risk, framework coverage and policy findings locally. The TypeScript and Python engines share rules and seed data.
 
 Tokens live in [`tokens.json`](./tokens.json) (W3C Design Tokens Community Group format 2025.10). `frontend/src/styles.css` mirrors them as CSS custom properties on `:root` and `[data-theme='dark']`.
 
 ## 1. Application shell
 
-```
-+-----------------+----------------------------------------------------------+
-| Sidebar 260px   | Sticky workspace header 64px                             |
-|  brand lockup   |  vendor, domain, data class | role focus | primary CTA   |
-|  tablist (5)    +----------------------------------------------------------+
-|  vendor search  | Active panel (role="tabpanel", .panel)                   |
-|  vendor list    |  page head, KPI strip, work surface                      |
-|  assurance      |                                                          |
-|  theme, utils   | Honest footer + save status                              |
-+-----------------+----------------------------------------------------------+
-```
-
-* `.app-shell` is a two-column grid at `min-height: 100dvh`. The sidebar is sticky at full viewport height; the workspace scrolls with the document so browser find, anchors and `scrollIntoView` behave natively.
-* **Sidebar.** Shield-check mark, `<h1>` wordmark in Libre Caslon Text 700 at 20px, the `OSCAL 1.2.1 · Clean-Room` workspace pill, and an italic Caslon tagline (the only editorial accent). Below it the vertical `role="tablist"` with the exact IDs `#tab-intake`, `#tab-triage`, `#tab-oscal`, `#tab-eval`, `#tab-tines`, each with icon, number and a live count pill. Then the searchable vendor list (risk dot, `VP-XX`, live score, shield indicator when the packet carried blocked injections). The footer holds the live assurance badge, the theme toggle (`data-testid="theme-toggle"`) and the Utilities popover.
-* **Workspace header.** Active vendor, `.invalid` domain, data class pill with its real Low Risk threshold, service description, the Role Focus segmented control (`role="radiogroup"`, synced to `?profile=`), and the primary CTA `Audit Vendor + Injection Test` (`data-testid="golden-path"`).
-* **At 960px and below** the sidebar collapses into a compact header: brand on the left, icon buttons (vendor drawer, theme, utilities) on the right, and the tablist becomes a five-column tab bar that is always visible. Every tab and control is at least 44 by 44px. The vendor list opens as a slide-over drawer with a scrim (no blur) and closes on Escape, scrim click, or selection.
+* **Desktop layout.** The `.app-shell` grid fills at least `100dvh`. The sidebar stays in view while the workspace scrolls with the document. The sticky header shows the active vendor, domain, data class and Low Risk threshold, service description, Role Focus and **Audit Vendor + Injection Test**.
+* **Navigation.** The sidebar places the six tabs between the wordmark and the searchable vendor list. Each tab has an icon, a number and a badge. Arrow keys move between tabs. Home and End select the first and last tabs. The sidebar footer holds the assurance badge, theme toggle and Utilities menu.
+* **Compact layout.** At 960px and below the brand and controls sit above a six-column tab bar. At 600px and below the tabs wrap into two rows of three. The vendor list opens in a drawer that closes on Escape, selection or a click on the scrim.
 
 ## 2. Surfaces
 
@@ -30,13 +17,13 @@ Tokens live in [`tokens.json`](./tokens.json) (W3C Design Tokens Community Group
 | `.card` | Every content block | 12px radius, 1px border, card shadow (light) or inset rim (dark) |
 | `.kpi` | Telemetry cards in the strip above the fold | `.card` with label, value in Inconsolata, visualization, footnote |
 | `.inset` | Reader gutter, editor, table heads, JSON wells | Inset color, no shadow |
-| `.glass-popover` | Utilities menu only | `backdrop-filter: blur(16px)`; solid surface under `prefers-reduced-transparency` |
+| `.glass-popover` | Utilities menu only | 20px blur and 165% saturation, solid surface with reduced transparency or increased contrast |
 
-**Optical glass rule.** `backdrop-filter` exists on exactly one class, `.glass-popover`. Cards, reading panes, the mobile drawer and its scrim are always opaque. The QA suite asserts this.
+**Optical glass rule.** Only `.glass-popover` uses `backdrop-filter`. The mobile drawer has a solid background and a translucent scrim. Playwright opens Utilities and checks that only the popover filters the backdrop.
 
 ## 3. Color
 
-Light is the default; dark is a selected palette, not an inversion. Values below are the token roles; see `tokens.json` for every value.
+Day uses the default light palette. The **Dark theme** toggle selects Night. See `tokens.json` for the full palette.
 
 | Role | Light | Dark |
 | --- | --- | --- |
@@ -45,12 +32,12 @@ Light is the default; dark is a selected palette, not an inversion. Values below
 | Card | `#FFFFFF` + `1px #E2E8F0` | `#131C31` + `1px rgba(148,163,184,0.16)` + `inset 0 1px 0 rgba(255,255,255,0.05)` |
 | Inset | `#F8FAFC` | `#0F1729` |
 | Ink | `#0F172A` / `#475569` / `#64748B` | `#F1F5F9` / `#94A3B8` / `#8796AE` |
-| Accent | `#1E40AF` (hover `#1E3A8A`, focus `#2563EB`, soft `#EFF4FF`) | text `#60A5FA`, solid button `#2563EB` with white text |
+| Accent | `#1E40AF` (hover `#1E3A8A`, focus `#2563EB`, soft `#EFF4FF`) | text `#93C5FD`, focus `#60A5FA`, solid button `#2563EB` with white text |
 | Success | `#047857` on `#ECFDF5` | `#34D399` on `#13323C` |
 | Warning | `#B45309` on `#FFFBEB` | `#FBBF24` on `#332E2C` |
 | Danger | `#B91C1C` on `#FEF2F2` | `#F87171` on `#322234` |
 
-Contrast was computed, not eyeballed: every text pair above is at least 4.5:1 (for example muted `#64748B` is 4.76:1 on white and is only placed on white or inset surfaces; it is 4.39:1 on the canvas, so canvas text uses the secondary ink). The banned purple family (`#6366f1`, `#7c3aed`, `#8b5cf6`, `#7c5cff`) and every beige or paper tone are absent.
+Normal text requires 4.5:1 contrast. Muted `#64748B` reaches 4.76:1 on white and 4.39:1 on the light canvas, so canvas text uses the secondary ink.
 
 ### Data visualization palette
 
@@ -79,11 +66,14 @@ Count pills and captions that need to be smaller than 14px use Work Sans, never 
 
 ## 5. Work surfaces
 
-1. **Vendor Portfolio** (`panel-intake`): portfolio KPI strip, Risk Band distribution chart (100% stacked bar plus clickable per-band meters that filter the table), `Verify All 30 Packets` live benchmark with timing, filter pills, and the vendor table with a score meter per row.
-2. **Evidence Workbench** (`panel-triage`): four KPI cards above the fold (radial risk gauge, evidence coverage stacked bar, zero hallucination and injection shield, control domain posture), then a 46/54 split. Left: the document reader card (exhibit switcher `.doc-btn`, upload, quarantine callout, line-numbered annotated reader with `<mark id="mark-VA-XX">`) and the live evidence editor (`data-testid="packet-editor"`). Right: the triage queue with filter pills, search, bulk approve, and the three buckets.
-3. **NIST OSCAL Map** (`panel-oscal`): six CSF 2.0 function cards with live coverage, searchable SP 800-53 Rev 5 to CSF 2.0 table with live status pills, the syntax-styled OSCAL 1.2.1 assessment-results viewer with Copy and Download, and the SOC 2 to ISO/IEC 42001 crosswalk.
-4. **Prompt-Injection Lab** (`panel-eval`): suite KPI strip with `data-claim` parity values, red-team attack console with preset chips, live result telemetry, recorded runs, per-status precision and recall, rejections by cause, and the 30-packet benchmark table.
-5. **Tines Story Export** (`panel-tines`): story facts, an interactive flow diagram built from the real story agents and links (HTML node buttons over an SVG layer of Bezier edges), a node inspector showing that agent's JSON, and the full story with Copy and Download.
+1. **Vendor Portfolio** (`panel-intake`) shows the distribution of vendor risk. Selecting a risk band filters the vendor table. **Verify All 30 Packets** runs the timed benchmark.
+2. **Evidence Workbench** (`panel-triage`) shows the risk score, evidence coverage, false positives, blocked injections and control domain coverage. The document reader and editor sit beside the triage queue on wide screens. Reviewers can jump from a citation to a highlighted line, approve verified rows or route gaps for review.
+3. **NIST OSCAL Map** (`panel-oscal`) shows CSF 2.0 coverage and a searchable directory of 35 clean-room public and pointer frameworks. Selecting a framework updates the coverage, edition, publisher link and mapped controls. Five NIST IR 8477 set relationship filters pair text labels with symbols. The composer shows each shared question and any edition warning. Below it are the question table, OSCAL 1.2.1 viewer and SOC 2 to ISO/IEC 42001 crosswalk.
+4. **Prompt-Injection Lab** (`panel-eval`) displays the suite metrics, a console with preset probes, recorded runs, precision and recall by status, rejection counts and results for each packet.
+5. **Tines Story Export** (`panel-tines`) draws the workflow from the story agents and links. Selecting a node reveals its JSON. Reviewers can copy or download the full story.
+6. **Ask Ilma** (`panel-knowledge`) places a search box above the Verified Knowledge Cards and Conflict Linter. The library starts with 14 cards. Each shows an owner, review dates, a citation and linked IDs. The linter lists findings by severity and links to the editor. Its live status explains why a draft cannot be saved.
+
+Choosing **Ask Ilma** from a question or framework opens the sixth tab with that ID in the search field and moves focus to the answer. A grounded answer links to the cited cards and the vendor's review rows. Choosing a row returns focus to that question in the Evidence Workbench. The answer's live region also announces abstentions and blocked queries.
 
 ## 6. Motion
 
@@ -95,7 +85,14 @@ Count pills and captions that need to be smaller than 14px use Work Sans, never 
 
 ## 7. Accessibility contract
 
-* axe WCAG 2.2 AA: zero violations at 1440x900, 390x844 and 360x800, light and dark, on all five panels.
+Playwright visits each of the six panels at each viewport in Day (`light`) and Night (`dark`). The report records 18 combinations and 108 panel audits. A separate pass checks touch targets and tab bar width on all 60 mobile panels.
+
+| Viewports in CSS pixels | Checks per panel |
+|---|---|
+| 320x728, 360x800, 390x844, 412x915, 768x1024 | axe WCAG 2.2 AA, page overflow, DOM denylist and touch target size |
+| 1024x768, 1280x800, 1440x900, 1920x1080 | axe WCAG 2.2 AA, page overflow and DOM denylist |
+
+* Zero automated axe violations and zero denylist matches on each panel.
 * Zero horizontal overflow at every viewport; wide tables, diagrams and JSON scroll inside focusable regions.
 * At 960px and below every visible button, input, select, textarea, link and tab is at least 44x44px.
 * Focus ring: 2px focus color with 2px offset on every interactive element.
@@ -107,3 +104,5 @@ Count pills and captions that need to be smaller than 14px use Work Sans, never 
 The QA suite and parity checks depend on these; keep them when restyling.
 
 `#tab-*`, `[role="tablist"]`, `[role="tab"]`, `.panel`, `data-testid="panel-*"`, `vendor-select`, `profile-select`, `golden-path`, `theme-toggle`, `risk-score`, `risk-band`, `false-met`, `verified-quotes`, `injections-blocked`, `quarantine-banner`, `injection-run-line`, `packet-editor`, `bucket-exact`, `bucket-review`, `bucket-missing`, `.row[data-qid]`, `.quote-jump`, `#mark-VA-XX`, `stamp-VA-XX`, `.stamp`, `.doc-btn`, `bulk-approve`, `payload-box`, `tester-result`, `tester-promoted`, `tester-rejected`, `download-oscal`, `download-tines`, `copy-json`, `utility-popover`, `.glass-popover`, `import-input`, `.serial`, `.rejections li`, `[data-testid^=ps-]`, and every `data-claim` attribute.
+
+Crosswalk tests use `framework-search`, `framework-list`, `framework-detail` and `ir8477-composer`. Card tests use `ask-ilma-VA-01`, `ask-ilma-input`, `ask-ilma-result`, `kcard-KC-01`, `verify-card-KC-13`, `conflict-linter-panel`, `card-composer`, `composer-lint-status` and `save-card-btn`.

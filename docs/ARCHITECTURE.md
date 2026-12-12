@@ -1,22 +1,20 @@
 # Architecture
 
-VendorAuditAI is one deterministic engine written twice (Python and TypeScript) around one shared rule file, with three ways to run it: the FastAPI service, the browser build, and the eval harness.
+The FastAPI service and evaluation harness use the Python engine. The browser runs the TypeScript engine locally. Both engines read the same rules and seed data.
 
 ```text
-vendor packet (3 documents)          candidate claims (extractor output)
-        |                                         |
-        v                                         v
-  injection detector  ----quarantined lines---->  VERBATIM QUOTE GATE  --rows-->  3-bucket router
-  (skeleton view)                                  (gate_rules.json)                 |
-                                                         |                           +--> Exact Match (bulk approve, stamp)
-                                                         | verified statuses only    +--> Cited: Human Review Required
-                                                         v                           +--> Unanswered / Insufficient Evidence (route to SME)
-                                                DETERMINISTIC RISK SCORER
-                                                         |
-                                     +-------------------+-------------------+
-                                     v                                       v
-                         OSCAL 1.2.1 assessment-results               flat Tines story (6 stages)
+Vendor packet and candidate claims
+  Injection detector identifies quarantined lines
+  Verbatim quote gate checks claims against clean evidence
+    Review rows
+      Triage buckets           Exact match, human review, insufficient evidence
+      Risk scorer              Weighted score and risk band
+      OSCAL 1.2.1              Assessment results
+      Framework crosswalk      Control coverage and shared questions
+      Ask Ilma                 Vendor context beside policy citations
 ```
+
+The Tines exporter builds a separate six-stage workflow template. It contains the actions for processing a packet and routing the review.
 
 ## Components
 
@@ -31,6 +29,8 @@ vendor packet (3 documents)          candidate claims (extractor output)
 | Eval | `evaluation.py` | `engine/evaluation.ts` | Output compared field for field with `golden/results.json` |
 | OSCAL export | `oscal.py` | `engine/oscal.ts` | UUIDv5 via SHA-1 (`engine/sha1.ts` reproduces `uuid.uuid5`) |
 | Tines export | `tines.py` | `engine/tines.ts` | Seeded 32-hex GUIDs and placeholder paths |
+| Framework coverage and composition | `crosswalk_engine.py` | `engine/crosswalk.ts` | Shared `frameworks_crosswalk.json` |
+| Ask Ilma and Conflict Linter | `knowledge.py` | `engine/knowledge.ts` | Shared `knowledge_cards.json` |
 | Persistence | `db.py` (SQLite STRICT / PostgreSQL 16) | `state/persist.ts` (localStorage + IndexedDB via `idb`) | |
 
 ## Gate order
@@ -79,9 +79,39 @@ band     = worse of base and floor
 | internal | 80.0 | 65.0 | 45.0 | Critical Risk |
 | public | 75.0 | 60.0 | 40.0 | Critical Risk |
 
+## Six-tab browser workspace
+
+`App.tsx` renders one active tab panel. Vendor Portfolio selects a packet. Evidence Workbench edits the documents and recomputes the review. NIST OSCAL Map and Ask Ilma read those same review rows. Prompt-Injection Lab runs the evaluation and tests directives. Tines Story Export displays the generated workflow. The browser computes these results locally without calling FastAPI.
+
+### Framework coverage and composition
+
+The clean-room catalog contains 35 public and pointer frameworks. Each of its 295 mappings goes from a VA question to a control using one NIST IR 8477 set relationship. Coverage gives one point for `met` and half a point for `partial`, divided by the number of mappings with overlap. It excludes `no_relationship` from both totals. A question mapped to several controls contributes once per overlapping mapping.
+
+The composer joins source and target mappings on question ID. It reverses the source relationship, exchanging `subset_of` and `superset_of`, then composes both steps in order. An `equal` step preserves the other relation. Two `intersects_with` steps yield `unknown` because the controls may overlap different parts of the question. The engine checks edition rules separately. Pairing `us-cfr:32:170` and `nist-sp800-171@r3` raises `R004_EDITION_SUBSTITUTION`.
+
+### Ask Ilma and the Conflict Linter
+
+The browser merges 14 seeded Verified Knowledge Cards with local cards by ID, applies verification dates and recomputes due dates. The linter checks ownership, citation fields and linked IDs, review cadence, directives, service deadlines, edition substitutions and unsupported evidence reuse. The composer requires a valid draft with no findings before enabling save.
+
+Ask Ilma blocks directive queries before retrieval. It excludes cards containing directives and withholds unverified summaries. Other flagged cards can contribute a correction from the linter. Search scores card and question IDs, framework references, tags and words in titles and summaries. It takes up to three matches scoring at least three points, breaking ties by card ID. With no match it abstains.
+
+The answer includes linked rows from the active vendor review. A question or framework link passes its ID to Ask Ilma as the query. Selecting a vendor row in the answer returns to the corresponding question in the Evidence Workbench. Guidance cannot change the gate verdict or the risk score.
+
+### Service endpoints
+
+The service reads the seed catalog and cards independently of local browser edits.
+
+| Endpoint | Behavior |
+|---|---|
+| `GET /api/v1/frameworks` | Returns the catalog. Pass `packet_id` for coverage and `include_controls=true` for mapped rows. |
+| `GET /api/v1/frameworks/compose` | Compares `source` and `target` with optional `packet_id` and `program` scope. |
+| `GET /api/v1/knowledge/cards` | Returns the seed cards and lint findings for the review date. |
+| `POST /api/v1/knowledge/lint` | Checks supplied cards alongside the seeds. |
+| `POST /api/v1/knowledge/ask` | Searches the seeds and includes vendor context when given a packet ID. |
+
 ## Browser state
 
-- `localStorage` key `vendoraudit:v1:state`: selected vendor, active tab and exhibit, profile, theme, intake filter, stamps, holds, SME routes.
+- The `vendoraudit:v1:state` key in `localStorage` holds the selected vendor and framework, active tab and exhibit, profile, theme, intake filter, stamps, holds, SME routes, card verifications and custom cards.
 - IndexedDB database `vendoraudit`, store `kv`: packet edits and recorded injection test runs, written in `durability: 'strict'` transactions.
 - Every load passes through `sanitizeState`, which drops unknown packets, malformed question ids and oversized text and falls back to `structuredClone(SEED_STATE)` on a version or seed mismatch.
 - **Reset Demo** closes the IndexedDB connection before `deleteDatabase` (and the `blocking` handler closes it when another tab resets), clears localStorage, posts `{type: 'reset'}` on `BroadcastChannel('vendoraudit-sync')`, and restores the seed.
