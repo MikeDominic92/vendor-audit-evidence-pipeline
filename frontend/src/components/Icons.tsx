@@ -29,6 +29,9 @@ export const LabIcon = (p: P) => (
 export const FlowIcon = (p: P) => (
   <svg {...base(p)}><rect x="2.5" y="7.5" width="5" height="5" rx="1.2" /><rect x="12.5" y="3" width="5" height="5" rx="1.2" /><rect x="12.5" y="12" width="5" height="5" rx="1.2" /><path d="M7.5 10c2.5 0 2.5-4.5 5-4.5M7.5 10c2.5 0 2.5 4.5 5 4.5" /></svg>
 );
+export const BookIcon = (p: P) => (
+  <svg {...base(p)}><path d="M10 5c-2-1.5-5-2-8-1v11c3-1 6-.5 8 1 2-1.5 5-2 8-1V4c-3-1-6-.5-8 1ZM10 5v11" /></svg>
+);
 export const SearchIcon = (p: P) => (
   <svg {...base(p)}><circle cx="8.8" cy="8.8" r="5.2" /><path d="M12.6 12.6l4 4" /></svg>
 );

@@ -5,12 +5,15 @@ import type { Review } from '../engine/types.ts';
 import type { TabKey, Theme } from '../state/store.ts';
 import { TABS } from '../state/store.ts';
 import {
-  BrandMark, CloseIcon, FlowIcon, LabIcon, ListIcon, MapIcon, MoonIcon, PortfolioIcon, SearchIcon, ShieldIcon, SunIcon, WorkbenchIcon,
+  BookIcon, BrandMark, CloseIcon, FlowIcon, LabIcon, ListIcon, MapIcon, MoonIcon, PortfolioIcon, SearchIcon, ShieldIcon, SunIcon, WorkbenchIcon,
 } from './Icons.tsx';
 import { UtilityMenu } from './UtilityMenu.tsx';
 import { BAND_TONE } from './Viz.tsx';
 
-const TAB_ICON: Record<TabKey, typeof PortfolioIcon> = { intake: PortfolioIcon, triage: WorkbenchIcon, oscal: MapIcon, eval: LabIcon, tines: FlowIcon };
+const TAB_ICON: Record<TabKey, typeof PortfolioIcon> = {
+  intake: PortfolioIcon, triage: WorkbenchIcon, oscal: MapIcon, eval: LabIcon, tines: FlowIcon, knowledge: BookIcon,
+};
+const COMPACT_NAV = '(max-width: 960px)';
 
 export interface Assurance { passed: string; falseMet: string; resistance: string; leak: string }
 
@@ -23,6 +26,7 @@ interface Props {
   theme: Theme;
   onTheme: () => void;
   assurance: Assurance;
+  knowledgeBadge?: string;
   onReset: () => Promise<void>;
   onExport: () => void;
   onImport: (text: string) => string | null;
@@ -32,15 +36,17 @@ export function Sidebar(p: Props) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const [query, setQuery] = useState('');
   const [drawer, setDrawer] = useState(false);
+  const [horizontal, setHorizontal] = useState(() => window.matchMedia?.(COMPACT_NAV).matches ?? false);
   const menuRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   const badges: Record<TabKey, string> = {
     intake: String(PACKETS.length),
     triage: '40',
-    oscal: '800-53',
+    oscal: '35 FW',
     eval: p.assurance.leak,
     tines: 'SOAR',
+    knowledge: String(p.knowledgeBadge ?? '14'),
   };
 
   function onKey(e: React.KeyboardEvent, i: number) {
@@ -60,6 +66,14 @@ export function Sidebar(p: Props) {
     const q = asciiLower(query.trim());
     return PACKETS.filter((pk) => !q || asciiLower(`${pk.vendor} ${pk.packet_id} ${pk.domain} ${pk.service}`).includes(q));
   }, [query]);
+
+  useEffect(() => {
+    const media = window.matchMedia?.(COMPACT_NAV);
+    if (!media) return;
+    const onChange = () => setHorizontal(media.matches);
+    media.addEventListener('change', onChange);
+    return () => media.removeEventListener('change', onChange);
+  }, []);
 
   useEffect(() => {
     if (!drawer) return;
@@ -87,7 +101,7 @@ export function Sidebar(p: Props) {
 
       <nav className="sb-nav" aria-label="Workspace sections">
         <p className="sb-label" aria-hidden="true">Workspace</p>
-        <div role="tablist" aria-orientation="vertical" aria-label="Workspace sections" className="nav-list">
+        <div role="tablist" aria-orientation={horizontal ? 'horizontal' : 'vertical'} aria-label="Workspace sections" className="nav-list">
           {TABS.map((t, i) => {
             const Icon = TAB_ICON[t.key];
             return (

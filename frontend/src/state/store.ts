@@ -1,7 +1,7 @@
-import { FEATURED_PACKET, PACKETS, SEED } from '../engine/data.ts';
-import type { Band, DocKey } from '../engine/types.ts';
+import { FEATURED_PACKET, FRAMEWORKS, KNOWLEDGE_CARDS, PACKETS, SEED } from '../engine/data.ts';
+import type { Band, DocKey, KnowledgeCard } from '../engine/types.ts';
 
-export type TabKey = 'intake' | 'triage' | 'oscal' | 'eval' | 'tines';
+export type TabKey = 'intake' | 'triage' | 'oscal' | 'eval' | 'tines' | 'knowledge';
 export type ProfileKey = 'third-party-risk' | 'grc-engineering' | 'soar-automation';
 export type Theme = 'light' | 'dark';
 export type IntakeFilter = 'all' | Band | 'injection';
@@ -20,6 +20,9 @@ export interface AppState {
   v: 1;
   seed: typeof SEED;
   selectedPacket: string;
+  selectedFramework: string;
+  cardVerifications: Record<string, string>;
+  customCards: KnowledgeCard[];
   activeDoc: DocKey;
   activeTab: TabKey;
   profile: ProfileKey;
@@ -38,6 +41,7 @@ export const TABS: { key: TabKey; num: string; label: string; short: string }[] 
   { key: 'oscal', num: '03', label: 'NIST OSCAL Map', short: 'OSCAL' },
   { key: 'eval', num: '04', label: 'Prompt-Injection Lab', short: 'Inj. Lab' },
   { key: 'tines', num: '05', label: 'Tines Story Export', short: 'Tines' },
+  { key: 'knowledge', num: '06', label: 'Ask Ilma', short: 'Ask Ilma' },
 ];
 
 export const PROFILES: Record<ProfileKey, { label: string; tab: TabKey; focus: string }> = {
@@ -54,13 +58,17 @@ const ALIASES: Record<string, ProfileKey> = {
 
 export function resolveProfile(raw: string | null | undefined): ProfileKey | null {
   if (!raw) return null;
-  return ALIASES[raw.trim().toLowerCase()] ?? null;
+  const key = raw.trim().toLowerCase();
+  return Object.hasOwn(ALIASES, key) ? ALIASES[key] : null;
 }
 
 export const SEED_STATE: AppState = Object.freeze({
   v: 1,
   seed: SEED,
   selectedPacket: FEATURED_PACKET,
+  selectedFramework: 'eu-reg:2022-2554',
+  cardVerifications: {},
+  customCards: [],
   activeDoc: 'security_policy',
   activeTab: 'triage',
   profile: 'third-party-risk',
@@ -76,12 +84,55 @@ export const SEED_STATE: AppState = Object.freeze({
 export const freshSeed = (): AppState => structuredClone(SEED_STATE);
 
 const PACKET_IDS = new Set(PACKETS.map((p) => p.packet_id));
+const FRAMEWORK_IDS = new Set(FRAMEWORKS.map((f) => f.id));
 const DOCS: DocKey[] = ['soc2_type2_excerpt', 'security_policy', 'pentest_summary'];
 const TAB_KEYS = new Set(TABS.map((t) => t.key));
 const FILTERS = new Set(['all', 'Critical Risk', 'High Risk', 'Moderate Risk', 'Low Risk', 'injection']);
 const QID = /^VA-(0[1-9]|[1-3][0-9]|40)$/;
 const MAX_DOC = 200_000;
 const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+function isDay(v: unknown): v is string {
+  if (typeof v !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(v) || v.startsWith('0000')) return false;
+  const date = new Date(v);
+  return Number.isFinite(date.getTime()) && date.toISOString().slice(0, 10) === v;
+}
+
+const isText = (v: unknown): v is string => typeof v === 'string' && v.length <= MAX_DOC && !!v.trim();
+const isList = (v: unknown): v is string[] => Array.isArray(v) && v.every(isText);
+
+function sanitizeCard(raw: unknown): KnowledgeCard | null {
+  if (!isObj(raw)) return null;
+  const { card_id, title, owner, domain, summary, verbatim_anchor, verification_state, review_cadence_days,
+    last_verified, next_review_due, question_ids, framework_ids, tags, rule_claims } = raw;
+  if (!isText(card_id) || Object.hasOwn(Object.prototype, card_id) || !isText(title) || !isText(owner) ||
+      !isText(domain) || !isText(summary) || !isText(verbatim_anchor) ||
+      (verification_state !== 'verified' && verification_state !== 'needs_review') ||
+      typeof review_cadence_days !== 'number' || !Number.isInteger(review_cadence_days) ||
+      review_cadence_days < 1 || review_cadence_days > 365 || !isDay(last_verified) || !isDay(next_review_due) ||
+      !isList(question_ids) || !question_ids.length || !question_ids.every((id) => QID.test(id)) ||
+      !isList(framework_ids) || !framework_ids.length || !framework_ids.every((id) => FRAMEWORK_IDS.has(id)) ||
+      !isList(tags) || !isObj(rule_claims)) return null;
+
+  const { sla_scope, sla_hours, program_scope, edition_claim, claims_soc2_covers_ai_annex: annex } = rule_claims;
+  if ((sla_scope !== undefined && !isText(sla_scope)) ||
+      (sla_hours !== undefined && (typeof sla_hours !== 'number' || !Number.isFinite(sla_hours) || sla_hours < 0)) ||
+      (sla_hours === undefined) !== (sla_scope === undefined) ||
+      (program_scope !== undefined && !isText(program_scope)) ||
+      (edition_claim !== undefined && !isText(edition_claim)) ||
+      (annex !== undefined && !isList(annex))) return null;
+
+  return {
+    card_id, title, owner, domain, summary, verbatim_anchor, verification_state, review_cadence_days,
+    last_verified, next_review_due, question_ids: [...new Set(question_ids)], framework_ids: [...new Set(framework_ids)],
+    tags: [...tags], rule_claims: {
+      ...(sla_scope && { sla_scope, sla_hours }),
+      ...(program_scope && { program_scope }),
+      ...(edition_claim && { edition_claim }),
+      ...(annex && { claims_soc2_covers_ai_annex: [...annex] }),
+    },
+  };
+}
 
 function nested<T>(raw: unknown, leaf: (v: unknown) => T | undefined): Record<string, Record<string, T>> {
   const out: Record<string, Record<string, T>> = {};
@@ -101,6 +152,21 @@ export function sanitizeState(raw: unknown): AppState | null {
   if (!isObj(raw) || raw.v !== 1 || raw.seed !== SEED) return null;
   const s = freshSeed();
   if (typeof raw.selectedPacket === 'string' && PACKET_IDS.has(raw.selectedPacket)) s.selectedPacket = raw.selectedPacket;
+  if (typeof raw.selectedFramework === 'string' && FRAMEWORK_IDS.has(raw.selectedFramework)) s.selectedFramework = raw.selectedFramework;
+  if (Array.isArray(raw.customCards)) {
+    const cards = new Map<string, KnowledgeCard>();
+    for (const value of raw.customCards) {
+      const card = sanitizeCard(value);
+      if (card) cards.set(card.card_id, card);
+    }
+    s.customCards = [...cards.values()];
+  }
+  if (isObj(raw.cardVerifications)) {
+    for (const { card_id } of [...KNOWLEDGE_CARDS, ...s.customCards]) {
+      const stamp = raw.cardVerifications[card_id];
+      if (isDay(stamp)) s.cardVerifications[card_id] = stamp;
+    }
+  }
   if (typeof raw.activeDoc === 'string' && DOCS.includes(raw.activeDoc as DocKey)) s.activeDoc = raw.activeDoc as DocKey;
   if (typeof raw.activeTab === 'string' && TAB_KEYS.has(raw.activeTab as TabKey)) s.activeTab = raw.activeTab as TabKey;
   const profile = resolveProfile(typeof raw.profile === 'string' ? raw.profile : null);
