@@ -100,8 +100,24 @@ export function Sidebar(p: Props) {
         <BrandMark className="brand-mark" />
         <div className="brand-text">
           <h1 className="wordmark">VendorAuditAI</h1>
-          <span className="serial mono ws-pill">35-Standard Evidence Gate</span>
+          <span className="serial mono ws-pill">35-Standard Gate</span>
         </div>
+        <button
+          type="button"
+          className="icon-btn rail-collapse-btn"
+          aria-expanded={!collapsed}
+          aria-label={collapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
+          title={collapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
+          onClick={() => setCollapsed((c) => !c)}
+        >
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            {collapsed ? (
+              <><path d="M3 3v10" /><path d="M6.5 8h6.5M10 5l3 3-3 3" /></>
+            ) : (
+              <><path d="M13 3v10" /><path d="M9.5 8H3M6 5L3 8l3 3" /></>
+            )}
+          </svg>
+        </button>
       </div>
 
       <nav className="sb-nav" aria-label="Workspace sections">
@@ -204,22 +220,6 @@ export function Sidebar(p: Props) {
             <span className="switch" aria-hidden="true"><span className="switch-knob" /></span>
           </button>
           <UtilityMenu onReset={p.onReset} onExport={p.onExport} onImport={p.onImport} />
-          <button
-            type="button"
-            className="icon-btn rail-collapse-btn"
-            aria-expanded={!collapsed}
-            aria-label={collapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
-            title={collapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
-            onClick={() => setCollapsed((c) => !c)}
-          >
-            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-              {collapsed ? (
-                <><path d="M3 3v10" /><path d="M6.5 8h6.5M10 5l3 3-3 3" /></>
-              ) : (
-                <><path d="M13 3v10" /><path d="M9.5 8H3M6 5L3 8l3 3" /></>
-              )}
-            </svg>
-          </button>
         </div>
       </div>
     </aside>

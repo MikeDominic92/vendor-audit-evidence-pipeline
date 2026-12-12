@@ -1398,8 +1398,12 @@ mark.is-jumped { animation: mark-pulse 1.2s var(--ease) 1; }
 }
 
 /* ---------- Prototype A: Trust Command Trust Audit Command Console ---------- */
-:root { --sidebar-w: 224px; }
+:root { --sidebar-w: 256px; }
 :root[data-rail='collapsed'] { --sidebar-w: 68px; }
+.proto-a-rail .sb-brand { align-items: center; }
+.proto-a-rail .rail-collapse-btn { margin-left: auto; width: 30px; height: 30px; flex: none; }
+.proto-a-rail.is-collapsed .sb-brand { flex-direction: column; gap: 8px; justify-content: center; padding-inline: 0; }
+.proto-a-rail.is-collapsed .rail-collapse-btn { margin-left: 0; }
 .proto-a-rail .sb-vendors { display: none; }
 .proto-a-rail.drawer-open .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: var(--scrim); }
 .proto-a-rail.drawer-open .sb-vendors {
