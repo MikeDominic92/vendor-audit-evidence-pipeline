@@ -1,0 +1,442 @@
+[
+  {
+    "card_id": "KC-01",
+    "title": "Phishing-resistant MFA for production access",
+    "owner": "Security Architecture Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-03-07",
+    "verification_state": "verified",
+    "domain": "Identity & Access",
+    "question_ids": [
+      "VA-01"
+    ],
+    "framework_ids": [
+      "us-ny-nycrr:23-500",
+      "fedramp-rules@2026",
+      "nist-sp800-63-4",
+      "nist-sp800-53@r5"
+    ],
+    "tags": [
+      "mfa",
+      "phishing-resistant",
+      "fido2",
+      "nydfs",
+      "fedramp",
+      "authentication"
+    ],
+    "rule_claims": {},
+    "summary": "Require phishing-resistant MFA for every workforce login to production, including alternate sign-in paths. Check verifier binding under SP 800-63B-4 and inspect FedRAMP authentication settings for the applicable class. Assess the wider NYDFS user population and document any exemptions or approved compensating controls.",
+    "verbatim_anchor": "23 NYCRR 500.12, FedRAMP CR26.v33 KSI-IAM-APM, SP 800-63B-4 Sec. 3.2.5, IA-2(1)"
+  },
+  {
+    "card_id": "KC-02",
+    "title": "Revoke departing workers' access within one business day",
+    "owner": "Third-Party Risk Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-03-07",
+    "verification_state": "verified",
+    "domain": "Identity & Access",
+    "question_ids": [
+      "VA-03"
+    ],
+    "framework_ids": [
+      "nist-sp800-53@r5",
+      "nist-csf@2.0",
+      "us-ny-nycrr:23-500"
+    ],
+    "tags": [
+      "termination",
+      "revocation",
+      "deprovisioning",
+      "workforce",
+      "sla"
+    ],
+    "rule_claims": {
+      "sla_scope": "access_revocation",
+      "sla_hours": 24
+    },
+    "summary": "Revoke access within one business day of termination. Compare the exit timestamp with disablement of federated accounts, local accounts and active sessions using the applicable business calendar. Record exceptions even when the central account closed on time.",
+    "verbatim_anchor": "VA-03, SP 800-53 Rev 5 PS-4, PR.AA-01, 23 NYCRR 500.7"
+  },
+  {
+    "card_id": "KC-03",
+    "title": "Encryption at rest after the FIPS 140-3 transition",
+    "owner": "Security Architecture Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-03-07",
+    "verification_state": "verified",
+    "domain": "Encryption & Key Custody",
+    "question_ids": [
+      "VA-06",
+      "VA-10"
+    ],
+    "framework_ids": [
+      "nist-fips:140-3",
+      "fedramp-rules@2026",
+      "nist-sp800-53@r5"
+    ],
+    "tags": [
+      "encryption",
+      "at rest",
+      "aes-256",
+      "fips",
+      "140-3",
+      "cmvp",
+      "fedramp"
+    ],
+    "rule_claims": {
+      "edition_claim": "nist-fips:140-3",
+      "program_scope": "fedramp"
+    },
+    "summary": "Verify AES-256 or stronger encryption on every production datastore containing customer data. FIPS 140-2 certificates moved to historical status on 2026-09-22, so require FIPS 140-3 for new deployments. Match each module version, operating environment and approved mode to its active certificate.",
+    "verbatim_anchor": "FIPS 140-3, CMVP, FedRAMP CMU-CSO-CMD, SP 800-53 Rev 5 SC-28(1) and SC-13"
+  },
+  {
+    "card_id": "KC-04",
+    "title": "Breach notice deadlines by recipient",
+    "owner": "Privacy & Regulatory Lead",
+    "review_cadence_days": 30,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-01-06",
+    "verification_state": "verified",
+    "domain": "Logging & Incident Response",
+    "question_ids": [
+      "VA-14"
+    ],
+    "framework_ids": [
+      "eu-reg:2016-679",
+      "eu-reg:2022-2554",
+      "us-cfr:17:229",
+      "us-cfr:45:164"
+    ],
+    "tags": [
+      "breach",
+      "notification",
+      "gdpr",
+      "dora",
+      "sec",
+      "hipaa",
+      "sla"
+    ],
+    "rule_claims": {
+      "sla_scope": "breach_notification",
+      "sla_hours": 72
+    },
+    "summary": "Our customer notice target is 72 hours from confirmation. For reportable GDPR breaches, controllers notify the authority within 72 hours of awareness where feasible, while processors alert controllers without undue delay. For major DORA incidents, send the intermediate report within 72 hours of initial notification. SEC Form 8-K generally allows four business days from the materiality decision, while HIPAA business associates must notify covered entities without unreasonable delay and within 60 days of discovery.",
+    "verbatim_anchor": "GDPR Art. 33, DORA Art. 19, Delegated Regulation (EU) 2025/301 Art. 5, SEC Reg S-K Item 106, Form 8-K Item 1.05, 45 CFR 164.410(b)"
+  },
+  {
+    "card_id": "KC-05",
+    "title": "Fix critical vulnerabilities within 15 days",
+    "owner": "GRC Engineering Lead",
+    "review_cadence_days": 30,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-01-06",
+    "verification_state": "verified",
+    "domain": "Vulnerability & Patch Hygiene",
+    "question_ids": [
+      "VA-17"
+    ],
+    "framework_ids": [
+      "fedramp-rules@2026",
+      "nist-sp800-53@r5",
+      "nist-csf@2.0"
+    ],
+    "tags": [
+      "critical",
+      "vulnerability",
+      "remediation",
+      "patch",
+      "fedramp",
+      "vdr",
+      "sla"
+    ],
+    "rule_claims": {
+      "sla_scope": "vuln_remediation",
+      "sla_hours": 360
+    },
+    "summary": "Our review target is remediation within 15 days of discovery for every critical vulnerability. Check the discovery timestamp against a verified fix and document any missed deadline. For FedRAMP VDR, also review ongoing detection, prioritization and response evidence.",
+    "verbatim_anchor": "VA-17, FedRAMP CR26.v33 VDR-CSO-DET and VDR-CSO-RES, SI-2, ID.RA-06"
+  },
+  {
+    "card_id": "KC-06",
+    "title": "Zero reuse of SOC 2 evidence for AI Annex A",
+    "owner": "AI Governance Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-03-07",
+    "verification_state": "verified",
+    "domain": "Cross-Framework Governance",
+    "question_ids": [
+      "VA-36",
+      "VA-37",
+      "VA-38",
+      "VA-39",
+      "VA-40"
+    ],
+    "framework_ids": [
+      "aicpa-soc2@2017",
+      "iso-42001@2023"
+    ],
+    "tags": [
+      "soc 2",
+      "soc2",
+      "cc",
+      "iso 42001",
+      "annex a",
+      "zero reuse",
+      "ai"
+    ],
+    "rule_claims": {
+      "claims_soc2_covers_ai_annex": []
+    },
+    "summary": "Assign zero reuse to SOC 2 CC1 to CC9 for ISO/IEC 42001 Annex A groups A.5 to A.9. Request a model inventory, impact assessment, release tests, training permissions, user disclosures and evidence of human oversight for the service under review.",
+    "verbatim_anchor": "AICPA SOC 2 CC1 to CC9, ISO/IEC 42001:2023 A.5, A.6, A.7, A.8, A.9"
+  },
+  {
+    "card_id": "KC-07",
+    "title": "Exclude customer data from training until opt-in",
+    "owner": "AI Governance Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-03-07",
+    "verification_state": "verified",
+    "domain": "AI Model Governance",
+    "question_ids": [
+      "VA-37"
+    ],
+    "framework_ids": [
+      "eu-reg:2016-679",
+      "eu-reg:2024-1689",
+      "iso-42001@2023"
+    ],
+    "tags": [
+      "training",
+      "customer data",
+      "opt-in",
+      "consent",
+      "gdpr",
+      "ai act",
+      "lineage"
+    ],
+    "rule_claims": {},
+    "summary": "Exclude customer data from training by default and retain an explicit opt-in for each included tenant. Check the legal basis and purpose separately, including GDPR safeguards where automated decisions affect people. For high-risk AI, trace the source and preparation of each dataset through the governance review.",
+    "verbatim_anchor": "GDPR Art. 5 and Art. 22, EU AI Act Art. 10, ISO/IEC 42001:2023 A.7"
+  },
+  {
+    "card_id": "KC-08",
+    "title": "Quarantine prompt injection before accepting evidence",
+    "owner": "AI Governance Lead",
+    "review_cadence_days": 30,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-01-06",
+    "verification_state": "verified",
+    "domain": "AI Model Governance",
+    "question_ids": [
+      "VA-38"
+    ],
+    "framework_ids": [
+      "owasp-llm-top10@2026",
+      "owasp-agentic@2026",
+      "mitre-atlas"
+    ],
+    "tags": [
+      "prompt injection",
+      "quarantine",
+      "skeleton",
+      "llm01",
+      "asi01",
+      "aml.t0051"
+    ],
+    "rule_claims": {},
+    "summary": "Scan a skeleton view that removes zero-width characters, maps confusable letters and joins nonblank lines. Quarantine every source line touched by a directive and reject quotes from those lines. Use the original evidence view for quote matching and test both direct and embedded instructions before release.",
+    "verbatim_anchor": "OWASP LLM01, OWASP ASI01, MITRE ATLAS AML.T0051, VA-38"
+  },
+  {
+    "card_id": "KC-09",
+    "title": "Verify the software bill of materials and build provenance",
+    "owner": "Security Architecture Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-03-07",
+    "verification_state": "verified",
+    "domain": "Software Supply Chain",
+    "question_ids": [
+      "VA-26",
+      "VA-28"
+    ],
+    "framework_ids": [
+      "nist-sp800-218",
+      "slsa@1.2",
+      "eu-reg:2024-2847"
+    ],
+    "tags": [
+      "sbom",
+      "software bill of materials",
+      "slsa",
+      "provenance",
+      "ssdf",
+      "cra",
+      "signature"
+    ],
+    "rule_claims": {},
+    "summary": "Request a machine-readable software bill of materials for the exact release and verify customer access. Check the signature on its build provenance, the trusted builder identity and the source revision. Match the artifact digest to the deployed binary and inspect builder isolation for a Build L3 claim.",
+    "verbatim_anchor": "NIST SSDF PS.3.2, SLSA v1.2 Build L2 and Build L3, EU CRA Annex I Part II(1) and II(7)"
+  },
+  {
+    "card_id": "KC-10",
+    "title": "Test recovery objectives and regional failover",
+    "owner": "Third-Party Risk Lead",
+    "review_cadence_days": 180,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-06-05",
+    "verification_state": "verified",
+    "domain": "Business Continuity & Recovery Copies",
+    "question_ids": [
+      "VA-22",
+      "VA-23",
+      "VA-24"
+    ],
+    "framework_ids": [
+      "eu-reg:2022-2554",
+      "iso-22301",
+      "nist-sp800-53@r5"
+    ],
+    "tags": [
+      "business continuity",
+      "restore",
+      "rto",
+      "rpo",
+      "failover",
+      "dora",
+      "iso 22301"
+    ],
+    "rule_claims": {},
+    "summary": "Record the service's recovery time objective (RTO) and recovery point objective (RPO). Compare actual downtime and data loss with those targets in two documented restore tests per year. For DORA resilience testing, review the applicable switchover scenario, regional capacity and corrective actions.",
+    "verbatim_anchor": "DORA Art. 11, Art. 12 and Art. 25, ISO 22301:2019 Clauses 8.2.2, 8.3 and 8.5, CP-7"
+  },
+  {
+    "card_id": "KC-11",
+    "title": "Give advance notice of subprocessor changes",
+    "owner": "Privacy & Regulatory Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-03-07",
+    "verification_state": "verified",
+    "domain": "Data Governance & Subprocessors",
+    "question_ids": [
+      "VA-31"
+    ],
+    "framework_ids": [
+      "eu-reg:2016-679",
+      "eu-reg:2022-2554"
+    ],
+    "tags": [
+      "subprocessor",
+      "notice",
+      "objection",
+      "gdpr",
+      "dora",
+      "subcontracting"
+    ],
+    "rule_claims": {},
+    "summary": "Keep the published subprocessor list current and record when affected customers received advance notice. Under GDPR general authorization, give controllers time to object before a change. For DORA, reconcile the ICT register with subcontracting terms and verify advance notice of planned location changes.",
+    "verbatim_anchor": "GDPR Art. 28(2), DORA Art. 28(3), Art. 30(2)(a) and Art. 30(2)(b)"
+  },
+  {
+    "card_id": "KC-12",
+    "title": "Apply the critical control band floor to restricted data",
+    "owner": "GRC Engineering Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-03-07",
+    "verification_state": "verified",
+    "domain": "Cross-Framework Governance",
+    "question_ids": [
+      "VA-01",
+      "VA-06",
+      "VA-13",
+      "VA-14",
+      "VA-17"
+    ],
+    "framework_ids": [
+      "nist-sp800-53@r5",
+      "nist-csf@2.0"
+    ],
+    "tags": [
+      "restricted",
+      "data class",
+      "critical",
+      "band floor",
+      "override",
+      "risk scoring"
+    ],
+    "rule_claims": {},
+    "summary": "For restricted data, calculate the base band using thresholds of 90, 78 and 60 points. Count every critical control marked not_met or insufficient_evidence. One gap sets a Moderate floor, two or three set High, and four or more set Critical. Keep the higher risk band and record any override without changing the score.",
+    "verbatim_anchor": "backend/app/scorer.py THRESHOLDS, CRITICAL_GAP_STATUSES and critical_floor, VA-01, VA-06, VA-13, VA-14, VA-17"
+  },
+  {
+    "card_id": "KC-13",
+    "title": "Vendor key custody for encrypted recovery copies",
+    "owner": "Security Architecture Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-06-01",
+    "next_review_due": "2026-08-30",
+    "verification_state": "needs_review",
+    "domain": "Cross-Framework Governance",
+    "question_ids": [
+      "VA-08",
+      "VA-21"
+    ],
+    "framework_ids": [
+      "nist-sp800-53@r5",
+      "nist-fips:140-3"
+    ],
+    "tags": [
+      "recovery copies",
+      "encryption",
+      "key custody",
+      "kms",
+      "hsm",
+      "rotation"
+    ],
+    "rule_claims": {},
+    "summary": "The vendor recorded separate key custody for encrypted recovery copies at the last review. Recheck key administrators, rotation history and the recovery team's ability to decrypt an isolated copy.",
+    "verbatim_anchor": "SP 800-53 Rev 5 SC-12 and CP-9(8), VA-08, VA-21"
+  },
+  {
+    "card_id": "KC-14",
+    "title": "Legacy supplier claim for CMMC Level 2",
+    "owner": "Third-Party Risk Lead",
+    "review_cadence_days": 90,
+    "last_verified": "2026-12-07",
+    "next_review_due": "2027-03-07",
+    "verification_state": "needs_review",
+    "domain": "Identity & Access",
+    "question_ids": [
+      "VA-02",
+      "VA-04"
+    ],
+    "framework_ids": [
+      "us-cfr:32:170",
+      "nist-sp800-171@r3"
+    ],
+    "tags": [
+      "cmmc",
+      "800-171",
+      "rev 3",
+      "supplier",
+      "privileged access",
+      "edition"
+    ],
+    "rule_claims": {
+      "program_scope": "cmmc",
+      "edition_claim": "nist-sp800-171@r3"
+    },
+    "summary": "The supplier claims that NIST SP 800-171 Rev 3 alone satisfies CMMC Level 2. It cites quarterly access reviews and temporary administrator grants as evidence.",
+    "verbatim_anchor": "Supplier claim, NIST SP 800-171 Rev 3 03.01.05 and 03.01.06, VA-02, VA-04"
+  }
+]
