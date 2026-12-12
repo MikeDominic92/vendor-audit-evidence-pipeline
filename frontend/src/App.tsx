@@ -1,20 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { EvalTab } from './components/EvalTab.tsx';
 import { IntakeTab } from './components/IntakeTab.tsx';
+import { KnowledgeTab } from './components/KnowledgeTab.tsx';
 import { OscalTab } from './components/OscalTab.tsx';
 import { Sidebar } from './components/Sidebar.tsx';
 import { TinesTab } from './components/TinesTab.tsx';
 import { TopBar } from './components/TopBar.tsx';
 import { TriageTab } from './components/TriageTab.tsx';
-import { FEATURED_PACKET, PACKETS, QUESTIONS, SEED } from './engine/data.ts';
+import { FEATURED_PACKET, FRAMEWORKS_CROSSWALK, KNOWLEDGE_CARDS, PACKETS, QUESTIONS, SEED } from './engine/data.ts';
 import { runEval, type EvalResults } from './engine/evaluation.ts';
 import { DEFAULT_PAYLOAD, runInjectionTest } from './engine/injectionTest.ts';
+import { lintKnowledgeCards } from './engine/knowledge.ts';
 import { reviewPacket } from './engine/review.ts';
 import type { DocKey, Packet, Review } from './engine/types.ts';
 import { downloadText } from './lib/browser.ts';
 import { broadcastReset, CHANNEL, loadHeavy, loadLight, saveHeavy, saveLight, wipeAll } from './state/persist.ts';
 import {
-  type AppState, type InjectionRun, type ProfileKey, type TabKey, freshSeed, PROFILES, resolveProfile, sanitizeState,
+  type AppState, type InjectionRun, type ProfileKey, type TabKey, freshSeed, PROFILES, resolveProfile, sanitizeState, TABS,
 } from './state/store.ts';
 
 const PACKET_BY_ID = new Map(PACKETS.map((p) => [p.packet_id, p]));
@@ -27,19 +29,28 @@ function docsFor(packet: Packet, edits: AppState['edits']): Record<DocKey, strin
 
 function initialState(): AppState {
   const stored = sanitizeState(loadLight()) ?? freshSeed();
-  const urlProfile = resolveProfile(new URLSearchParams(location.search).get('profile'));
+  const params = new URLSearchParams(location.search);
+  const mode = params.get('mode');
+  if (mode === 'night' || mode === 'dark') stored.theme = 'dark';
+  else if (mode === 'day' || mode === 'light') stored.theme = 'light';
+  const urlProfile = resolveProfile(params.get('profile'));
+  const tab = params.get('tab');
   if (urlProfile) {
     stored.profile = urlProfile;
     stored.activeTab = PROFILES[urlProfile].tab;
+  } else {
+    stored.activeTab = TABS.find((t) => t.key === tab)?.key ?? stored.activeTab;
   }
   return stored;
 }
 
-function syncProfileParam(profile: ProfileKey | null) {
+function syncBootParams(changes: Partial<Record<'profile' | 'mode' | 'tab', string | null>>) {
   const url = new URL(location.href);
-  if (profile) url.searchParams.set('profile', profile);
-  else url.searchParams.delete('profile');
-  history.replaceState(null, '', url);
+  for (const [key, value] of Object.entries(changes)) {
+    if (value) url.searchParams.set(key, value);
+    else url.searchParams.delete(key);
+  }
+  if (url.href !== location.href) history.replaceState(null, '', url);
 }
 
 function timedEval() {
@@ -49,20 +60,28 @@ function timedEval() {
 }
 
 export default function App() {
-  const [state, setState] = useState<AppState>(initialState);
+  const [state, update] = useState<AppState>(initialState);
   const [hydrated, setHydrated] = useState(false);
   const [saved, setSaved] = useState<{ ok: boolean; at: string } | null>(null);
   const [payload, setPayload] = useState(DEFAULT_PAYLOAD);
+  const [askQuery, setAskQuery] = useState('');
   const [focusQuarantine, setFocusQuarantine] = useState(0);
   const heavyGen = useRef(0);
   const [evalRun, setEvalRun] = useState<{ r: EvalResults; ms: number }>(timedEval);
+
+  const restoreWorkspace = useCallback((next: AppState, profile: ProfileKey | null = null) => {
+    syncBootParams({ profile, mode: null, tab: null });
+    setAskQuery('');
+    setFocusQuarantine(0);
+    update(next);
+  }, []);
 
   // Hydrate the IndexedDB tier once; never clobber edits typed during the first milliseconds.
   useEffect(() => {
     let live = true;
     void loadHeavy().then((heavy) => {
       if (!live) return;
-      setState((s) => {
+      update((s) => {
         const merged = sanitizeState({ ...s, edits: { ...(heavy.edits ?? {}), ...s.edits }, injectionRuns: s.injectionRuns.length ? s.injectionRuns : heavy.injectionRuns ?? [] });
         return merged ?? s;
       });
@@ -70,6 +89,15 @@ export default function App() {
     });
     return () => { live = false; };
   }, []);
+
+  useEffect(() => {
+    document.documentElement.dataset.tab = state.activeTab;
+    // Keep explicit tab links reloadable after navigating within the workspace.
+    const params = new URLSearchParams(location.search);
+    if (params.has('tab') && !resolveProfile(params.get('profile'))) {
+      syncBootParams({ tab: state.activeTab });
+    }
+  }, [state.activeTab]);
 
   useEffect(() => {
     const root = document.documentElement;
@@ -98,15 +126,30 @@ export default function App() {
     try {
       ch = new BroadcastChannel(CHANNEL);
       ch.onmessage = (e) => {
-        if (e.data?.type === 'reset') setState(freshSeed());
+        if (e.data?.type === 'reset') restoreWorkspace(freshSeed());
       };
     } catch {
       ch = null;
     }
     return () => ch?.close();
-  }, []);
+  }, [restoreWorkspace]);
 
-  const update = useCallback((fn: (s: AppState) => AppState) => setState((s) => fn(structuredClone(s))), []);
+  useEffect(() => {
+    if (state.activeTab !== 'knowledge' || !askQuery) return;
+    const answer = document.querySelector<HTMLElement>('#panel-knowledge .kn-output');
+    answer?.focus({ preventScroll: true });
+    answer?.scrollIntoView({ block: 'start' });
+  }, [state.activeTab, askQuery]);
+
+  const lintSummary = useMemo(() => {
+    const cards = new Map(KNOWLEDGE_CARDS.map((card) => [card.card_id, card]));
+    for (const card of state.customCards) cards.set(card.card_id, card);
+    for (const [id, last_verified] of Object.entries(state.cardVerifications)) {
+      const card = cards.get(id);
+      if (card) cards.set(id, { ...card, last_verified, verification_state: 'verified' });
+    }
+    return lintKnowledgeCards([...cards.values()], FRAMEWORKS_CROSSWALK);
+  }, [state.customCards, state.cardVerifications]);
 
   const packet = PACKET_BY_ID.get(state.selectedPacket) ?? PACKET_BY_ID.get(FEATURED_PACKET)!;
   const docs = useMemo(() => docsFor(packet, state.edits), [packet, state.edits]);
@@ -118,13 +161,22 @@ export default function App() {
   }, [state.edits, packet, review]);
   const lastRun = [...state.injectionRuns].reverse().find((r) => r.packet_id === packet.packet_id) ?? null;
 
-  const selectTab = (t: TabKey) => update((s) => ({ ...s, activeTab: t }));
+  const selectTab = (activeTab: TabKey, query = '') => {
+    if (activeTab === state.activeTab) return;
+    // A sticky sidebar can be used from deep in the queue. Only contextual links have a scroll target.
+    if (!query) window.scrollTo(0, 0);
+    setAskQuery(query);
+    setFocusQuarantine(0);
+    update((s) => ({ ...s, activeTab }));
+  };
+  const askIlma = (query: string) => selectTab('knowledge', query);
 
   const goldenPath = () => {
     const featured = PACKET_BY_ID.get(FEATURED_PACKET)!;
     const t = runInjectionTest(QUESTIONS, docsFor(featured, state.edits), DEFAULT_PAYLOAD);
     const run: InjectionRun = { packet_id: FEATURED_PACKET, payload: DEFAULT_PAYLOAD, at: new Date().toISOString(), forged: t.forged, rejected: t.rejected, promoted: t.promoted, directive: t.directive };
     update((s) => ({ ...s, selectedPacket: FEATURED_PACKET, activeTab: 'triage', activeDoc: 'security_policy', injectionRuns: [...s.injectionRuns, run].slice(-20) }));
+    setAskQuery('');
     setPayload(DEFAULT_PAYLOAD);
     setFocusQuarantine((n) => n + 1);
   };
@@ -133,9 +185,8 @@ export default function App() {
     await wipeAll();
     broadcastReset();
     heavyGen.current++;
-    setState(freshSeed());
+    restoreWorkspace(freshSeed());
     setPayload(DEFAULT_PAYLOAD);
-    syncProfileParam(null);
     setSaved({ ok: true, at: new Date().toISOString().slice(11, 19) });
   };
 
@@ -155,14 +206,15 @@ export default function App() {
     if (!env || env.app !== 'vendoraudit') return 'Import refused: not a VendorAuditAI state export.';
     const next = sanitizeState(env.state);
     if (!next) return 'Import refused: schema version or seed does not match (expected v1, seed 20261207).';
-    setState(next);
-    syncProfileParam(next.profile);
+    restoreWorkspace(next, PROFILES[next.profile].tab === next.activeTab ? next.profile : null);
     return null;
   };
 
   const onProfile = (p: ProfileKey) => {
+    setAskQuery('');
+    setFocusQuarantine(0);
     update((s) => ({ ...s, profile: p, activeTab: PROFILES[p].tab }));
-    syncProfileParam(p);
+    syncBootParams({ profile: p, tab: null });
   };
 
   const toggle = <K extends 'holds' | 'sme'>(key: K, qid: string, value: AppState[K][string][string]) =>
@@ -192,8 +244,12 @@ export default function App() {
         selected={packet.packet_id}
         onVendor={(id) => update((s) => ({ ...s, selectedPacket: id, activeTab: s.activeTab === 'intake' ? 'triage' : s.activeTab }))}
         theme={state.theme}
-        onTheme={() => update((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }))}
+        onTheme={() => {
+          syncBootParams({ mode: null });
+          update((s) => ({ ...s, theme: s.theme === 'dark' ? 'light' : 'dark' }));
+        }}
         assurance={assurance}
+        knowledgeBadge={String(lintSummary.total_cards)}
         onReset={reset}
         onExport={exportState}
         onImport={importState}
@@ -235,6 +291,8 @@ export default function App() {
                 sme={state.sme[packet.packet_id] ?? {}}
                 lastRun={lastRun}
                 focusQuarantine={focusQuarantine}
+                askQuery={askQuery}
+                onAskQuestion={askIlma}
                 onPacket={(id) => update((s) => ({ ...s, selectedPacket: id }))}
                 onDoc={(d) => update((s) => ({ ...s, activeDoc: d }))}
                 onEdit={(d, text) => update((s) => {
@@ -269,6 +327,9 @@ export default function App() {
               <OscalTab
                 packet={packet}
                 review={review}
+                selectedFramework={state.selectedFramework}
+                onSelectFramework={(selectedFramework) => update((s) => ({ ...s, selectedFramework }))}
+                onAskFramework={askIlma}
                 onDownload={(json) => downloadText(`${packet.packet_id}.assessment-results.json`, json)}
               />
             )}
@@ -285,6 +346,29 @@ export default function App() {
               />
             )}
             {state.activeTab === 'tines' && <TinesTab />}
+            {state.activeTab === 'knowledge' && (
+              <KnowledgeTab
+                packet={packet}
+                review={review}
+                initialQuery={askQuery}
+                verifications={state.cardVerifications}
+                customCards={state.customCards}
+                onVerifyCard={(id) => update((s) => ({
+                  ...s, cardVerifications: { ...s.cardVerifications, [id]: lintSummary.as_of },
+                }))}
+                onSaveCard={(card) => update((s) => {
+                  const cards = new Map(s.customCards.map((c) => [c.card_id, c]));
+                  cards.set(card.card_id, card);
+                  return { ...s, customCards: [...cards.values()] };
+                })}
+                onDeleteCustomCard={(id) => update((s) => {
+                  const cardVerifications = { ...s.cardVerifications };
+                  delete cardVerifications[id];
+                  return { ...s, cardVerifications, customCards: s.customCards.filter((card) => card.card_id !== id) };
+                })}
+                onOpenQuestion={(qid) => selectTab('triage', qid)}
+              />
+            )}
           </section>
           <footer className="app-footer">
             <p data-testid="honest-footer">Runs locally in your browser · synthetic seed 20261207 · state persists in this browser profile until reset or evicted · full FastAPI + PostgreSQL 16 stack in repo.</p>

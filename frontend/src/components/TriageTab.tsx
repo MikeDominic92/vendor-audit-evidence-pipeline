@@ -7,7 +7,7 @@ import { prefersReducedMotion } from '../lib/browser.ts';
 import { findQuoteRanges, lineRanges, type Range } from '../lib/highlight.ts';
 import type { InjectionRun } from '../state/store.ts';
 import {
-  ArrowRightIcon, CheckCircleIcon, CheckIcon, FileIcon, JumpIcon, PauseIcon, RestoreIcon, RouteIcon, SearchIcon, ShieldAlertIcon, ShieldIcon, UploadIcon,
+  ArrowRightIcon, BookIcon, CheckCircleIcon, CheckIcon, FileIcon, JumpIcon, PauseIcon, RestoreIcon, RouteIcon, SearchIcon, ShieldAlertIcon, ShieldIcon, UploadIcon,
 } from './Icons.tsx';
 import { BAND_TONE, BandChip, Kpi, Meter, RiskGauge, StackedBar } from './Viz.tsx';
 
@@ -46,6 +46,8 @@ interface Props {
   sme: Record<string, string>;
   lastRun: InjectionRun | null;
   focusQuarantine: number;
+  askQuery: string;
+  onAskQuestion: (qid: string) => void;
   onPacket: (id: string) => void;
   onDoc: (d: DocKey) => void;
   onEdit: (d: DocKey, text: string) => void;
@@ -65,6 +67,7 @@ export function TriageTab(p: Props) {
   const [dragging, setDragging] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLElement>(null);
+  const queueRef = useRef<HTMLElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   // Open each exhibit on its first met quote, starting one paragraph earlier for lead-in context.
@@ -104,6 +107,13 @@ export function TriageTab(p: Props) {
       bannerRef.current.focus({ preventScroll: true });
     }
   }, [p.focusQuarantine, bannerFocus]);
+
+  useEffect(() => {
+    if (!QMAP.has(p.askQuery)) return;
+    const row = queueRef.current?.querySelector<HTMLElement>(`[data-qid="${p.askQuery}"]`);
+    row?.focus({ preventScroll: true });
+    row?.scrollIntoView({ block: 'center' });
+  }, [p.askQuery]);
 
   function jumpTo(row: Row) {
     if (row.doc && row.doc !== p.activeDoc) p.onDoc(row.doc as DocKey);
@@ -364,7 +374,7 @@ export function TriageTab(p: Props) {
           </section>
         </div>
 
-        <section className="card queue" aria-labelledby="triage-h">
+        <section className="card queue" aria-labelledby="triage-h" ref={queueRef}>
           <div className="queue-head">
             <div className="queue-title">
               <h3 id="triage-h" className="card-title">Questionnaire triage</h3>
@@ -392,6 +402,7 @@ export function TriageTab(p: Props) {
             <BucketSection id="exact" title="Exact Match" hint="Verbatim quote verified, status met" count={exact.length} rows={shown(exact)}>
               {shown(exact).map((r) => (
                 <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
+                  onAskQuestion={p.onAskQuestion}
                   actions={<>
                     <button type="button" className="btn btn-approve btn-sm" onClick={() => p.onApprove([r.question_id])}><CheckIcon /> Approve</button>
                     <button type="button" className="btn btn-ghost btn-sm" aria-pressed={!!p.holds[r.question_id]} onClick={() => p.onHold(r.question_id)}><PauseIcon /> {p.holds[r.question_id] ? 'Release hold' : 'Hold'}</button>
@@ -404,6 +415,7 @@ export function TriageTab(p: Props) {
             <BucketSection id="review" title="Needs Review" hint="Cited evidence, partial or not met" count={review.length} rows={shown(review)}>
               {shown(review).map((r) => (
                 <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
+                  onAskQuestion={p.onAskQuestion}
                   actions={<>
                     <button type="button" className="btn btn-approve btn-sm" onClick={() => p.onApprove([r.question_id])}><CheckIcon /> Approve</button>
                     <button type="button" className="btn btn-ghost btn-sm" aria-pressed={!!p.holds[r.question_id]} onClick={() => p.onHold(r.question_id)}><PauseIcon /> {p.holds[r.question_id] ? 'Release hold' : 'Hold'}</button>
@@ -417,6 +429,7 @@ export function TriageTab(p: Props) {
             <BucketSection id="missing" title="Insufficient Evidence" hint="Unanswered, or the claim failed the gate" count={missing.length} rows={shown(missing)}>
               {shown(missing).map((r) => (
                 <TriageRow key={r.question_id} row={r} sme={p.sme[r.question_id]} staleStamp={!!p.stamps[r.question_id]}
+                  onAskQuestion={p.onAskQuestion}
                   actions={<button type="button" className="btn btn-ghost btn-sm" aria-pressed={!!p.sme[r.question_id]} onClick={() => p.onRoute(r.question_id)}>
                     <RouteIcon /> {p.sme[r.question_id] ? 'Unroute' : 'Route to SME'}
                   </button>} />
@@ -444,12 +457,13 @@ function BucketSection({ id, title, hint, count, rows, children }: { id: string;
   );
 }
 
-function TriageRow({ row, stamp, held, sme, staleStamp, onJump, actions }: {
+function TriageRow({ row, stamp, held, sme, staleStamp, onJump, onAskQuestion, actions }: {
   row: Row; stamp?: string; held?: boolean; sme?: string; staleStamp?: boolean; onJump?: () => void; actions?: React.ReactNode;
+  onAskQuestion: Props['onAskQuestion'];
 }) {
   const q = QMAP.get(row.question_id)!;
   return (
-    <li className="row" data-qid={row.question_id} data-testid={`row-${row.question_id}`}>
+    <li className="row" tabIndex={-1} data-qid={row.question_id} data-testid={`row-${row.question_id}`}>
       <div className="row-top">
         <span className="qid mono">{row.question_id}</span>
         <span className={`status-chip st-${row.status}`}>{STATUS_LABEL[row.status]}</span>
@@ -478,6 +492,10 @@ function TriageRow({ row, stamp, held, sme, staleStamp, onJump, actions }: {
         </div>
       )}
       <div className="row-actions">
+        <button type="button" className="link-btn row-ask" aria-label={`Ask Ilma: ${row.question_id}`}
+          data-testid={`ask-ilma-${row.question_id}`} onClick={() => onAskQuestion(row.question_id)}>
+          <BookIcon /> Ask Ilma
+        </button>
         {sme && <span className="routed"><RouteIcon /> Routed to {sme}</span>}
         {stamp && row.gate_verdict === 'verified' ? (
           <span className="stamp" data-testid={`stamp-${row.question_id}`}>
