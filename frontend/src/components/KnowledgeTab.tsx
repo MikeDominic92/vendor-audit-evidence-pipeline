@@ -319,8 +319,11 @@ function Library({ items, filters, onFilter, ...actions }: LibraryProps) {
           <span className="kn-end kn-note" role="status">{visible.length} of {items.length} cards</span>
         </div>
         <div className="kn-row">
-          <input type="search" data-testid="card-search" aria-label="Search cards"
-            placeholder="Title, owner, framework or ID" value={search} onChange={(e) => onFilter({ filter, search: e.target.value })} />
+          <label className="search-field">
+            <SearchIcon />
+            <input type="search" data-testid="card-search" aria-label="Search cards"
+              placeholder="Title, owner, framework or ID" value={search} onChange={(e) => onFilter({ filter, search: e.target.value })} />
+          </label>
           {search && <button type="button" className="btn btn-secondary" onClick={() => onFilter({ filter, search: '' })}>Clear search</button>}
         </div>
         <div className="chips" role="group" aria-label="Filter cards">
