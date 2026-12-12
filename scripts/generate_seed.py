@@ -1,8 +1,8 @@
 """Deterministic seed generator (seed 20261207).
 
-Writes the 40-question bank, the SOC 2 to ISO/IEC 42001 crosswalk, the control
-title subset, and 30 synthetic vendor packets. Re-running produces byte-identical
-output; tests/test_data_integrity.py enforces that.
+Writes the 40-question bank, both crosswalks, the control title subset,
+30 synthetic vendor packets and the Ask Ilma knowledge cards.
+tests/test_data_integrity.py checks byte-for-byte reproducibility.
 
 The generator never calls the gate. Expected labels come from construction:
 a claim that a careful human verifier could confirm against the packet keeps
@@ -25,6 +25,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+from framework_catalog import build_frameworks_crosswalk, build_knowledge_cards  # noqa: E402
 from question_bank import CONTROL_TITLES, CROSSWALK, QUESTIONS  # noqa: E402
 
 SEED = 20261207
@@ -373,6 +374,8 @@ def build_all() -> dict[str, str]:
     }
     dump = lambda o: json.dumps(o, ensure_ascii=False, indent=2) + "\n"  # noqa: E731
     jsonl = "".join(json.dumps(p, ensure_ascii=False) + "\n" for p in packets)
+    frameworks_crosswalk = dump(build_frameworks_crosswalk())
+    knowledge_cards = dump(build_knowledge_cards())
     return {
         "backend/app/data/questions.json": dump(public_questions),
         "backend/app/data/crosswalk.json": dump(CROSSWALK),
@@ -383,6 +386,10 @@ def build_all() -> dict[str, str]:
         "frontend/src/data/controls.json": dump(controls),
         "frontend/src/data/vendor_packets.json": json.dumps(packets, ensure_ascii=False) + "\n",
         "frontend/src/data/gate_rules.json": (ROOT / "backend/app/data/gate_rules.json").read_text(encoding="utf-8"),
+        "backend/app/data/frameworks_crosswalk.json": frameworks_crosswalk,
+        "backend/app/data/knowledge_cards.json": knowledge_cards,
+        "frontend/src/data/frameworks_crosswalk.json": frameworks_crosswalk,
+        "frontend/src/data/knowledge_cards.json": knowledge_cards,
     }
 
 
@@ -390,9 +397,12 @@ def main() -> int:
     outputs = build_all()
     for rel, content in outputs.items():
         path = ROOT / rel
+        encoded = content.encode("utf-8")
+        if path.is_file() and path.read_bytes() == encoded:
+            continue
         path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(content, encoding="utf-8")
-        print(f"wrote {rel} ({len(content.encode('utf-8'))} bytes)")
+        path.write_bytes(encoded)
+        print(f"wrote {rel} ({len(encoded)} bytes)")
     return 0
 
 
