@@ -2,9 +2,12 @@
 
 from __future__ import annotations
 
+from datetime import date
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
+
+from .knowledge import DEFAULT_AS_OF
 
 MAX_DOC_CHARS = 200_000
 DataClass = Literal["restricted", "confidential", "internal", "public"]
@@ -78,3 +81,19 @@ class Health(BaseModel):
 
 
 JsonDict = dict[str, Any]
+
+
+class KnowledgeLintRequest(BaseModel):
+    """Keep invalid card fields intact so the linter can report each finding."""
+
+    model_config = ConfigDict(extra="forbid")
+    card: JsonDict | None = None
+    cards: list[JsonDict] = Field(default_factory=list, max_length=200)
+    as_of: date = date.fromisoformat(DEFAULT_AS_OF)
+
+
+class KnowledgeAskRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+    query: str = Field(min_length=1, max_length=4000)
+    packet_id: str | None = None
+    as_of: date = date.fromisoformat(DEFAULT_AS_OF)

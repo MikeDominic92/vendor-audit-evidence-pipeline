@@ -6,17 +6,21 @@ Run: uv run uvicorn backend.app.main:app --reload
 from __future__ import annotations
 
 import json
+from datetime import date
 from typing import Any
 
 from fastapi import FastAPI, HTTPException, Query
 
 from . import data
+from .crosswalk_engine import all_frameworks_readiness, compose_crosswalk
 from .db import Repository, make_engine
 from .evaluation import run_eval
 from .extract import extract_claims
 from .gate import run_gate
+from .knowledge import DEFAULT_AS_OF, ask_ilma, lint_knowledge_cards
 from .models import (
-    ArchiveRequest, ExtractRequest, GateRequest, Health, ReviewRequest, ScoreRequest, SmeRouteRequest, StampRequest,
+    ArchiveRequest, ExtractRequest, GateRequest, Health, KnowledgeAskRequest, KnowledgeLintRequest,
+    ReviewRequest, ScoreRequest, SmeRouteRequest, StampRequest,
 )
 from .oscal import assessment_results
 from .review import review_packet
@@ -137,6 +141,46 @@ def create_app(database_url: str | None = None) -> FastAPI:
     @app.get("/api/v1/eval")
     def evaluation() -> dict:
         return run_eval(questions, data.packets())
+
+    def reviewed_packet(packet_id: str | None) -> tuple[dict | None, dict | None]:
+        if packet_id is None:
+            return None, None
+        packet = packet_or_404(packet_id)
+        result = review_packet(questions, data.documents_of(packet), packet["claims"], packet["data_class"])
+        return packet, result
+
+    @app.get("/api/v1/frameworks")
+    def get_frameworks(packet_id: str | None = None, include_controls: bool = False) -> dict:
+        _, result = reviewed_packet(packet_id)
+        catalog = data.frameworks_crosswalk()
+        readiness = all_frameworks_readiness(catalog, result, include_controls=include_controls) if result else []
+        return {**catalog, "packet_id": packet_id, "readiness": readiness}
+
+    @app.get("/api/v1/frameworks/compose")
+    def get_composition(source: str, target: str, packet_id: str | None = None, program: str | None = None) -> dict:
+        _, result = reviewed_packet(packet_id)
+        try:
+            return compose_crosswalk(data.frameworks_crosswalk(), source, target, result, {"program": program})
+        except KeyError as exc:
+            raise HTTPException(404, f"unknown framework {exc.args[0]}") from exc
+
+    @app.get("/api/v1/knowledge/cards")
+    def get_knowledge_cards(as_of: date = date.fromisoformat(DEFAULT_AS_OF)) -> dict:
+        cards = data.knowledge_cards()
+        return {"cards": cards, "lint": lint_knowledge_cards(cards, data.frameworks_crosswalk(), as_of.isoformat())}
+
+    @app.post("/api/v1/knowledge/lint")
+    def lint_cards(req: KnowledgeLintRequest) -> dict:
+        cards = [*data.knowledge_cards(), *req.cards]
+        if req.card is not None:
+            cards.append(req.card)
+        return lint_knowledge_cards(cards, data.frameworks_crosswalk(), req.as_of.isoformat())
+
+    @app.post("/api/v1/knowledge/ask")
+    def ask(req: KnowledgeAskRequest) -> dict:
+        packet, result = reviewed_packet(req.packet_id)
+        return ask_ilma(req.query, data.knowledge_cards(), data.frameworks_crosswalk(), questions,
+                        packet, result, req.as_of.isoformat())
 
     return app
 
