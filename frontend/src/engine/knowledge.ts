@@ -1,6 +1,6 @@
 // Twin of backend/app/knowledge.py.
 import { quarantineLines } from './injection.ts';
-import { asciiLower, fold, hasTokenPhrase } from './text.ts';
+import { fold, hasTokenPhrase } from './text.ts';
 import type {
   AskIlmaResult, FrameworksCrosswalkData, KnowledgeCard, LintFinding, LintReport, Packet, Question, Review,
 } from './types.ts';
@@ -186,9 +186,8 @@ const ALIASES = {
 
 function queryFrameworks(folded: string, data: FrameworksCrosswalkData): Set<string> {
   const ids = new Set<string>();
-  const padded = ` ${folded} `;
   for (const [alias, id] of Object.entries(ALIASES)) {
-    if (padded.includes(` ${asciiLower(alias)} `)) ids.add(id);
+    if (hasTokenPhrase(folded, alias)) ids.add(id);
   }
   for (const { id } of data.frameworks) {
     if (hasTokenPhrase(folded, id)) ids.add(id);

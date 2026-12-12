@@ -44,18 +44,20 @@ def _cadence_days(card: dict) -> int | None:
     return days if type(days) is int and 1 <= days <= 365 else None
 
 
+def _iso_day(value: str) -> date:
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", value):
+        raise ValueError(f"Invalid review date {value}")
+    return date.fromisoformat(value)
+
+
 def _due_date(card: dict) -> date | None:
     days = _cadence_days(card)
     if days is None:
         return None
-    raw = _text(card.get("last_verified"))
     try:
-        last = date.fromisoformat(raw)
-        if last.isoformat() == raw:
-            return last + timedelta(days=days)
+        return _iso_day(_text(card.get("last_verified"))) + timedelta(days=days)
     except (ValueError, OverflowError):
-        pass
-    return None
+        return None
 
 
 def _summary_claims(summary: str) -> tuple[bool, bool]:
@@ -158,13 +160,15 @@ def _lint_card(card: dict, framework_ids: set[str], today: date) -> list[dict]:
     limit = _sla_limit(claims.get("sla_scope"), qids, fids)
     hours = claims.get("sla_hours")
     if limit is not None and isinstance(hours, (int, float)) and hours > limit:
+        if isinstance(hours, float) and hours.is_integer():
+            hours = int(hours)
         add("SLA_CONFLICT", f"The stated {hours} hours exceed the linked limit of {limit} hours.",
             f"Set the target to {limit} hours or less.")
     return findings
 
 
 def lint_knowledge_cards(cards: list[dict], crosswalk_data: dict, as_of: str = DEFAULT_AS_OF) -> dict:
-    today = date.fromisoformat(as_of)
+    today = _iso_day(as_of)
     framework_ids = {fw["id"] for fw in crosswalk_data["frameworks"]}
     findings = []
     clean = 0
@@ -242,6 +246,7 @@ def ask_ilma(
 
     findings = lint_knowledge_cards(cards, crosswalk_data, as_of)["findings"]
     blocked = {f["card_id"] for f in findings if f["code"] == "INJECTION_DIRECTIVE"}
+    flagged = {f["card_id"] for f in findings}
     folded = fold(query)
     terms = {word for word in folded.split() if len(word) >= 3 and word not in _STOP_WORDS}
     frameworks = {fid for alias, fid in _ALIASES.items() if has_token_phrase(folded, alias)}
@@ -250,6 +255,8 @@ def ask_ilma(
     for card in cards:
         card_id = _text(card.get("card_id"))
         if not card_id or card_id in blocked:
+            continue
+        if card.get("verification_state") != "verified" and card_id not in flagged:
             continue
         score = _score_card(card, folded, terms, frameworks)
         if score >= 3:
