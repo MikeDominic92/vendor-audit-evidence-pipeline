@@ -1396,3 +1396,122 @@ mark.is-jumped { animation: mark-pulse 1.2s var(--ease) 1; }
   .stacked-seg, .meter-fill, .legend-key, .risk-dot, .band-dot, .bucket-dot { forced-color-adjust: none; }
   .nav-tab[aria-selected='true'], .pill[aria-pressed='true'], .doc-btn[aria-pressed='true'] { outline: 2px solid CanvasText; }
 }
+
+/* ---------- Prototype A: Trust Command Trust Audit Command Console ---------- */
+:root { --sidebar-w: 224px; }
+:root[data-rail='collapsed'] { --sidebar-w: 68px; }
+.proto-a-rail .sb-vendors { display: none; }
+.proto-a-rail.drawer-open .scrim { display: block; position: fixed; inset: 0; z-index: 40; background: var(--scrim); }
+.proto-a-rail.drawer-open .sb-vendors {
+  display: flex;
+  position: fixed;
+  z-index: 50;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: min(330px, 88vw);
+  margin: 0;
+  padding: 16px 14px;
+  background: var(--sidebar);
+  border-right: 1px solid var(--border);
+  box-shadow: var(--shadow-raised);
+}
+.proto-a-rail.drawer-open .drawer-close { display: inline-flex !important; }
+.rail-vendor-trigger { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); }
+.rail-vendors-btn { width: 100%; justify-content: flex-start; }
+.proto-a-rail .sb-foot { margin-top: auto; }
+.proto-a-rail.is-collapsed { padding-inline: 10px; align-items: center; }
+.proto-a-rail.is-collapsed .brand-text,
+.proto-a-rail.is-collapsed .nav-label,
+.proto-a-rail.is-collapsed .nav-badge,
+.proto-a-rail.is-collapsed .rail-vendors-text,
+.proto-a-rail.is-collapsed .assurance,
+.proto-a-rail.is-collapsed .ctl-text,
+.proto-a-rail.is-collapsed .switch { display: none; }
+.proto-a-rail.is-collapsed .sb-brand { justify-content: center; padding-inline: 0; }
+.proto-a-rail.is-collapsed .nav-tab { grid-template-columns: 1fr; justify-items: center; padding: 9px 0; }
+.proto-a-rail.is-collapsed .rail-vendors-btn { width: 40px; padding: 0; justify-content: center; }
+.proto-a-rail.is-collapsed .sb-actions { flex-direction: column; align-items: center; }
+.proto-a-rail.is-collapsed .ctl-btn { width: 40px; padding: 0; flex: none; }
+@media (max-width: 960px) {
+  .rail-vendor-trigger, .rail-collapse-btn { display: none !important; }
+}
+
+/* Dark Espresso-Claret Auditor Context Strip (Trust Command header structure, zero purple) */
+.topbar {
+  background: #1c1714;
+  color: #f7f4ec;
+  border-bottom: 1px solid #3c312b;
+  padding: 10px 22px;
+}
+[data-theme='dark'] .topbar { background: #1a1513; border-bottom-color: #3e322c; }
+.topbar .tb-vendor-name { color: #fffdf8; }
+.topbar .class-pill { color: #d6cec2; }
+.topbar .tb-meta, .topbar .tb-domain, .topbar .tb-service { color: #cfc6b9; }
+.topbar .segmented { background: rgba(255, 253, 248, 0.08); border-color: rgba(255, 253, 248, 0.16); }
+.topbar .seg-opt { color: #ded7cc; }
+.topbar .seg-opt:hover { color: #ffffff; }
+.topbar .seg-opt[aria-checked='true'] { background: #fffdf8; color: #1c1714; }
+.topbar .btn-primary { background: #9f1b3f; border-color: #c24163; color: #ffffff; }
+.topbar .btn-primary:hover:not(:disabled) { background: #b5234c; color: #ffffff; }
+
+/* Trust Command Audit Progress Command Card */
+.cmd-audit-card {
+  display: grid !important;
+  gap: 12px;
+  padding: 16px 18px !important;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+}
+.cmd-audit-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 18px;
+}
+.cmd-audit-card .folio-ledger-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+.cmd-audit-heading {
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  color: var(--ink);
+}
+.cmd-progress-track {
+  display: flex;
+  height: 9px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--track);
+  gap: 2px;
+}
+.cmd-progress-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 20px;
+  font-size: 13px;
+  color: var(--ink-2);
+}
+.cmd-progress-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.cmd-progress-legend strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.cmd-dot-exact, .cmd-dot-review, .cmd-dot-missing {
+  width: 8px; height: 8px; border-radius: 2px; display: inline-block;
+}
+.cmd-dot-exact { background: var(--cov-exact); }
+.cmd-dot-review { background: var(--cov-review); }
+.cmd-dot-missing { background: var(--cov-missing); }
+.cmd-legend-sep { margin-left: auto; color: var(--ink-3); }
+@media (max-width: 960px) {
+  .cmd-legend-sep { margin-left: 0; }
+}
+.split { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 18px; }
+@media (max-width: 1024px) {
+  .split { grid-template-columns: minmax(0, 1fr); }
+}

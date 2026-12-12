@@ -4,6 +4,7 @@ import { ArrowRightIcon, BrandMark, MoonIcon, SunIcon } from '../components/Icon
 import { FRAMEWORKS, KNOWLEDGE_CARDS } from '../engine/data.ts';
 import { loadLight, saveLight } from '../state/persist.ts';
 import { freshSeed, sanitizeState, type Theme } from '../state/store.ts';
+import HeroWorkbenchPreview from './HeroWorkbenchPreview.tsx';
 import InteractiveProofCard from './InteractiveProofCard.tsx';
 import PitchTheater from './pitch/PitchTheater.tsx';
 import './landing.css';
@@ -36,7 +37,7 @@ function FolioPlate({ theme }: { theme: Theme }) {
         setNear(true);
         observer.disconnect();
       }
-    }, { rootMargin: '120px' });
+    }, { rootMargin: '180px' });
     observer.observe(plate.current!);
     return () => observer.disconnect();
   }, []);
@@ -95,90 +96,13 @@ function ProofLedger() {
   );
 }
 
-function NightArchitectureSchematic() {
-  return (
-    <figure className="arch-night-plate">
-      <svg
-        viewBox="0 0 640 360"
-        role="img"
-        aria-label="Dark-mode schematic showing vendor exhibits entering the verbatim quote gate, verified citations flowing to 35 security standards, and hidden directives isolated in quarantine"
-      >
-        <rect x="0.5" y="0.5" width="639" height="359" rx="4" fill="#1A1715" stroke="#3B322C" />
-        <path d="M18 30V18h12M622 30V18h-12M18 330v12h12M622 330v12h-12" fill="none" stroke="#6E5F54" strokeWidth="1.4" />
-        <text x="34" y="42" fill="#A89D8E" fontSize="12" fontFamily="Inconsolata Variable, monospace" letterSpacing="1.1">
-          ARCHIVAL PIPELINE · DETERMINISTIC PARITY ({CLAIMS.packets_passed} PACKETS)
-        </text>
-        <line x1="34" y1="54" x2="606" y2="54" stroke="#302823" />
-
-        {/* Stage 1: Vendor Exhibit Packet */}
-        <rect x="34" y="78" width="154" height="116" rx="4" fill="#14110F" stroke="#4A3F38" />
-        <text x="48" y="100" fill="#FCD34D" fontSize="11.5" fontFamily="Inconsolata Variable, monospace">01 · EXHIBIT PACKET</text>
-        <text x="48" y="122" fill="#F5F1E8" fontSize="14" fontWeight="600" fontFamily="Work Sans Variable, sans-serif">3 text exhibits</text>
-        <text x="48" y="144" fill="#C2B8AA" fontSize="12" fontFamily="Inconsolata Variable, monospace">SOC 2 · Policy · Test</text>
-        <rect x="48" y="158" width="126" height="22" rx="3" fill="#2A221D" stroke="#63554A" />
-        <text x="56" y="173" fill="#F5F1E8" fontSize="11.5" fontFamily="Inconsolata Variable, monospace">Line 18 · [Page 2]</text>
-
-        {/* Connector 1 -> 2 */}
-        <line x1="188" y1="136" x2="226" y2="136" stroke="#B45309" strokeWidth="1.8" />
-        <path d="M220 131l7 5-7 5" fill="none" stroke="#B45309" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* Stage 2: Verbatim Caliper Gate */}
-        <rect x="228" y="72" width="184" height="128" rx="4" fill="#211C18" stroke="#D97706" strokeWidth="1.4" />
-        <text x="242" y="95" fill="#FDE68A" fontSize="11.5" fontFamily="Inconsolata Variable, monospace">02 · VERBATIM GATE</text>
-        <text x="242" y="117" fill="#F5F1E8" fontSize="14.5" fontWeight="700" fontFamily="Libre Caslon Text, serif">Exact Quote Caliper</text>
-        <text x="242" y="139" fill="#C2B8AA" fontSize="12" fontFamily="Work Sans Variable, sans-serif">Substring · Page · Anchor</text>
-        <text x="242" y="157" fill="#C2B8AA" fontSize="12" fontFamily="Work Sans Variable, sans-serif">Negation-aware qualifiers</text>
-        <rect x="242" y="168" width="156" height="20" rx="3" fill="#102E26" stroke="#34D399" strokeOpacity="0.45" />
-        <text x="252" y="182" fill="#34D399" fontSize="11.5" fontFamily="Inconsolata Variable, monospace">
-          {CLAIMS.false_met_rate} false-met · {CLAIMS.spoofs_rejected}
-        </text>
-
-        {/* Connector 2 -> 3 */}
-        <line x1="412" y1="136" x2="450" y2="136" stroke="#34D399" strokeWidth="1.8" />
-        <path d="M444 131l7 5-7 5" fill="none" stroke="#34D399" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-
-        {/* Stage 3: 35-Standard Crosswalk & Exports */}
-        <rect x="452" y="78" width="154" height="116" rx="4" fill="#14110F" stroke="#34D399" strokeOpacity="0.45" />
-        <text x="466" y="100" fill="#34D399" fontSize="11.5" fontFamily="Inconsolata Variable, monospace">03 · VERIFIED OUTPUT</text>
-        <text x="466" y="122" fill="#F5F1E8" fontSize="14" fontWeight="600" fontFamily="Work Sans Variable, sans-serif">
-          {FRAMEWORKS.length} Standards
-        </text>
-        <text x="466" y="144" fill="#C2B8AA" fontSize="12" fontFamily="Inconsolata Variable, monospace">IR 8477 · OSCAL 1.2.1</text>
-        <text x="466" y="162" fill="#C2B8AA" fontSize="12" fontFamily="Inconsolata Variable, monospace">
-          {KNOWLEDGE_CARDS.length} Policy Q&amp;A cards
-        </text>
-        <text x="466" y="180" fill="#C2B8AA" fontSize="12" fontFamily="Inconsolata Variable, monospace">Python == TypeScript</text>
-
-        {/* Quarantine Branch */}
-        <line x1="320" y1="200" x2="320" y2="236" stroke="#9F1B3F" strokeWidth="1.8" strokeDasharray="4 3" />
-        <path d="M315 230l5 7 5-7" fill="none" stroke="#FDA4AF" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-
-        <rect x="34" y="238" width="572" height="86" rx="4" fill="#241217" stroke="#9F1B3F" strokeWidth="1.3" />
-        <text x="50" y="262" fill="#FDA4AF" fontSize="12" fontFamily="Inconsolata Variable, monospace" fontWeight="700">
-          QUARANTINE FIREWALL · {PROBE_RATIO} PROBES BLOCKED ({CLAIMS.injection_resistance})
-        </text>
-        <text x="50" y="284" fill="#F5F1E8" fontSize="12.5" fontFamily="Work Sans Variable, sans-serif">
-          Hidden directives, homoglyphs, and split lines are neutralized with a sentinel before scoring.
-        </text>
-        <text x="50" y="306" fill="#C2B8AA" fontSize="12" fontFamily="Inconsolata Variable, monospace">
-          0 forged claims promoted · {DECISIONS_FORMATTED} decisions · {FUZZ_CASE_COUNT} parity fuzz cases
-        </text>
-      </svg>
-    </figure>
-  );
-}
-
 function Architecture({ theme }: { theme: Theme }) {
   return (
     <section id="architecture" className="folio-section folio-engineering" aria-labelledby="architecture-title">
       <div>
         <h2 id="architecture-title">Architecture &amp; audit results</h2>
-        {theme === 'dark' ? (
-          <NightArchitectureSchematic />
-        ) : (
-          <img src="/media/hero-crosswalk-table.webp"
-            alt="Standards crosswalk with indexed binders, a citation plate and tabbed evidence sheets" />
-        )}
+        <p className="folio-subtitle">Inspect the interactive 3D verification artifact or review the parity metrics below.</p>
+        <FolioPlate theme={theme} />
       </div>
       <dl>
         <div>
@@ -210,7 +134,6 @@ function Architecture({ theme }: { theme: Theme }) {
 export default function LandingPage({ onOpenConsole }: LandingPageProps): JSX.Element {
   const [theme, setTheme] = useState<Theme>(() => document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
   useLayoutEffect(() => {
-    // The initial fragment can resolve before React has mounted its target.
     const id = location.hash.slice(1);
     if (['pitch', 'proof', 'architecture'].includes(id)) {
       document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
@@ -224,10 +147,10 @@ export default function LandingPage({ onOpenConsole }: LandingPageProps): JSX.El
   );
 
   return (
-    <div className="folio-page">
+    <div className="folio-page proto-a-landing">
       <header className="folio-masthead">
         <div className="folio-width">
-          <div className="folio-brand"><BrandMark width={35} height={35} />VendorAuditAI</div>
+          <div className="folio-brand"><BrandMark width={34} height={34} />VendorAuditAI</div>
           <nav aria-label="On this page">
             <a href="#pitch">30s film</a>
             <a href="#proof">Live proof</a>
@@ -240,10 +163,17 @@ export default function LandingPage({ onOpenConsole }: LandingPageProps): JSX.El
         </div>
       </header>
 
+      <div className="cmd-ribbon">
+        <div className="folio-width cmd-ribbon-inner">
+          <span>Verified benchmark: {CLAIMS.packets_passed} vendor packets · {CLAIMS.false_met_rate} false met · {PROBE_RATIO} attacks blocked · {FRAMEWORKS.length} standards</span>
+          <a href="#proof">Try live quote gate <ArrowRightIcon /></a>
+        </div>
+      </div>
+
       <main className="folio-width">
-        <section className="folio-hero" aria-labelledby="folio-title">
-          <div>
-            <h1 id="folio-title">Every vendor security claim backed by an <span>exact quote.</span></h1>
+        <section className="folio-hero cmd-hero" aria-labelledby="folio-title">
+          <div className="cmd-hero-copy">
+            <h1 id="folio-title">Every vendor security claim backed by <span>an exact quote.</span></h1>
             <p>VendorAuditAI checks vendor documents across {FRAMEWORKS.length} security standards, quarantines hidden document attacks before scoring, and recomputes risk locally in your browser.</p>
             <div className="folio-actions">
               {openDemo('hero-open-console')}
@@ -256,7 +186,7 @@ export default function LandingPage({ onOpenConsole }: LandingPageProps): JSX.El
             </div>
             <ProofLedger />
           </div>
-          <FolioPlate theme={theme} />
+          <HeroWorkbenchPreview onOpenConsole={() => onOpenConsole()} />
         </section>
         <PitchTheater />
         <InteractiveProofCard onOpenConsole={onOpenConsole} />

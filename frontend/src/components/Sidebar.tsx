@@ -36,6 +36,7 @@ export function Sidebar(p: Props) {
   const refs = useRef<(HTMLButtonElement | null)[]>([]);
   const [query, setQuery] = useState('');
   const [drawer, setDrawer] = useState(false);
+  const [collapsed, setCollapsed] = useState(false);
   const [horizontal, setHorizontal] = useState(() => window.matchMedia?.(COMPACT_NAV).matches ?? false);
   const menuRef = useRef<HTMLButtonElement>(null);
   const searchRef = useRef<HTMLInputElement>(null);
@@ -76,6 +77,11 @@ export function Sidebar(p: Props) {
   }, []);
 
   useEffect(() => {
+    document.documentElement.dataset.rail = collapsed ? 'collapsed' : 'expanded';
+    return () => { delete document.documentElement.dataset.rail; };
+  }, [collapsed]);
+
+  useEffect(() => {
     if (!drawer) return;
     searchRef.current?.focus();
     const onEsc = (e: KeyboardEvent) => { if (e.key === 'Escape') close(); };
@@ -89,7 +95,7 @@ export function Sidebar(p: Props) {
   }
 
   return (
-    <aside className={`sidebar${drawer ? ' drawer-open' : ''}`} aria-label="Workspace">
+    <aside className={`sidebar proto-a-rail${drawer ? ' drawer-open' : ''}${collapsed ? ' is-collapsed' : ''}`} aria-label="Workspace">
       <div className="sb-brand">
         <BrandMark className="brand-mark" />
         <div className="brand-text">
@@ -113,6 +119,7 @@ export function Sidebar(p: Props) {
                 aria-controls={`panel-${t.key}`}
                 tabIndex={p.active === t.key ? 0 : -1}
                 className="nav-tab"
+                title={collapsed ? t.label : undefined}
                 onClick={() => p.onSelect(t.key)}
                 onKeyDown={(e) => onKey(e, i)}
               >
@@ -125,6 +132,21 @@ export function Sidebar(p: Props) {
           })}
         </div>
       </nav>
+
+      <div className="rail-vendor-trigger">
+        <button
+          ref={menuRef}
+          type="button"
+          className="ctl-btn rail-vendors-btn"
+          aria-expanded={drawer}
+          aria-controls="vendor-drawer"
+          onClick={() => setDrawer((d) => !d)}
+          title="Browse all 30 vendor packets"
+        >
+          <ListIcon />
+          <span className="rail-vendors-text">Vendor roster ({PACKETS.length})</span>
+        </button>
+      </div>
 
       <button type="button" className="scrim" tabIndex={-1} aria-label="Close vendor list" onClick={close} />
       <section className="sb-vendors" id="vendor-drawer" aria-labelledby="vendors-h">
@@ -173,7 +195,7 @@ export function Sidebar(p: Props) {
           <span>{p.assurance.passed} packets · {p.assurance.falseMet} false-met · {p.assurance.resistance} blocked</span>
         </p>
         <div className="sb-actions">
-          <button ref={menuRef} type="button" className="icon-btn menu-btn" aria-expanded={drawer} aria-controls="vendor-drawer" onClick={() => setDrawer((d) => !d)} aria-label="Open vendor list">
+          <button type="button" className="icon-btn menu-btn" aria-expanded={drawer} aria-controls="vendor-drawer" onClick={() => setDrawer((d) => !d)} aria-label="Open vendor list">
             <ListIcon />
           </button>
           <button type="button" className="ctl-btn theme-btn" aria-pressed={p.theme === 'dark'} onClick={p.onTheme} data-testid="theme-toggle" aria-label="Dark theme">
@@ -182,6 +204,22 @@ export function Sidebar(p: Props) {
             <span className="switch" aria-hidden="true"><span className="switch-knob" /></span>
           </button>
           <UtilityMenu onReset={p.onReset} onExport={p.onExport} onImport={p.onImport} />
+          <button
+            type="button"
+            className="icon-btn rail-collapse-btn"
+            aria-expanded={!collapsed}
+            aria-label={collapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
+            title={collapsed ? 'Expand navigation rail' : 'Collapse navigation rail'}
+            onClick={() => setCollapsed((c) => !c)}
+          >
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              {collapsed ? (
+                <><path d="M3 3v10" /><path d="M6.5 8h6.5M10 5l3 3-3 3" /></>
+              ) : (
+                <><path d="M13 3v10" /><path d="M9.5 8H3M6 5L3 8l3 3" /></>
+              )}
+            </svg>
+          </button>
         </div>
       </div>
     </aside>

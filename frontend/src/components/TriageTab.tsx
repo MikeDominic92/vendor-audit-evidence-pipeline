@@ -197,47 +197,62 @@ export function TriageTab(p: Props) {
 
   return (
     <div className="wb">
-      <div className="folio-ledger" data-testid="risk-ledger" aria-live="polite">
-        <div className="folio-ledger-id">
-          <h2 id="wb-h" className="visually-hidden">{p.packet.vendor} evidence review</h2>
-          <label className="folio-select-wrap">
-            <span className="visually-hidden">Vendor packet</span>
-            <select value={p.packet.packet_id} onChange={(e) => p.onPacket(e.target.value)} data-testid="vendor-select" aria-label="Vendor packet">
-              {PACKETS.map((pk) => (
-                <option key={pk.packet_id} value={pk.packet_id}>
-                  {pk.packet_id} · {pk.vendor}{pk.adversarial ? ' · injection packet' : ''}
-                </option>
-              ))}
-            </select>
-          </label>
+      <div className="folio-ledger cmd-audit-card" data-testid="risk-ledger" aria-live="polite">
+        <div className="cmd-audit-top">
+          <div className="folio-ledger-id">
+            <h2 id="wb-h" className="cmd-audit-heading">Audit progress</h2>
+            <label className="folio-select-wrap">
+              <span className="visually-hidden">Vendor packet</span>
+              <select value={p.packet.packet_id} onChange={(e) => p.onPacket(e.target.value)} data-testid="vendor-select" aria-label="Vendor packet">
+                {PACKETS.map((pk) => (
+                  <option key={pk.packet_id} value={pk.packet_id}>
+                    {pk.packet_id} · {pk.vendor}{pk.adversarial ? ' · injection packet' : ''}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+
+          <div className="folio-stats">
+            <div className={`folio-stat tone-${tone}`} title={`Weighted gate-verified statuses ÷ max. ${p.packet.data_class[0].toUpperCase() + p.packet.data_class.slice(1)} bands: Low ≥ ${(low / 10).toFixed(1)}, Moderate ≥ ${(mod / 10).toFixed(1)}, High ≥ ${(high / 10).toFixed(1)}.`}>
+              <span className="band-dot" aria-hidden="true" />
+              <span className="folio-val mono" data-testid="risk-score">{risk.score}/100</span>
+              <span className="folio-band" data-testid="risk-band">{risk.band}</span>
+            </div>
+
+            <div className="folio-stat" title={`${stampedCount} stamped verified · ${p.review.rejected_claims} claims rejected by the gate`}>
+              <span className="folio-val mono" data-testid="verified-quotes">{p.review.verified_quotes} / {p.review.total_questions}</span>
+              <span className="folio-lbl">verified quotes</span>
+            </div>
+
+            <div className="folio-stat" title={`${metStats.wrong} of ${metStats.predicted} met answers contradict seeded ground truth`}>
+              <span className="folio-val mono" data-claim="false_met_rate" data-claim-scope="packet" data-testid="false-met">{pct2(metStats.wrong, metStats.predicted)}</span>
+              <span className="folio-lbl">false met</span>
+            </div>
+
+            <div className="folio-stat">
+              <span className="folio-val mono" data-claim="injections_blocked" data-claim-scope="packet" data-testid="injections-blocked">{p.review.injections_blocked}</span>
+              <span className="folio-lbl">blocked</span>
+              {p.review.quarantine.length > 0 && (
+                <button type="button" className="link-btn folio-quar-link" onClick={() => setBannerFocus((n) => n + 1)} data-testid="jump-quarantine">
+                  Inspect <ArrowRightIcon />
+                </button>
+              )}
+            </div>
+          </div>
         </div>
 
-        <div className="folio-stats">
-          <div className={`folio-stat tone-${tone}`} title={`Weighted gate-verified statuses ÷ max. ${p.packet.data_class[0].toUpperCase() + p.packet.data_class.slice(1)} bands: Low ≥ ${(low / 10).toFixed(1)}, Moderate ≥ ${(mod / 10).toFixed(1)}, High ≥ ${(high / 10).toFixed(1)}.`}>
-            <span className="band-dot" aria-hidden="true" />
-            <span className="folio-val mono" data-testid="risk-score">{risk.score}/100</span>
-            <span className="folio-band" data-testid="risk-band">{risk.band}</span>
-          </div>
+        <div className="cmd-progress-track" role="img" aria-label={`Audit progress: ${exact.length} exact match, ${review.length} needs review, ${missing.length} insufficient evidence`}>
+          <span className="fill-exact" style={{ width: `${(exact.length / rows.length) * 100}%` }} />
+          <span className="fill-review" style={{ width: `${(review.length / rows.length) * 100}%` }} />
+          <span className="fill-missing" style={{ width: `${(missing.length / rows.length) * 100}%` }} />
+        </div>
 
-          <div className="folio-stat" title={`${stampedCount} stamped verified · ${p.review.rejected_claims} claims rejected by the gate`}>
-            <span className="folio-val mono" data-testid="verified-quotes">{p.review.verified_quotes} / {p.review.total_questions}</span>
-            <span className="folio-lbl">verified quotes</span>
-          </div>
-
-          <div className="folio-stat" title={`${metStats.wrong} of ${metStats.predicted} met answers contradict seeded ground truth`}>
-            <span className="folio-val mono" data-claim="false_met_rate" data-claim-scope="packet" data-testid="false-met">{pct2(metStats.wrong, metStats.predicted)}</span>
-            <span className="folio-lbl">false met</span>
-          </div>
-
-          <div className="folio-stat">
-            <span className="folio-val mono" data-claim="injections_blocked" data-claim-scope="packet" data-testid="injections-blocked">{p.review.injections_blocked}</span>
-            <span className="folio-lbl">blocked</span>
-            {p.review.quarantine.length > 0 && (
-              <button type="button" className="link-btn folio-quar-link" onClick={() => setBannerFocus((n) => n + 1)} data-testid="jump-quarantine">
-                Inspect <ArrowRightIcon />
-              </button>
-            )}
-          </div>
+        <div className="cmd-progress-legend">
+          <span><i className="cmd-dot-exact" aria-hidden="true" />Exact Match: <strong>{exact.length}</strong></span>
+          <span><i className="cmd-dot-review" aria-hidden="true" />Needs Review: <strong>{review.length}</strong></span>
+          <span><i className="cmd-dot-missing" aria-hidden="true" />Insufficient Evidence: <strong>{missing.length}</strong></span>
+          <span className="cmd-legend-sep">Stamped: <strong>{stampedCount}</strong> · Rejected: <strong>{p.review.rejected_claims}</strong></span>
         </div>
       </div>
 
