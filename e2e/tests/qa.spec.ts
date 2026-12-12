@@ -172,21 +172,19 @@ test('viewports: axe WCAG 2.2 AA, overflow and screenshots on every tab', async 
     const { width, height, theme } = viewport;
     const label = `${width}x${height}-${theme}`;
     const page = await openWorkspace(browser, baseURL!, viewport);
-    const captureTabs = width === 1440 && theme === 'light';
-    if ([320, 390, 1440].includes(width) || (width === 1920 && theme === 'light')) {
-      await screenshot(page, label);
-    }
-    if (captureTabs) {
+    await screenshot(page, label);
+    if (width === 1440 && theme === 'light') {
       const va03 = page.locator('[data-testid=bucket-exact] .row[data-qid="VA-03"]');
       await va03.getByRole('button', { name: 'Approve' }).click();
       await expect(page.getByTestId('stamp-VA-03')).toBeVisible();
       await screenshot(page, '1440x900-stamped');
     }
     const tabs: TabChecks[] = [];
+    const captureTabs = theme === 'light' ? ['intake', 'oscal', 'tines', 'knowledge'] : ['oscal', 'knowledge'];
     for (const tab of TABS) {
       await openTab(page, tab);
-      if (captureTabs && ['intake', 'oscal', 'tines', 'knowledge'].includes(tab)) {
-        await screenshot(page, `1440x900-${tab}`);
+      if (width === 1440 && captureTabs.includes(tab)) {
+        await screenshot(page, `${width}x${height}-${tab}${theme === 'dark' ? '-dark' : ''}`);
       }
       const name = `${label}-${tab}`;
       const violations = await axe(page, name);

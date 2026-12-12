@@ -28,7 +28,7 @@
 .crosswalk .link-btn:hover { color: var(--ink); }
 #ir8477-composer, #panel-oscal #map-h { scroll-margin-top: calc(var(--topbar-h) + 36px); }
 .crosswalk .pill, .crosswalk .tag, .crosswalk .status-chip { font-family: var(--font-body); }
-.crosswalk .pill, .crosswalk .btn-secondary, .crosswalk select, #panel-oscal .search-field {
+.crosswalk .pill, .crosswalk .btn-secondary {
   border-color: var(--ink-3);
 }
 .crosswalk .pill {

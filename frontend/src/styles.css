@@ -11,6 +11,7 @@
   --track: #e2e8f0;
   --border: #e2e8f0;
   --border-strong: #cbd5e1;
+  --control-border: #64748b;
   --ink: #0f172a;
   --ink-2: #475569;
   --ink-3: #64748b;
@@ -93,6 +94,7 @@
   --track: #24304a;
   --border: rgba(148, 163, 184, 0.16);
   --border-strong: rgba(148, 163, 184, 0.28);
+  --control-border: var(--ink-3);
   --ink: #f1f5f9;
   --ink-2: #94a3b8;
   --ink-3: #8796ae;
@@ -165,6 +167,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: not-allowed; }
 h1, h2, h3, h4 { margin: 0; color: var(--ink); text-wrap: balance; }
+p, .page-sub, .kpi-foot { text-wrap: pretty; }
 p { margin: 0; }
 svg { flex: none; }
 .mono, code, pre, kbd {
@@ -314,7 +317,7 @@ code { overflow-wrap: anywhere; }
   align-items: center;
   gap: 8px;
   padding: 0 10px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   background: var(--inset);
   color: var(--ink-3);
@@ -590,7 +593,7 @@ code { overflow-wrap: anywhere; }
   height: 38px;
   min-width: 260px;
   padding: 0 36px 0 12px;
-  border: 1px solid var(--border-strong);
+  border: 1px solid var(--control-border);
   border-radius: 8px;
   background: var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 16 16' fill='none' stroke='%2364748B' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 12px center;
   color: var(--ink);
@@ -636,6 +639,8 @@ code { overflow-wrap: anywhere; }
 .kpi-sub { font-size: 12.5px; color: var(--ink-3); }
 .kpi-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--ink-3); line-height: 1.45; }
 .kpi-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.kpi-pair > div { display: flex; flex-direction: column; }
+.kpi-pair .kpi-value { margin-top: auto; }
 .shield-note { display: flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--success); font-weight: 500; }
 .shield-note svg { width: 16px; height: 16px; }
 
@@ -798,9 +803,7 @@ mark.is-jumped { animation: mark-pulse 1.2s var(--ease) 1; }
   width: 100%;
   min-height: 150px;
   padding: 12px 14px;
-  border: 0;
-  border-top: 1px solid var(--border);
-  border-bottom: 1px solid var(--border);
+  border: 1px solid var(--control-border);
   background: var(--inset);
   color: var(--ink);
   font-family: var(--font-mono);
@@ -974,7 +977,7 @@ mark.is-jumped { animation: mark-pulse 1.2s var(--ease) 1; }
 /* ---------- injection lab ---------- */
 .console-grid { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; padding: 0 18px 18px; }
 .console-input { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
-.console-input .code-input { border: 1px solid var(--border-strong); border-radius: 10px; min-height: 140px; }
+.console-input .code-input { border-radius: 10px; min-height: 140px; }
 .console-actions { display: flex; gap: 6px; }
 .tester-result { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: 12px; background: var(--inset); border: 1px solid var(--border); min-width: 0; }
 .tester-result > .btn { align-self: flex-start; }

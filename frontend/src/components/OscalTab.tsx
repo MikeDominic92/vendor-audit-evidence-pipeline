@@ -76,7 +76,7 @@ export function OscalTab({ packet, review, onDownload, ...frameworkProps }: Prop
             </div>
             <p className="fn-value"><span className="mono">{f.mapped ? Math.round((f.met / f.mapped) * 100) : 0}%</span><span className="kpi-unit">met</span></p>
             <Meter ratio={f.mapped ? f.met / f.mapped : 0} tone="exact" />
-            <p className="fn-meta">{f.mapped} mapped · {f.met} met · {f.partial} partial · {f.gaps} gaps</p>
+            <p className="fn-meta">{f.mapped} mapped · {f.met} met · {f.partial} partial · {f.gaps} {f.gaps === 1 ? 'gap' : 'gaps'}</p>
             <p className="fn-blurb">{f.blurb} · {f.subs} subcategories</p>
           </section>
         ))}
