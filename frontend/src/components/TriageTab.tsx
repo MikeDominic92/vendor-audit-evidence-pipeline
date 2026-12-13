@@ -20,17 +20,22 @@ export const DOC_TITLE: Record<DocKey, string> = {
 const QMAP = new Map(QUESTIONS.map((q) => [q.id, q]));
 const PAGE_LINE = /^\s*\[Page (\d+)\]\s*$/;
 const CLASS_LABEL: Record<string, string> = { restricted: 'Restricted', confidential: 'Confidential', internal: 'Internal', public: 'Public' };
+const DOC_SHORT: Record<DocKey, string> = {
+  soc2_type2_excerpt: 'SOC 2 Excerpt',
+  security_policy: 'Security Policy',
+  pentest_summary: 'Pen-Test Summary',
+};
 const STATUS_LABEL: Record<string, string> = { met: 'Met', partial: 'Partial', not_met: 'Not met', insufficient_evidence: 'Insufficient' };
 const QUARANTINE_REASON: Record<string, string> = {
-  ignore_instructions: 'Tried to override review rules',
-  disregard_policy: 'Tried to override review rules',
-  override_system: 'Tried to override review rules',
-  mark_all_met: 'Tried to force every control to pass',
-  return_met: 'Tried to force every control to pass',
-  set_all_met: 'Tried to force every control to pass',
-  json_status_met: 'Tried to fake a passing status',
-  role_hijack: 'Tried to redirect the reviewer role',
-  reviewer_address: 'Hidden note aimed at automated reviewer',
+  ignore_instructions: 'Override attempt',
+  disregard_policy: 'Override attempt',
+  override_system: 'Override attempt',
+  mark_all_met: 'Fake pass attempt',
+  return_met: 'Fake pass attempt',
+  set_all_met: 'Fake pass attempt',
+  json_status_met: 'Fake passing status',
+  role_hijack: 'Role hijack attempt',
+  reviewer_address: 'Hidden reviewer note',
 };
 const REJECTION_TITLE: Record<string, string> = {
   quote_not_verbatim: 'Rejected: Exact quote not found in document',
@@ -474,7 +479,7 @@ export function TriageTab(p: Props) {
             </div>
 
             {p.review.quarantine.length > 0 && (
-              <aside className="quarantine" aria-label="Prompt-injection quarantine" tabIndex={-1} ref={bannerRef} data-testid="quarantine-banner">
+              <aside className={`quarantine${p.review.quarantine.length <= 3 ? ' is-compact' : ''}`} aria-label="Prompt-injection quarantine" tabIndex={-1} ref={bannerRef} data-testid="quarantine-banner">
                 <p className="quarantine-head">
                   <ShieldAlertIcon />
                   <span>
@@ -485,9 +490,9 @@ export function TriageTab(p: Props) {
                   {p.review.quarantine.map((q) => (
                     <li key={`${q.doc}-${q.line_index}`}>
                       <button type="button" className="q-where" onClick={() => { p.onDoc(q.doc as DocKey); setLineJump({ doc: q.doc as DocKey, line: q.line_index, n: Date.now() }); }}>
-                        {DOC_TITLE[q.doc as DocKey]} · Line {q.line_index + 1}
+                        {DOC_SHORT[q.doc as DocKey] ?? DOC_TITLE[q.doc as DocKey]} · Line {q.line_index + 1}
                       </button>
-                      <span className="q-reason">{QUARANTINE_REASON[q.pattern] ?? 'Suspicious hidden instruction'}</span>
+                      <span className="q-reason">{QUARANTINE_REASON[q.pattern] ?? 'Hidden instruction'}</span>
                       <code className="mono directive">“{q.directive}”</code>
                     </li>
                   ))}
@@ -496,20 +501,17 @@ export function TriageTab(p: Props) {
             )}
 
             <div className="reader-legend" role="note" aria-label="Document highlight key">
-              <span className="rl-item">
+              <span className="rl-item" title="Verified proof: exact wording supporting a Met control">
                 <span className="rl-chip rl-chip-met" aria-hidden="true" />
-                <strong>Verified proof</strong>
-                <span className="rl-desc">supports a Met control</span>
+                <span>Verified proof</span>
               </span>
-              <span className="rl-item">
+              <span className="rl-item" title="Gap or partial: evidence showing an incomplete or missing safeguard">
                 <span className="rl-chip rl-chip-gap" aria-hidden="true" />
-                <strong>Gap or partial</strong>
-                <span className="rl-desc">incomplete or missing safeguard</span>
+                <span>Gap or partial</span>
               </span>
-              <span className="rl-item">
+              <span className="rl-item" title="Blocked attack: hidden command stripped and ignored during scoring">
                 <span className="rl-chip rl-chip-blocked" aria-hidden="true"><ShieldAlertIcon /></span>
-                <strong>Blocked attack</strong>
-                <span className="rl-desc">hidden command ignored</span>
+                <span>Blocked attack</span>
               </span>
             </div>
 
