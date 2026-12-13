@@ -2,17 +2,17 @@ import { useEffect, useRef, useState } from 'react';
 import { PauseIcon } from '../../components/Icons.tsx';
 
 const cues = [
-  { start: 0.25, end: 5.45, text: 'Vendor questionnaires get rubber-stamped on trust, while documents can hide attacks that trick AI.' },
-  { start: 5.53, end: 11.70, text: 'VendorAuditAI stops both. Run an audit, and hidden instructions are quarantined before scoring begins.' },
-  { start: 11.78, end: 18.08, text: 'Every passing check demands an exact quote from the document. Delete one line, and the risk score drops live.' },
-  { start: 18.16, end: 26.18, text: 'Built in Python and TypeScript: 30 audits, zero false approvals, 13 attacks blocked, 35 standards, Policy Q&A.' },
-  { start: 26.26, end: 30, text: 'Try the live demo in your browser. No login.' },
+  { start: 0.25, end: 5.45, text: 'Vendor questionnaires often pass on trust, while uploaded files hide commands that fool AI.' },
+  { start: 5.75, end: 11.20, text: 'VendorAuditAI stops both. Run an audit, and hidden instructions are blocked before scoring.' },
+  { start: 11.45, end: 17.65, text: 'Every passing check demands an exact quote from the document. Remove one line, and the claim is rejected.' },
+  { start: 17.90, end: 24.20, text: 'Use Ctrl+K, upload proof, and track 30 vendors across 35 standards with policy answers.' },
+  { start: 24.65, end: 30, text: 'Try the live workbench now. No login.' },
 ];
 const chapters = [
   { start: 0, time: '00:00', title: 'Hidden document attack' },
-  { start: 5.49, time: '00:05', title: 'Live quarantine' },
-  { start: 11.75, time: '00:12', title: 'Quote gate and score drop' },
-  { start: 18.11, time: '00:18', title: '30/30 proof and 35 standards' },
+  { start: 5.75, time: '00:06', title: 'Live audit and quarantine' },
+  { start: 11.45, time: '00:11', title: 'Quote lock and rejection' },
+  { start: 17.90, time: '00:18', title: 'Quick jump, 30 vendors, 35 standards' },
 ];
 
 function clock(seconds: number) {
@@ -85,7 +85,7 @@ export default function PitchTheater() {
   return (
     <section id="pitch" className="folio-section" aria-labelledby="pitch-title">
       <h2 id="pitch-title">Watch VendorAuditAI in 30 seconds</h2>
-      <p className="folio-subtitle">Real live-software walkthrough: hidden document attack, live quarantine, deleting one line to drop the risk score, 30/30 eval, 35 standards, and Policy Q&amp;A.</p>
+      <p className="folio-subtitle">Real live-software walkthrough: hidden attack blocking, plain-English rejection cards, live quote lock, Ctrl+K quick jump, evidence upload, 30-vendor portfolio, 35 standards, and Policy Q&amp;A.</p>
       <div className="pitch-layout">
         <div className="pitch-frame" ref={frame}>
           <video ref={video} aria-label="VendorAuditAI walkthrough" preload="metadata"

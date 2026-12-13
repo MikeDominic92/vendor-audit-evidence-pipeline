@@ -60,7 +60,7 @@ export function TinesTab() {
         <div className="page-title">
           <p className="eyebrow">Tines Story Export · SOAR</p>
           <h2>Flat Tines story, import-ready</h2>
-          <p className="page-sub">One flat story, six stages, {story.agents.length} actions and {story.links.length} links. No embedded substories, no Send to Story actions, placeholder webhook and page paths, tenant Resources instead of hard-coded hosts, no email addresses.</p>
+          <p className="page-sub">One flat SOAR (Security Orchestration, Automation, and Response) workflow story with six stages, {story.agents.length} actions, and {story.links.length} links. No embedded substories, no Send to Story actions, placeholder webhook paths, tenant Resources instead of hard-coded hosts, and no email addresses.</p>
         </div>
         <div className="head-actions">
           <button type="button" className="btn btn-secondary" data-testid="copy-json" onClick={async () => setCopied((await copyText(json)) ? 'ok' : 'fail')}>

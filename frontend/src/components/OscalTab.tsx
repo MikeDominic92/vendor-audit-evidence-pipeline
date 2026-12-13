@@ -67,7 +67,7 @@ export function OscalTab({ packet, review, onDownload, ...frameworkProps }: Prop
         <div className="page-title">
           <p className="eyebrow">NIST OSCAL Map · {packet.packet_id}</p>
           <h2>Control crosswalk and OSCAL 1.2.1 export</h2>
-          <p className="page-sub">Forty self-authored questions mapped to NIST SP 800-53 Rev 5 (oscal-content v1.2.1 catalog labels) and NIST CSF 2.0 subcategories. Identifiers only; control text is not reproduced.</p>
+          <p className="page-sub">Forty audit checks mapped to NIST SP 800-53 Rev 5 controls and NIST CSF 2.0 (Cybersecurity Framework) categories, exported in OSCAL 1.2.1 (Open Security Controls Assessment Language, a machine-readable audit file). Identifiers only; standard text is not reproduced.</p>
         </div>
         <div className="head-actions">
           <button type="button" className="btn btn-primary" onClick={() => onDownload(json)} data-testid="download-oscal">
@@ -261,7 +261,7 @@ function CrosswalkExplorer({ packet, review, selectedFramework, onSelectFramewor
       <header className="cw-section-head">
         <div>
           <h3 id="crosswalk-h">{FRAMEWORKS.length}-framework <span>clean-room</span> crosswalk explorer</h3>
-          <p className="cw-section-sub">Live control readiness, edition bindings, and IR 8477 set relationships for {packet.vendor}.</p>
+          <p className="cw-section-sub">Live control readiness, edition bindings, and IR 8477 mappings for {packet.vendor} across 35 global standards, including SOC 2, ISO/IEC 42001, and DORA (European Union Digital Operational Resilience Act).</p>
         </div>
         <div className="cw-links">
           <a href="#ir8477-composer" className="link-btn">Compare frameworks</a>

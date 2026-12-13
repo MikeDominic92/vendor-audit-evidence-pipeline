@@ -1,21 +1,16 @@
 WEBVTT
 
-1
-00:00:00.250 --> 00:00:05.450
-Vendor questionnaires get rubber-stamped on trust, while documents can hide attacks that trick AI.
+00:00.250 --> 00:05.450
+Vendor questionnaires often pass on trust, while uploaded files hide commands that fool AI.
 
-2
-00:00:05.530 --> 00:00:11.700
-VendorAuditAI stops both. Run an audit, and hidden instructions are quarantined before scoring begins.
+00:05.750 --> 00:11.200
+VendorAuditAI stops both. Run an audit, and hidden instructions are blocked before scoring.
 
-3
-00:00:11.780 --> 00:00:18.080
-Every passing check demands an exact quote from the document. Delete one line, and the risk score drops live.
+00:11.450 --> 00:17.650
+Every passing check demands an exact quote from the document. Remove one line, and the claim is rejected.
 
-4
-00:00:18.160 --> 00:00:26.180
-Built in Python and TypeScript: 30 audits, zero false approvals, 13 attacks blocked, 35 standards, Policy Q&A.
+00:17.900 --> 00:24.200
+Use Ctrl+K, upload proof, and track 30 vendors across 35 standards with policy answers.
 
-5
-00:00:26.260 --> 00:00:28.600
-Try the live demo in your browser. No login.
+00:24.650 --> 00:30.000
+Try the live workbench now. No login.
