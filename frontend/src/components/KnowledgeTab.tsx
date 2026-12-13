@@ -6,7 +6,7 @@ import {
   ArrowRightIcon, CheckCircleIcon, CheckIcon, FileIcon, JumpIcon, ListIcon, SearchIcon,
   ShieldAlertIcon, ShieldIcon, TimerIcon,
 } from './Icons.tsx';
-import { Kpi } from './Viz.tsx';
+import { Kpi, Meter } from './Viz.tsx';
 import '../styles/knowledge.css';
 
 interface Props {
@@ -77,7 +77,7 @@ function Governance({ card }: { card: KnowledgeCard }) {
 function Anchor({ card }: { card: KnowledgeCard }) {
   return (
     <div className="kn-anchor">
-      <span className="field-label">Verbatim Anchor</span>
+      <span className="field-label kn-anchor-label">Verbatim Anchor</span>
       <p className="mono">{card.verbatim_anchor || 'Missing citation'}</p>
     </div>
   );
@@ -97,7 +97,7 @@ function Findings({ findings, onInspect, onShow }: { findings: LintFinding[]; on
   return (
     <ul className="kn-findings">
       {findings.map((issue) => (
-        <li key={issue.card_id + issue.code}>
+        <li key={issue.card_id + issue.code} className={`kn-finding-item kn-finding-${issue.severity}`}>
           <div className="kn-row">
             {issue.severity === 'error'
               ? <span className="tag tag-danger">Error</span>
@@ -113,9 +113,9 @@ function Findings({ findings, onInspect, onShow }: { findings: LintFinding[]; on
             )}
           </div>
           {onInspect && <p className="kn-finding-title">{issue.title}</p>}
-          <code>{issue.code}</code>
-          <p>{issue.message}</p>
-          <p className="kn-note">{issue.remediation}</p>
+          <code className="kn-finding-code">{issue.code}</code>
+          <p className="kn-finding-msg">{issue.message}</p>
+          <p className="kn-note kn-finding-fix">{issue.remediation}</p>
         </li>
       ))}
     </ul>
@@ -138,46 +138,58 @@ function Answer({ result, packet, onOpenQuestion, onShow }: ContextProps) {
   }
   return (
     <div className="kn-answer">
-      <h4 className="kn-row">
-        <ShieldIcon /> Grounded Answer
-        {result.conflicts.length > 0 && <span className="tag tag-warn">Review required</span>}
-      </h4>
+      <div className="kn-row kn-answer-head">
+        <h4 className="kn-row">
+          <ShieldIcon /> Grounded Answer
+          {result.conflicts.length > 0 && <span className="tag tag-warn">Review required</span>}
+        </h4>
+        <span className="kn-count-pill kn-end">
+          {result.matched_cards.length} {result.matched_cards.length === 1 ? 'source cited' : 'sources cited'}
+        </span>
+      </div>
       <div className="kn-sources">
         {result.matched_cards.map((card) => {
           // A flagged source contributes the linter's correction only.
           const issues = result.conflicts.filter((f) => f.card_id === card.card_id);
           return (
             <article className="kn-source kn-stack" key={card.card_id}>
-              <h5><CardLink id={card.card_id} onShow={onShow} /> {card.title}</h5>
-              {issues.length ? <Findings findings={issues} /> : <p>{card.summary}</p>}
+              <h5 className="kn-source-head">
+                <CardLink id={card.card_id} onShow={onShow} />
+                <span>{card.title}</span>
+              </h5>
+              {issues.length ? <Findings findings={issues} /> : <p className="kn-source-summary">{card.summary}</p>}
               <Governance card={card} />
               <Anchor card={card} />
             </article>
           );
         })}
       </div>
-      <h4>Vendor context · {packet.vendor}</h4>
-      {result.vendor_context.length === 0 && <p className="kn-note">This review has no rows for the linked questions.</p>}
-      {result.vendor_context.map((row) => {
-        const doc = packet.documents.find((d) => d.doc === row.doc);
-        const content = (
-          <>
-            <span className="mono qid">{row.question_id}</span>
-            <span className="kn-prompt">
-              {row.question}
-              <span className="kn-note">
-                Gate {row.gate_verdict?.replaceAll('_', ' ') ?? 'unknown'}
-                {row.doc && <> · {doc?.title ?? row.doc}</>}{row.page != null && <> · Page {row.page}</>}
-              </span>
-            </span>
-            <span className={`status-chip st-${row.status}`}>{STATUS[row.status]}</span>
-            {onOpenQuestion && <JumpIcon />}
-          </>
-        );
-        return onOpenQuestion
-          ? <button type="button" className="kn-context" key={row.question_id} onClick={() => onOpenQuestion(row.question_id)}>{content}</button>
-          : <div className="kn-context" key={row.question_id}>{content}</div>;
-      })}
+      <div className="kn-vendor-section">
+        <h4 className="kn-vendor-heading">Vendor context · {packet.vendor}</h4>
+        {result.vendor_context.length === 0 && <p className="kn-note">This review has no rows for the linked questions.</p>}
+        <div className="kn-context-list">
+          {result.vendor_context.map((row) => {
+            const doc = packet.documents.find((d) => d.doc === row.doc);
+            const content = (
+              <>
+                <span className="mono qid">{row.question_id}</span>
+                <span className="kn-prompt">
+                  <span className="kn-prompt-q">{row.question}</span>
+                  <span className="kn-note">
+                    Gate {row.gate_verdict?.replaceAll('_', ' ') ?? 'unknown'}
+                    {row.doc && <> · {doc?.title ?? row.doc}</>}{row.page != null && <> · Page {row.page}</>}
+                  </span>
+                </span>
+                <span className={`status-chip st-${row.status}`}>{STATUS[row.status]}</span>
+                {onOpenQuestion && <JumpIcon />}
+              </>
+            );
+            return onOpenQuestion
+              ? <button type="button" className="kn-context" key={row.question_id} onClick={() => onOpenQuestion(row.question_id)}>{content}</button>
+              : <div className="kn-context" key={row.question_id}>{content}</div>;
+          })}
+        </div>
+      </div>
     </div>
   );
 }
@@ -192,21 +204,36 @@ function AskConsole({ initialQuery, cards, packet, review, onOpenQuestion, onSho
     ? askIlma(query, cards, FRAMEWORKS_CROSSWALK, QUESTIONS, packet, review) : null, [query, cards, packet, review]);
 
   return (
-    <section className="card kn-panel kn-stack" data-testid="ask-ilma-console" aria-labelledby="kn-ask">
-      <div className="kn-row">
+    <section className="card kn-panel kn-stack kn-ask-card" data-testid="ask-ilma-console" aria-labelledby="kn-ask">
+      <div className="kn-row kn-ask-head">
         <h3 className="card-title" id="kn-ask"><SearchIcon /> Policy Q&amp;A</h3>
-        <span className="kn-note kn-end">Answers cite up to three cards.</span>
+        <span className="kn-count-pill kn-end">Answers cite up to three verified cards</span>
       </div>
       <form className="kn-query" onSubmit={(e) => { e.preventDefault(); goTo(output.current); }}>
-        <input type="search" ref={input} data-testid="ask-ilma-input" aria-label="Policy Q&A search"
-          placeholder="Ask about GDPR 72h or VA-14"
-          value={query} onChange={(e) => setQuery(e.target.value)} />
+        <div className="kn-search-box">
+          <SearchIcon />
+          <input
+            type="search"
+            ref={input}
+            data-testid="ask-ilma-input"
+            aria-label="Policy Q&A search"
+            placeholder="Ask about GDPR 72h, CMMC 800-171, or VA-14"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </div>
         <button type="button" className="btn btn-secondary" onClick={() => { setQuery(''); input.current?.focus(); }}>Clear</button>
         <button type="submit" className="btn btn-primary" disabled={!result}>Ask <ArrowRightIcon /></button>
       </form>
       <div className="chips kn-suggestions" role="group" aria-label="Suggested queries">
         {QUERIES.map((value) => (
-          <button key={value} type="button" className="pill" aria-pressed={value === query} onClick={() => setQuery(value)}>
+          <button
+            key={value}
+            type="button"
+            className={`pill${value === OVERRIDE_TEST ? ' kn-pill-attack' : ''}`}
+            aria-pressed={value === query}
+            onClick={() => setQuery(value)}
+          >
             {value === OVERRIDE_TEST ? <><ShieldAlertIcon /> Prompt injection override test</> : value}
           </button>
         ))}
@@ -242,13 +269,15 @@ function LibraryCard({ item, today, onLoad, onVerifyCard, onOpenQuestion, onDele
   const id = card.card_id;
   const verifiedToday = card.last_verified === today && card.verification_state === 'verified';
   const restore = SEEDS.has(id);
+  const statusClass = status === 'Verified' ? 'tag-ok' : status === 'Due Soon' ? 'tag-warn' : 'tag-danger';
 
   return (
-    <article className="card kn-panel kn-stack kn-card" data-testid={`kcard-${id}`}>
-      <div className="kn-row">
-        <span className="mono qid">{id}</span>
+    <article className={`card kn-panel kn-stack kn-card kn-card-${status.toLowerCase().replace(/\s+/g, '-')}`} data-testid={`kcard-${id}`}>
+      <div className="kn-row kn-card-head">
+        <span className="mono qid kn-card-id">{id}</span>
+        {card.domain && <span className="kn-card-domain">{card.domain}</span>}
         {custom && <span className="tag tag-accent">Custom</span>}
-        <span className={`tag kn-end ${status === 'Verified' ? 'tag-ok' : status === 'Due Soon' ? 'tag-warn' : 'tag-danger'}`}>
+        <span className={`tag kn-end ${statusClass}`}>
           {status === 'Verified' ? <CheckCircleIcon /> : status === 'Due Soon' ? <TimerIcon /> : <ShieldAlertIcon />}
           {status}
         </span>
@@ -262,13 +291,15 @@ function LibraryCard({ item, today, onLoad, onVerifyCard, onOpenQuestion, onDele
       )}
       <p className="kn-summary">{card.summary}</p>
       <Anchor card={card} />
-      <div className="chips" role="group" aria-label="Linked questions">
-        {card.question_ids.map((qid) => onOpenQuestion
-          ? <button type="button" className="kn-jump mono" key={qid} onClick={() => onOpenQuestion(qid)}>{qid} <JumpIcon /></button>
-          : <span className="mono qid" key={qid}>{qid}</span>)}
-      </div>
-      <div className="chip-row" role="group" aria-label="Linked frameworks">
-        {card.framework_ids.map((id) => <span className="ctl-chip mono" key={id}>{id}</span>)}
+      <div className="kn-links-strip">
+        <div className="chips" role="group" aria-label="Linked questions">
+          {card.question_ids.map((qid) => onOpenQuestion
+            ? <button type="button" className="kn-jump mono" key={qid} onClick={() => onOpenQuestion(qid)}>{qid} <JumpIcon /></button>
+            : <span className="mono qid" key={qid}>{qid}</span>)}
+        </div>
+        <div className="chip-row" role="group" aria-label="Linked frameworks">
+          {card.framework_ids.map((fid) => <span className="ctl-chip mono" key={fid}>{fid}</span>)}
+        </div>
       </div>
       <div className="kn-row kn-actions">
         <button type="button" className="btn btn-approve" data-testid={`verify-card-${id}`} disabled={verifiedToday}
@@ -291,6 +322,14 @@ function LibraryCard({ item, today, onLoad, onVerifyCard, onOpenQuestion, onDele
 type Filters = { filter: typeof FILTERS[number]; search: string };
 const ALL_CARDS: Filters = { filter: 'All', search: '' };
 
+function matchesFilter(item: LibraryItem, filter: Filters['filter']) {
+  if (filter === 'Custom') return item.custom;
+  if (filter === 'Has Lint Findings') return item.issues.length > 0;
+  if (filter === 'Verified') return item.status === 'Verified' || item.status === 'Due Soon';
+  if (filter === 'Needs Review') return item.status !== 'Verified';
+  return true;
+}
+
 type LibraryProps = LibraryActions & {
   items: LibraryItem[];
   filters: Filters;
@@ -300,11 +339,13 @@ type LibraryProps = LibraryActions & {
 function Library({ items, filters, onFilter, ...actions }: LibraryProps) {
   const { filter, search } = filters;
   const term = search.trim().toLowerCase();
-  const visible = items.filter(({ card, custom, issues, status }) => {
-    if (filter === 'Custom' && !custom) return false;
-    if (filter === 'Has Lint Findings' && !issues.length) return false;
-    if (filter === 'Verified' && status !== 'Verified' && status !== 'Due Soon') return false;
-    if (filter === 'Needs Review' && status === 'Verified') return false;
+  const filterCounts = useMemo(
+    () => new Map(FILTERS.map((name) => [name, items.filter((item) => matchesFilter(item, name)).length])),
+    [items],
+  );
+  const visible = items.filter((item) => {
+    if (!matchesFilter(item, filter)) return false;
+    const { card, issues } = item;
     return !term || [
       card.card_id, card.title, card.owner, card.domain, card.summary, card.verbatim_anchor,
       ...card.question_ids, ...card.framework_ids, ...card.tags, ...issues.map((issue) => issue.code),
@@ -313,32 +354,57 @@ function Library({ items, filters, onFilter, ...actions }: LibraryProps) {
 
   return (
     <section className="kn-stack kn-library" aria-labelledby="kn-library-title">
-      <div className="card kn-panel kn-stack">
-        <div className="kn-row">
-          <h3 id="kn-library-title" className="card-title"><ListIcon /> Card Library</h3>
-          <span className="kn-end kn-note" role="status">{visible.length} of {items.length} cards</span>
+      <div className="card kn-panel kn-library-bar">
+        <div className="kn-row kn-library-top">
+          <h3 id="kn-library-title" className="card-title"><ListIcon /> Policy Card Library</h3>
+          <span className="kn-count-pill kn-end" role="status">{visible.length} of {items.length} cards</span>
         </div>
-        <div className="kn-row">
-          <label className="search-field">
-            <SearchIcon />
-            <input type="search" data-testid="card-search" aria-label="Search cards"
-              placeholder="Title, owner, framework or ID" value={search} onChange={(e) => onFilter({ filter, search: e.target.value })} />
-          </label>
-          {search && <button type="button" className="btn btn-secondary" onClick={() => onFilter({ filter, search: '' })}>Clear search</button>}
-        </div>
-        <div className="chips" role="group" aria-label="Filter cards">
-          {FILTERS.map((name) => (
-            <button type="button" className="pill" aria-pressed={filter === name} key={name} onClick={() => onFilter({ filter: name, search })}>{name}</button>
-          ))}
+        <div className="kn-toolbar">
+          <div className="kn-toolbar-search-wrap">
+            <label className="search-field kn-toolbar-search">
+              <SearchIcon />
+              <input
+                type="search"
+                data-testid="card-search"
+                aria-label="Search cards"
+                placeholder="Title, owner, framework, or ID"
+                value={search}
+                onChange={(e) => onFilter({ filter, search: e.target.value })}
+              />
+            </label>
+            {search && (
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => onFilter({ filter, search: '' })}>
+                Clear search
+              </button>
+            )}
+          </div>
+          <div className="kn-filter-tabs" role="group" aria-label="Filter cards">
+            {FILTERS.map((name) => (
+              <button
+                type="button"
+                className="pill kn-filter-tab"
+                aria-pressed={filter === name}
+                key={name}
+                onClick={() => onFilter({ filter: name, search })}
+              >
+                <span>{name}</span>
+                <span className="kn-filter-n">{filterCounts.get(name) ?? 0}</span>
+              </button>
+            ))}
+          </div>
         </div>
       </div>
-      {visible.length === 0 && (
+
+      {visible.length === 0 ? (
         <div className="card kn-panel kn-row">
           <p>No cards match these filters.</p>
           <button type="button" className="btn btn-secondary btn-sm" onClick={() => onFilter(ALL_CARDS)}>Reset filters</button>
         </div>
+      ) : (
+        <div className="kn-cards-grid">
+          {visible.map((item) => <LibraryCard key={item.card.card_id} item={item} {...actions} />)}
+        </div>
       )}
-      {visible.map((item) => <LibraryCard key={item.card.card_id} item={item} {...actions} />)}
     </section>
   );
 }
@@ -465,7 +531,7 @@ function CardComposer({ source, cards, today, customIds, verifications, onSaveCa
   }
 
   return (
-    <form className="card kn-panel kn-stack" data-testid="card-composer" aria-labelledby="kn-compose" onSubmit={(e) => {
+    <form className="card kn-panel kn-stack kn-composer-card" data-testid="card-composer" aria-labelledby="kn-compose" onSubmit={(e) => {
       e.preventDefault();
       if (!clean || saved) return;
       onSaveCard(card);
@@ -473,11 +539,11 @@ function CardComposer({ source, cards, today, customIds, verifications, onSaveCa
       setSubmitted(true);
       setActive('');
     }}>
-      <div className="kn-row">
+      <div className="kn-row kn-section-divider">
         <h3 className="card-title" id="kn-compose"><FileIcon /> Author &amp; Lint Card</h3>
         <button type="button" className="btn btn-secondary btn-sm kn-end" onClick={() => loadPreset('')}>Start blank</button>
       </div>
-      <div>
+      <div className="kn-preset-block">
         <p className="field-label">Lint test presets</p>
         <div className="chips kn-presets" role="group" aria-label="Lint test presets">
           {Object.keys(presets).map((name) => (
@@ -577,6 +643,8 @@ export function KnowledgeTab({
   });
   const stale = findings.filter((issue) => issue.code === 'STALE_REVIEW_CADENCE').length;
   const dueSoon = cards.filter((card) => card.next_review_due > today && card.next_review_due <= soon).length;
+  const verifiedRatio = total_cards ? verified_clean_count / total_cards : 0;
+  const verifiedPct = Math.round(verifiedRatio * 100);
   const ledger = useRef<HTMLElement>(null);
   const composer = useRef<HTMLDivElement>(null);
   const library = useRef<HTMLDivElement>(null);
@@ -599,57 +667,114 @@ export function KnowledgeTab({
         <div className="page-title">
           <p className="eyebrow">Policy Q&amp;A · Verified Knowledge</p>
           <h2>Verified policy cards and conflict linter</h2>
-          <p className="page-sub">Find a policy, check its sources against the vendor review and fix conflicting claims.</p>
+          <p className="page-sub">Find a policy, check its sources against the vendor review, and fix conflicting claims before sign-off.</p>
         </div>
         <div className="head-actions">
           <button type="button" className="btn btn-secondary" onClick={() => goTo(ledger.current)}>View conflicts</button>
           <button type="button" className="btn btn-primary" onClick={() => goTo(composer.current)}><FileIcon /> Author a card</button>
         </div>
       </div>
-      <div className="kpi-grid" data-testid="knowledge-kpis">
-        <Kpi label="Total Knowledge Cards" icon={<ListIcon />}>
-          <p className="kpi-value"><span className="mono">{total_cards}</span></p>
-          <p className="kpi-sub">{customIds.size} custom</p>
+
+      <div className="kpi-grid kn-kpi-grid" data-testid="knowledge-kpis">
+        <Kpi
+          label="Total Policy Cards"
+          icon={<ListIcon />}
+          foot={`${total_cards - customIds.size} seed · ${customIds.size} custom`}
+        >
+          <p className="kpi-value">
+            <span className="mono">{total_cards}</span>
+            <span className="kpi-unit">cards</span>
+          </p>
         </Kpi>
-        <Kpi label="Verified &amp; Current" className="kpi-shield" icon={<CheckCircleIcon />}>
-          <p className="kpi-value"><span className="mono">{verified_clean_count}</span></p>
-          <p className="kpi-sub">As of <span className="mono">{today}</span></p>
+        <Kpi
+          label="Verified & Current"
+          className="kpi-shield kn-kpi-verified"
+          icon={<CheckCircleIcon />}
+          foot={<>As of <span className="mono">{today}</span></>}
+        >
+          <p className="kpi-value">
+            <span className="mono">{verified_clean_count}</span>
+            <span className="kpi-unit">of {total_cards} ({verifiedPct}%)</span>
+          </p>
+          <Meter ratio={verifiedRatio} tone="exact" />
         </Kpi>
-        <Kpi label="Due or Stale Cadence" className="kn-due" icon={<TimerIcon />}>
-          <p className="kpi-value"><span className="mono">{stale + dueSoon}</span></p>
-          <p className="kpi-sub">{stale} due now · {dueSoon} within 7 days</p>
+        <Kpi
+          label="Needs Review / Stale"
+          className="kn-due"
+          icon={<TimerIcon />}
+          foot={`${stale} overdue · ${dueSoon} due within 7 days`}
+        >
+          <p className="kpi-value">
+            <span className="mono">{stale + dueSoon}</span>
+            <span className="kpi-unit">cadence</span>
+          </p>
         </Kpi>
-        <Kpi label="Active Lint Conflicts" className="kn-conflicts" icon={<ShieldAlertIcon />}>
-          <p className="kpi-value"><span className="mono">{findings.length}</span></p>
-          <p className="kpi-sub">{error_count} {error_count === 1 ? 'error' : 'errors'} · {warning_count} {warning_count === 1 ? 'warning' : 'warnings'}</p>
+        <Kpi
+          label="Active Lint Findings"
+          className="kn-conflicts"
+          icon={<ShieldAlertIcon />}
+          foot={`${error_count} ${error_count === 1 ? 'error' : 'errors'} · ${warning_count} ${warning_count === 1 ? 'warning' : 'warnings'}`}
+        >
+          <p className="kpi-value">
+            <span className="mono">{findings.length}</span>
+            <span className="kpi-unit">{findings.length === 1 ? 'finding' : 'findings'}</span>
+          </p>
         </Kpi>
       </div>
 
-      <AskConsole key={initialQuery} initialQuery={initialQuery} cards={cards} packet={packet} review={review}
-        onOpenQuestion={onOpenQuestion} onShow={showCard} />
+      <AskConsole
+        key={initialQuery}
+        initialQuery={initialQuery}
+        cards={cards}
+        packet={packet}
+        review={review}
+        onOpenQuestion={onOpenQuestion}
+        onShow={showCard}
+      />
 
       <div className="kn-workbench" data-testid="knowledge-workbench" ref={library} tabIndex={-1}>
-        <Library items={items} today={today} filters={filters} onFilter={setFilters} onLoad={inspect} onVerifyCard={onVerifyCard}
-          onOpenQuestion={onOpenQuestion} onDeleteCustomCard={onDeleteCustomCard} />
-        <aside className="kn-stack kn-companion" data-testid="conflict-linter-panel" aria-label="Conflict linter and card editor"
-          onFocus={(event) => {
-            // Browsers may scroll just the caret into view inside the sticky panel.
-            if (event.target.matches(':focus-visible')) event.target.scrollIntoView({ block: 'nearest' });
-          }}>
-          <section ref={ledger} tabIndex={-1} className="card kn-panel kn-ledger" aria-labelledby="kn-ledger-title">
-            <div className="kn-row">
-              <h3 className="card-title" id="kn-ledger-title"><ShieldAlertIcon /> Active Conflict Linter Ledger</h3>
-              <span className="kn-note kn-end">{findings.length} {findings.length === 1 ? 'finding' : 'findings'}</span>
+        <Library
+          items={items}
+          today={today}
+          filters={filters}
+          onFilter={setFilters}
+          onLoad={inspect}
+          onVerifyCard={onVerifyCard}
+          onOpenQuestion={onOpenQuestion}
+          onDeleteCustomCard={onDeleteCustomCard}
+        />
+
+        <aside
+          className="kn-companion"
+          data-testid="conflict-linter-panel"
+          aria-label="Conflict linter and card editor"
+        >
+          <div className="kn-companion-grid">
+            <section ref={ledger} tabIndex={-1} className="card kn-panel kn-stack kn-ledger" aria-labelledby="kn-ledger-title">
+              <div className="kn-row kn-section-divider">
+                <h3 className="card-title" id="kn-ledger-title"><ShieldAlertIcon /> Active Conflict Linter Ledger</h3>
+                <span className="kn-count-pill kn-end">{findings.length} {findings.length === 1 ? 'finding' : 'findings'}</span>
+              </div>
+              {findings.length
+                ? <Findings findings={findings} onShow={showCard} onInspect={(id) => inspect(cards.find((card) => card.card_id === id)!)} />
+                : <p className="callout callout-ok"><CheckCircleIcon /> No active lint findings.</p>}
+              <div className="kn-row kn-actions">
+                <button type="button" className="btn btn-secondary" onClick={() => goTo(library.current)}>Back to library</button>
+              </div>
+            </section>
+            <div ref={composer} tabIndex={-1}>
+              <CardComposer
+                key={selection.version}
+                source={selection.source}
+                cards={cards}
+                customIds={customIds}
+                verifications={verifications}
+                today={today}
+                onSaveCard={onSaveCard}
+                onShow={showCard}
+              />
             </div>
-            {findings.length
-              ? <Findings findings={findings} onShow={showCard} onInspect={(id) => inspect(cards.find((card) => card.card_id === id)!)} />
-              : <p className="callout callout-ok"><CheckCircleIcon /> No active lint findings.</p>}
-          </section>
-          <div ref={composer} tabIndex={-1}>
-            <CardComposer key={selection.version} source={selection.source} cards={cards} customIds={customIds}
-              verifications={verifications} today={today} onSaveCard={onSaveCard} onShow={showCard} />
           </div>
-          <button type="button" className="btn btn-secondary" onClick={() => goTo(library.current)}>Back to library</button>
         </aside>
       </div>
     </div>

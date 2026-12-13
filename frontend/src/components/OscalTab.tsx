@@ -6,7 +6,9 @@ import { assessmentResults } from '../engine/oscal.ts';
 import { asciiLower } from '../engine/text.ts';
 import type { ComposedEdge, EditionBinding, FrameworkReadiness, IR8477Relation, LicenceRing, Packet, Review, Status } from '../engine/types.ts';
 import { copyText } from '../lib/browser.ts';
-import { CheckIcon, CopyIcon, DownloadIcon, FlowIcon, JumpIcon, SearchIcon, ShieldAlertIcon } from './Icons.tsx';
+import {
+  BookIcon, CheckCircleIcon, CheckIcon, CopyIcon, DownloadIcon, FlowIcon, JumpIcon, MapIcon, SearchIcon, ShieldAlertIcon, ShieldIcon,
+} from './Icons.tsx';
 import { JsonView } from './JsonView.tsx';
 import { Kpi, Meter } from './Viz.tsx';
 import '../styles/crosswalk.css';
@@ -20,6 +22,12 @@ const FUNCTIONS: { code: string; name: string; blurb: string }[] = [
   { code: 'RC', name: 'Recover', blurb: 'Restoration and recovery communication' },
 ];
 const STATUS_LABEL: Record<Status, string> = { met: 'Met', partial: 'Partial', not_met: 'Not met', insufficient_evidence: 'Insufficient' };
+
+function readinessTone(pct: number): 'exact' | 'review' | 'missing' {
+  if (pct >= 70) return 'exact';
+  if (pct >= 40) return 'review';
+  return 'missing';
+}
 
 interface Props {
   packet: Packet;
@@ -41,7 +49,8 @@ export function OscalTab({ packet, review, onDownload, ...frameworkProps }: Prop
     const met = qs.filter((q) => statusOf.get(q.id) === 'met').length;
     const partial = qs.filter((q) => statusOf.get(q.id) === 'partial').length;
     const subs = new Set(qs.flatMap((q) => q.nist_csf_2.filter((c) => c.startsWith(`${f.code}.`))));
-    return { ...f, mapped: qs.length, met, partial, gaps: qs.length - met - partial, subs: subs.size };
+    const pct = qs.length ? Math.round((met / qs.length) * 100) : 0;
+    return { ...f, mapped: qs.length, met, partial, gaps: qs.length - met - partial, subs: subs.size, pct };
   }), [statusOf]);
 
   const rows = useMemo(() => {
@@ -53,7 +62,7 @@ export function OscalTab({ packet, review, onDownload, ...frameworkProps }: Prop
   }, [query]);
 
   return (
-    <div className="tab-page">
+    <div className="tab-page oscal-page">
       <div className="page-head">
         <div className="page-title">
           <p className="eyebrow">NIST OSCAL Map · {packet.packet_id}</p>
@@ -68,18 +77,46 @@ export function OscalTab({ packet, review, onDownload, ...frameworkProps }: Prop
       </div>
 
       <div className="fn-grid" role="list" aria-label="NIST CSF 2.0 function coverage">
-        {fnStats.map((f) => (
-          <section key={f.code} className="card fn-card" role="listitem" aria-label={`${f.name}: ${f.met} of ${f.mapped} mapped questions met`}>
-            <div className="fn-head">
-              <span className={`fn-code mono fn-${f.code.toLowerCase()}`}>{f.code}</span>
-              <h3 className="fn-name">{f.name}</h3>
-            </div>
-            <p className="fn-value"><span className="mono">{f.mapped ? Math.round((f.met / f.mapped) * 100) : 0}%</span><span className="kpi-unit">met</span></p>
-            <Meter ratio={f.mapped ? f.met / f.mapped : 0} tone="exact" />
-            <p className="fn-meta">{f.mapped} mapped · {f.met} met · {f.partial} partial · {f.gaps} {f.gaps === 1 ? 'gap' : 'gaps'}</p>
-            <p className="fn-blurb">{f.blurb} · {f.subs} subcategories</p>
-          </section>
-        ))}
+        {fnStats.map((f) => {
+          const tone = readinessTone(f.pct);
+          return (
+            <section
+              key={f.code}
+              className={`card fn-card fn-tone-${tone}`}
+              role="listitem"
+              aria-label={`${f.name}: ${f.met} of ${f.mapped} mapped questions met`}
+            >
+              <div className="fn-head">
+                <span className={`fn-code mono fn-${f.code.toLowerCase()}`}>{f.code}</span>
+                <h3 className="fn-name">{f.name}</h3>
+              </div>
+              <div className="fn-score-row">
+                <p className="fn-value">
+                  <span className="mono">{f.pct}%</span>
+                  <span className="kpi-unit">met</span>
+                </p>
+                <span className="mono fn-ratio">{f.met}/{f.mapped}</span>
+              </div>
+              <Meter ratio={f.mapped ? f.met / f.mapped : 0} tone={tone} />
+              <div className="fn-foot">
+                <p className="fn-meta">
+                  <strong>{f.met} of {f.mapped} met</strong>
+                  <span aria-hidden="true"> · </span>
+                  <span className={f.gaps > 0 ? 'fn-gaps-warn' : 'fn-gaps-ok'}>
+                    {f.gaps} {f.gaps === 1 ? 'gap' : 'gaps'}
+                  </span>
+                  {f.partial > 0 && (
+                    <>
+                      <span aria-hidden="true"> · </span>
+                      <span>{f.partial} partial</span>
+                    </>
+                  )}
+                </p>
+                <p className="fn-blurb">{f.blurb} · {f.subs} subcategories</p>
+              </div>
+            </section>
+          );
+        })}
       </div>
 
       <CrosswalkExplorer packet={packet} review={review} {...frameworkProps} />
@@ -194,6 +231,9 @@ export function OscalTab({ packet, review, onDownload, ...frameworkProps }: Prop
 }
 
 const FAMILIES = ['All', ...new Set(FRAMEWORKS.map((f) => f.family))];
+const FAMILY_COUNTS = new Map(
+  FAMILIES.map((name) => [name, name === 'All' ? FRAMEWORKS.length : FRAMEWORKS.filter((f) => f.family === name).length]),
+);
 const BASELINE_COUNT = FRAMEWORKS.filter((f) => f.baseline).length;
 const POINTER_COUNT = FRAMEWORKS.filter((f) => f.licence_ring === 'pointers').length;
 const LICENCES: Record<LicenceRing, string> = {
@@ -209,6 +249,7 @@ function CrosswalkExplorer({ packet, review, selectedFramework, onSelectFramewor
   const [search, setSearch] = useState('');
   const readiness = useMemo(() => allFrameworksReadiness(FRAMEWORKS_CROSSWALK, review, true), [review]);
   const active = readiness.find((r) => r.framework_id === (selectedFramework ?? localId)) ?? readiness[0];
+  const activeTone = readinessTone(active.coverage_tenths / 10);
   const query = asciiLower(search.trim());
   const visible = readiness.filter((r) =>
     (family === 'All' || r.family === family) &&
@@ -217,38 +258,65 @@ function CrosswalkExplorer({ packet, review, selectedFramework, onSelectFramewor
 
   return (
     <section className="crosswalk" data-testid="crosswalk-35-section" aria-labelledby="crosswalk-h">
-      <header className="cw-heading">
-        <h3 id="crosswalk-h">{FRAMEWORKS.length}-framework <span>clean-room</span> crosswalk explorer</h3>
+      <header className="cw-section-head">
+        <div>
+          <h3 id="crosswalk-h">{FRAMEWORKS.length}-framework <span>clean-room</span> crosswalk explorer</h3>
+          <p className="cw-section-sub">Live control readiness, edition bindings, and IR 8477 set relationships for {packet.vendor}.</p>
+        </div>
         <div className="cw-links">
           <a href="#ir8477-composer" className="link-btn">Compare frameworks</a>
           <a href="#map-h" className="link-btn">View {QUESTIONS.length} questions</a>
         </div>
       </header>
 
-      <div className="kpi-grid">
-        <Kpi label="Public & Pointer Frameworks" foot={`${BASELINE_COUNT} baseline + ${FRAMEWORKS.length - BASELINE_COUNT} expanded`}>
-          <p className="kpi-value"><span className="mono">{FRAMEWORKS.length}</span></p>
-        </Kpi>
-        <Kpi label="IR 8477 Mapped Edges" foot={`${QUESTIONS.length} questions · ${IR8477_RELATIONS.length} relations`}>
-          <p className="kpi-value"><span className="mono">{FRAMEWORKS_CROSSWALK.mappings.length}</span></p>
-        </Kpi>
-        <Kpi label="Active Framework Coverage" foot={packet.vendor}>
-          <p className="kpi-value" aria-live="polite" aria-atomic="true">
-            <span className="mono">{active.coverage_pct}</span><span className="kpi-unit">{active.short_name}</span>
+      <div className="kpi-grid cw-kpi-grid">
+        <Kpi label="35 Frameworks" icon={<MapIcon />} foot={`${BASELINE_COUNT} baseline + ${FRAMEWORKS.length - BASELINE_COUNT} expanded`}>
+          <p className="kpi-value">
+            <span className="mono">{FRAMEWORKS.length}</span>
+            <span className="kpi-unit">standards</span>
           </p>
         </Kpi>
-        <Kpi label="Clean-Room Provenance" foot="Zero copied standard text">
+        <Kpi label="IR 8477 Mapped Edges" icon={<FlowIcon />} foot={`${QUESTIONS.length} questions · ${IR8477_RELATIONS.length} relations`}>
+          <p className="kpi-value">
+            <span className="mono">{FRAMEWORKS_CROSSWALK.mappings.length}</span>
+            <span className="kpi-unit">edges</span>
+          </p>
+        </Kpi>
+        <Kpi
+          label="Active Framework Coverage"
+          className="cw-kpi-active"
+          icon={<ShieldIcon />}
+          foot={`${packet.vendor} · ${active.met} met of ${active.overlapping_count} mapped`}
+        >
+          <p className="kpi-value" aria-live="polite" aria-atomic="true">
+            <span className="mono">{active.coverage_pct}</span>
+            <span className="kpi-unit">{active.short_name}</span>
+          </p>
+          <Meter ratio={active.coverage_tenths / 1000} tone={activeTone} />
+        </Kpi>
+        <Kpi label="Clean-Room Provenance" className="kpi-shield" icon={<CheckCircleIcon />} foot="Zero copied standard text">
           <div className="cw-provenance">
-            <p className="kpi-value"><span className="mono">{FRAMEWORKS.length - POINTER_COUNT}</span><span className="kpi-unit">open/conditional</span></p>
-            <p className="kpi-value"><span className="mono">{POINTER_COUNT}</span><span className="kpi-unit">pointer-only</span></p>
+            <p className="kpi-value">
+              <span className="mono">{FRAMEWORKS.length - POINTER_COUNT}</span>
+              <span className="kpi-unit">open/conditional</span>
+            </p>
+            <p className="kpi-value">
+              <span className="mono">{POINTER_COUNT}</span>
+              <span className="kpi-unit">pointer-only</span>
+            </p>
           </div>
         </Kpi>
       </div>
 
       <div className="pills cw-families" role="group" aria-label="Filter by framework family">
         {FAMILIES.map((name) => (
-          <button key={name} type="button" className="pill" aria-pressed={family === name} onClick={() => setFamily(name)}>
-            {name === 'All' ? `All (${FRAMEWORKS.length})` : name}
+          <button key={name} type="button" className="pill cw-family-pill" aria-pressed={family === name} onClick={() => setFamily(name)}>
+            {name === 'All' ? `All (${FRAMEWORKS.length})` : (
+              <>
+                <span>{name}</span>
+                <span className="cw-family-n">{FAMILY_COUNTS.get(name)}</span>
+              </>
+            )}
           </button>
         ))}
       </div>
@@ -256,29 +324,53 @@ function CrosswalkExplorer({ packet, review, selectedFramework, onSelectFramewor
       <div className="cw-panes">
         <section className="card cw-directory" aria-labelledby="directory-h">
           <div className="cw-directory-head">
-            <h4 className="card-title" id="directory-h">Frameworks <span aria-live="polite">{visible.length} of {FRAMEWORKS.length}</span></h4>
+            <h4 className="card-title" id="directory-h">
+              Frameworks
+              <span className="cw-count-badge" aria-live="polite">{visible.length} of {FRAMEWORKS.length}</span>
+            </h4>
             <label className="search-field">
               <SearchIcon />
-              <input type="search" value={search} onChange={(e) => setSearch(e.target.value)} autoComplete="off" spellCheck={false}
-                aria-label="Search frameworks" placeholder="Search by name or ID" data-testid="framework-search" />
+              <input
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                autoComplete="off"
+                spellCheck={false}
+                aria-label="Search frameworks"
+                placeholder="Search by name, family, or ID"
+                data-testid="framework-search"
+              />
             </label>
           </div>
           <ul className="cw-list" data-testid="framework-list" key={family + query}>
-            {visible.map((r) => (
-              <li key={r.framework_id}>
-                <button type="button" className="cw-item" data-framework={r.framework_id}
-                  aria-pressed={active.framework_id === r.framework_id} aria-controls="framework-detail"
-                  onClick={() => { setLocalId(r.framework_id); onSelectFramework?.(r.framework_id); }}>
-                  <span className="cw-item-name">{r.short_name}</span>
-                  <span className="mono cw-percent">{r.coverage_pct}</span>
-                  <span className="cw-tags">
-                    <span className="tag cw-jurisdiction">{r.jurisdiction}</span>
-                    <LicenceTag ring={r.licence_ring} />
-                  </span>
-                  <Meter ratio={r.coverage_tenths / 1000} />
-                </button>
-              </li>
-            ))}
+            {visible.map((r) => {
+              const tone = readinessTone(r.coverage_tenths / 10);
+              return (
+                <li key={r.framework_id}>
+                  <button
+                    type="button"
+                    className="cw-item"
+                    data-framework={r.framework_id}
+                    aria-pressed={active.framework_id === r.framework_id}
+                    aria-controls="framework-detail"
+                    onClick={() => { setLocalId(r.framework_id); onSelectFramework?.(r.framework_id); }}
+                  >
+                    <span className="cw-item-top">
+                      <span className="cw-item-name">{r.short_name}</span>
+                      <span className={`mono cw-percent cw-pct-${tone}`}>{r.coverage_pct}</span>
+                    </span>
+                    <Meter ratio={r.coverage_tenths / 1000} tone={tone} />
+                    <span className="cw-item-meta">
+                      <span className="cw-tags">
+                        <span className="tag cw-jurisdiction">{r.jurisdiction}</span>
+                        <LicenceTag ring={r.licence_ring} />
+                      </span>
+                      <span className="cw-item-edges">{r.mapped_total} mapped</span>
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
             {visible.length === 0 && (
               <li className="cw-empty">
                 No matching frameworks.
@@ -327,43 +419,74 @@ function FrameworkDetail({ active, vendor, onAsk }: {
   const [relation, setRelation] = useState<IR8477Relation | null>(null);
   const entry = FRAMEWORKS.find((f) => f.id === active.framework_id)!;
   const controls = active.mapped_controls?.filter((edge) => !relation || edge.relation === relation) ?? [];
+  const tone = readinessTone(active.coverage_tenths / 10);
 
   return (
     <section className="card cw-detail" id="framework-detail" data-testid="framework-detail" aria-labelledby="framework-h">
       <div className="cw-info">
-        <div className="cw-heading">
-          <h4 id="framework-h">{entry.short_name}</h4>
-          <div className="cw-links">
+        <div className="cw-detail-head">
+          <div className="cw-detail-identity">
+            <div className="cw-tags cw-detail-badges">
+              <span className="tag cw-jurisdiction">{entry.jurisdiction}</span>
+              <LicenceTag ring={entry.licence_ring} />
+              <span className="cw-edition-chip">Edition {entry.edition}</span>
+              <span className="mono cw-id-pill">{entry.id}</span>
+            </div>
+            <h4 id="framework-h" className="cw-detail-title">{entry.short_name}</h4>
+            <p className="cw-detail-sub">{entry.title}</p>
+          </div>
+          <div className="cw-links cw-detail-actions">
             <a className="link-btn" href={entry.source_url} target="_blank" rel="noreferrer">
               Publisher source <JumpIcon /><span className="visually-hidden"> (opens in a new tab)</span>
             </a>
-            {onAsk && <button type="button" className="btn btn-secondary btn-sm" onClick={() => onAsk(entry.id)}>Policy Q&amp;A</button>}
+            {onAsk && (
+              <button type="button" className="btn btn-secondary btn-sm" onClick={() => onAsk(entry.id)}>
+                <BookIcon /> Ask Policy Q&amp;A
+              </button>
+            )}
           </div>
         </div>
-        <p>{entry.title}</p>
-        <div className="cw-tags">
-          <span className="tag cw-jurisdiction">{entry.jurisdiction}</span>
-          <LicenceTag ring={entry.licence_ring} />
-          <span>Edition {entry.edition}</span>
-          <span className="mono">{entry.id}</span>
-        </div>
-        <p>{entry.licence_note}</p>
+
+        <p className="cw-licence-note">{entry.licence_note}</p>
         {active.binding_alerts.map((binding) => <EditionAlert key={binding.binding_id} binding={binding} />)}
+
         <div className="cw-readiness">
-          <p><strong className="mono">{active.coverage_pct}</strong> coverage for {vendor}</p>
-          <p>{active.met} met · {active.partial} partial · {active.not_met} not met · {active.insufficient} insufficient</p>
-          <Meter ratio={active.coverage_tenths / 1000} />
-          <p>Coverage uses {active.overlapping_count} overlapping mappings. Partial earns half credit.
-            {active.zero_reuse_count > 0 && ` Excludes ${active.zero_reuse_count} mappings with zero reuse.`}</p>
+          <div className="cw-readiness-top">
+            <p className="cw-readiness-score">
+              <strong className="mono">{active.coverage_pct}</strong>
+              <span>coverage for {vendor}</span>
+            </p>
+            <p className="cw-readiness-counts">
+              <span className="cw-stat-ok">{active.met} met</span>
+              <span aria-hidden="true"> · </span>
+              <span className="cw-stat-warn">{active.partial} partial</span>
+              <span aria-hidden="true"> · </span>
+              <span className="cw-stat-danger">{active.not_met} not met</span>
+              <span aria-hidden="true"> · </span>
+              <span>{active.insufficient} insufficient</span>
+            </p>
+          </div>
+          <Meter ratio={active.coverage_tenths / 1000} tone={tone} />
+          <p className="cw-readiness-foot">
+            Coverage uses {active.overlapping_count} overlapping mappings. Partial earns half credit.
+            {active.zero_reuse_count > 0 && ` Excludes ${active.zero_reuse_count} mappings with zero reuse.`}
+          </p>
         </div>
-        <div className="cw-heading">
+
+        <div className="cw-heading cw-studio-head">
           <h5>NIST IR 8477 set-relationship studio</h5>
-          <span aria-live="polite">{controls.length} of {active.mapped_total} mappings</span>
+          <span className="cw-count-badge" aria-live="polite">{controls.length} of {active.mapped_total} mappings</span>
         </div>
         <div className="pills cw-relations" role="group" aria-label="Filter mappings by relationship">
           {IR8477_RELATIONS.map((value) => (
-            <button key={value} type="button" className="pill cw-relation" aria-pressed={relation === value}
-              disabled={!active.relation_counts[value]} onClick={() => setRelation(relation === value ? null : value)}>
+            <button
+              key={value}
+              type="button"
+              className="pill cw-relation"
+              aria-pressed={relation === value}
+              disabled={!active.relation_counts[value]}
+              onClick={() => setRelation(relation === value ? null : value)}
+            >
               {value} <span aria-hidden="true">{SYMBOLS[value]}</span>
               <b>{active.relation_counts[value]}</b>
             </button>
@@ -371,8 +494,9 @@ function FrameworkDetail({ active, vendor, onAsk }: {
         </div>
         <p className="cw-scroll-hint">Scroll across for controls and vendor status.</p>
       </div>
+
       <div className="table-wrap" tabIndex={0} role="region" aria-label={`${entry.short_name} mapped controls`} key={relation}>
-        <table className="data-table">
+        <table className="data-table cw-controls-table">
           <thead>
             <tr>
               <th scope="col">VA question</th>
@@ -386,7 +510,10 @@ function FrameworkDetail({ active, vendor, onAsk }: {
               <tr key={edge.edge_id}>
                 <td className="mono">{edge.question_id}</td>
                 <td><RelationChip value={edge.relation} /></td>
-                <td><span className="mono">{edge.control_ref}</span><span className="cw-control-title">{edge.control_title}</span></td>
+                <td>
+                  <span className="mono cw-control-ref">{edge.control_ref}</span>
+                  <span className="cw-control-title">{edge.control_title}</span>
+                </td>
                 <td><span className={`status-chip st-${edge.status}`}>{STATUS_LABEL[edge.status]}</span></td>
               </tr>
             ))}
@@ -418,10 +545,14 @@ function CrosswalkComposer({ review, vendor }: { review: Review; vendor: string 
   const shared = result.shared_question_ids.length;
 
   return (
-    <section className="card" data-testid="ir8477-composer" id="ir8477-composer" aria-labelledby="composer-h">
+    <section className="card cw-composer" data-testid="ir8477-composer" id="ir8477-composer" aria-labelledby="composer-h">
       <div className="cw-info">
-        <h4 className="card-title" id="composer-h"><FlowIcon /> NIST IR 8477 Crosswalk Composer</h4>
-        <p>Trace controls through a shared VA question. CMMC scope checks edition requirements for both frameworks.</p>
+        <div className="cw-heading">
+          <div>
+            <h4 className="card-title" id="composer-h"><FlowIcon /> NIST IR 8477 Crosswalk Composer</h4>
+            <p className="cw-composer-sub">Trace controls through a shared VA question. CMMC scope checks edition requirements for both frameworks.</p>
+          </div>
+        </div>
         <div className="cw-selects">
           <FrameworkSelect label="Source Framework" value={source} onChange={setSource} />
           <FrameworkSelect label="Target Framework" value={target} onChange={setTarget} />
@@ -432,13 +563,13 @@ function CrosswalkComposer({ review, vendor }: { review: Review; vendor: string 
           </label>
         </div>
         {result.warnings.map((warning) => <EditionAlert key={warning.binding_id} binding={warning} code={warning.code} />)}
-        <p aria-live="polite">
+        <p className="cw-composer-summary" aria-live="polite">
           {shared === 0 ? 'No shared VA questions. Choose another framework to compare.' : (
             <><strong>{result.pairs.length} control {result.pairs.length === 1 ? 'pair' : 'pairs'}</strong> · {shared} shared {shared === 1 ? 'question' : 'questions'} · Live status for {vendor}</>
           )}
         </p>
         {result.pairs.some((pair) => pair.composed_relation === 'unknown') && (
-          <p>Unknown means the two mappings do not establish a relationship between the controls.</p>
+          <p className="cw-composer-note">Unknown means the two mappings do not establish a relationship between the controls.</p>
         )}
         {shared > 0 && <p className="cw-scroll-hint">Scroll across for target controls and composed relations.</p>}
       </div>

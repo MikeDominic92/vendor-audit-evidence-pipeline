@@ -1,9 +1,9 @@
 import { useMemo, useState } from 'react';
 import { buildStory, serializeStory, STAGES } from '../engine/tines.ts';
 import { copyText, downloadText } from '../lib/browser.ts';
-import { CheckIcon, CopyIcon, DownloadIcon, FlowIcon } from './Icons.tsx';
+import { CheckIcon, CopyIcon, DownloadIcon, FlowIcon, ShieldIcon } from './Icons.tsx';
 import { JsonView } from './JsonView.tsx';
-import { Kpi } from './Viz.tsx';
+import '../styles/cmd-tabs.css';
 
 const TYPE_LABEL: Record<string, string> = {
   'Agents::WebhookAgent': 'Webhook',
@@ -48,11 +48,14 @@ export function TinesTab() {
   const agent = story.agents[sel];
   const agentJson = useMemo(() => JSON.stringify(agent, null, 2), [agent]);
   const stageOf = (i: number) => Number(/^Stage (\d)/.exec(story.agents[i].description)?.[1] ?? 0);
+  const activeStage = stageOf(sel);
+  const activeStageName = STAGES[activeStage - 1] ?? '';
   const inbound = story.links.filter((l) => l.receiver === sel).map((l) => story.agents[l.source].name);
   const outbound = story.links.filter((l) => l.source === sel).map((l) => story.agents[l.receiver].name);
+  const webhookPath = String(story.agents[0].options.path);
 
   return (
-    <div className="tab-page">
+    <div className="tab-page cmd-tab-page">
       <div className="page-head">
         <div className="page-title">
           <p className="eyebrow">Tines Story Export · SOAR</p>
@@ -68,32 +71,54 @@ export function TinesTab() {
           </button>
         </div>
       </div>
+
       {copied !== 'idle' && (
         <p className={`callout ${copied === 'ok' ? 'callout-ok' : 'callout-warn'}`} role="status">
           {copied === 'ok' ? <><CheckIcon /><span>Copied</span></> : <span>Copy blocked by the browser: select the JSON below.</span>}
         </p>
       )}
 
-      <div className="kpi-grid kpi-grid-5">
-        <Kpi label="schema_version"><p className="kpi-value"><span className="mono">{story.schema_version}</span></p></Kpi>
-        <Kpi label="Actions"><p className="kpi-value"><span className="mono">{story.agents.length}</span><span className="kpi-unit">agents</span></p></Kpi>
-        <Kpi label="Links"><p className="kpi-value"><span className="mono">{story.links.length}</span><span className="kpi-unit">directed</span></p></Kpi>
-        <Kpi label="Substories"><p className="kpi-value"><span className="mono">{story.send_to_stories.length}</span><span className="kpi-unit">flat story</span></p></Kpi>
-        <Kpi label="Webhook path"><p className="kpi-value kpi-value-sm"><span className="mono">{String(story.agents[0].options.path).slice(0, 12)}…</span></p></Kpi>
-      </div>
+      <section className="cmd-soar-spec" aria-label="SOAR story specification">
+        <div className="cmd-spec-cell">
+          <span className="cmd-spec-label">schema_version</span>
+          <p className="cmd-spec-value"><span className="mono">{story.schema_version}</span><span className="cmd-spec-unit">Tines JSON</span></p>
+        </div>
+        <div className="cmd-spec-cell">
+          <span className="cmd-spec-label">Actions</span>
+          <p className="cmd-spec-value"><span className="mono">{story.agents.length}</span><span className="cmd-spec-unit">agents</span></p>
+        </div>
+        <div className="cmd-spec-cell">
+          <span className="cmd-spec-label">Links</span>
+          <p className="cmd-spec-value"><span className="mono">{story.links.length}</span><span className="cmd-spec-unit">directed</span></p>
+        </div>
+        <div className="cmd-spec-cell">
+          <span className="cmd-spec-label">Substories</span>
+          <p className="cmd-spec-value"><span className="mono">{story.send_to_stories.length}</span><span className="cmd-spec-unit">flat story</span></p>
+        </div>
+        <div className="cmd-spec-cell">
+          <span className="cmd-spec-label">Webhook path</span>
+          <p className="cmd-spec-value is-path"><span className="mono" title={webhookPath}>{webhookPath.slice(0, 12)}...</span></p>
+        </div>
+      </section>
 
-      <section className="card flow-card" aria-labelledby="flow-h">
+      <section className="card flow-card cmd-flow-card" aria-labelledby="flow-h">
         <div className="card-head">
           <div>
             <h3 id="flow-h" className="card-title"><FlowIcon /> SOAR architecture flow</h3>
-            <p className="card-sub">Built from the exported agents and links. Select a node to inspect its agent config.</p>
+            <p className="card-sub">Built from the exported agents and links. Select a node to inspect its wiring and action config.</p>
           </div>
-          <ol className="stage-legend" aria-label="Story stages">
-            {STAGES.map((s, i) => <li key={s}><span className="stage-n">{i + 1}</span>{s}</li>)}
+          <ol className="stage-legend cmd-stage-legend" aria-label="Story stages">
+            {STAGES.map((s, i) => (
+              <li key={s} className={activeStage === i + 1 ? 'is-active' : undefined}>
+                <span className="stage-n">{i + 1}</span>
+                {s}
+              </li>
+            ))}
           </ol>
         </div>
-        <div className="flow-layout">
-          <div className="flow-scroll" tabIndex={0} role="region" aria-label="Story flow diagram">
+
+        <div className="cmd-flow-layout">
+          <div className="cmd-flow-canvas-wrap" tabIndex={0} role="region" aria-label="Story flow diagram">
             <div className="flow-canvas" style={{ width, height }}>
               <svg className="flow-edges" width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable={false}>
                 <defs>
@@ -105,18 +130,29 @@ export function TinesTab() {
                   </marker>
                 </defs>
                 {story.links.map((l, k) => {
-                  const a = pos[l.source], b = pos[l.receiver];
-                  const sx = a.x + NODE_W, sy = a.y + NODE_H / 2, tx = b.x - 2, ty = b.y + NODE_H / 2;
+                  const a = pos[l.source];
+                  const b = pos[l.receiver];
+                  const sx = a.x + NODE_W;
+                  const sy = a.y + NODE_H / 2;
+                  const tx = b.x - 2;
+                  const ty = b.y + NODE_H / 2;
                   const dx = Math.max(24, (tx - sx) / 2);
                   const on = l.source === sel || l.receiver === sel;
-                  return <path key={k} className={`edge${on ? ' is-on' : ''}`} d={`M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}`} markerEnd={`url(#${on ? 'flow-arrow-on' : 'flow-arrow'})`} />;
+                  return (
+                    <path
+                      key={k}
+                      className={`edge${on ? ' is-on' : ''}`}
+                      d={`M ${sx} ${sy} C ${sx + dx} ${sy}, ${tx - dx} ${ty}, ${tx} ${ty}`}
+                      markerEnd={`url(#${on ? 'flow-arrow-on' : 'flow-arrow'})`}
+                    />
+                  );
                 })}
               </svg>
               {story.agents.map((ag, i) => (
                 <button
                   key={ag.guid}
                   type="button"
-                  className={`flow-node${i === 2 ? ' is-gate' : ''}`}
+                  className={`flow-node cmd-flow-node${i === 2 ? ' is-gate' : ''}`}
                   style={{ left: pos[i].x, top: pos[i].y, width: NODE_W, height: NODE_H }}
                   aria-pressed={sel === i}
                   onClick={() => setSel(i)}
@@ -128,14 +164,41 @@ export function TinesTab() {
               ))}
             </div>
           </div>
-          <aside className="inspector" aria-label="Selected agent">
-            <p className="eyebrow">Stage {stageOf(sel)} · {agent.type.replace('Agents::', '')}</p>
-            <h4 className="inspector-title">{agent.name}</h4>
-            <p className="inspector-desc">{agent.description.replace(/^Stage \d: (.)/, (_m, c: string) => c.toUpperCase())}</p>
-            <dl className="inspector-links">
-              <div><dt>From</dt><dd>{inbound.length ? inbound.join(', ') : 'Entry point'}</dd></div>
-              <div><dt>To</dt><dd>{outbound.length ? outbound.join(', ') : 'Terminal action'}</dd></div>
+
+          <aside className="cmd-inspector" aria-label="Selected agent">
+            <div className="cmd-inspector-head">
+              <div className="cmd-inspector-kicker">
+                <p className="eyebrow">Additional details</p>
+                {sel === 2 ? (
+                  <span className="tag tag-warn"><ShieldIcon /> Quote gate</span>
+                ) : (
+                  <span className="tag tag-accent">Stage {activeStage} of {STAGES.length}</span>
+                )}
+              </div>
+              <h4 className="cmd-inspector-title">{agent.name}</h4>
+              <p className="cmd-inspector-desc">{agent.description.replace(/^Stage \d: (.)/, (_m, c: string) => c.toUpperCase())}</p>
+            </div>
+
+            <dl className="cmd-meta-list">
+              <div className="cmd-meta-row">
+                <dt>Stage</dt>
+                <dd>Stage {activeStage}{activeStageName ? ` · ${activeStageName}` : ''}</dd>
+              </div>
+              <div className="cmd-meta-row">
+                <dt>Type</dt>
+                <dd className="mono">{agent.type.replace('Agents::', '')}</dd>
+              </div>
+              <div className="cmd-meta-row">
+                <dt>From</dt>
+                <dd>{inbound.length ? inbound.join(', ') : 'Entry point'}</dd>
+              </div>
+              <div className="cmd-meta-row">
+                <dt>To</dt>
+                <dd>{outbound.length ? outbound.join(', ') : 'Terminal action'}</dd>
+              </div>
             </dl>
+
+            <p className="cmd-inspector-json-head">Agent configuration</p>
             <JsonView json={agentJson} label={`${agent.name} agent JSON`} testId="tines-agent-json" className="json-compact" />
           </aside>
         </div>

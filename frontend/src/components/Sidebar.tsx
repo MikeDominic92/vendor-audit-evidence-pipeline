@@ -13,6 +13,11 @@ import { BAND_TONE } from './Viz.tsx';
 const TAB_ICON: Record<TabKey, typeof PortfolioIcon> = {
   intake: PortfolioIcon, triage: WorkbenchIcon, oscal: MapIcon, eval: LabIcon, tines: FlowIcon, knowledge: BookIcon,
 };
+const TAB_GROUP: Partial<Record<TabKey, string>> = {
+  intake: 'PORTFOLIO & REVIEW',
+  oscal: 'STANDARDS & TESTING',
+  tines: 'AUTOMATION & POLICY',
+};
 const COMPACT_NAV = '(max-width: 960px)';
 
 export interface Assurance { passed: string; falseMet: string; resistance: string; leak: string }
@@ -30,6 +35,7 @@ interface Props {
   onReset: () => Promise<void>;
   onExport: () => void;
   onImport: (text: string) => string | null;
+  onOpenQuickJump: () => void;
 }
 
 export function Sidebar(p: Props) {
@@ -120,6 +126,20 @@ export function Sidebar(p: Props) {
         </button>
       </div>
 
+      <div className="rail-search-wrap">
+        <button
+          type="button"
+          className="rail-search-btn"
+          onClick={p.onOpenQuickJump}
+          title="Go to... (Ctrl+K)"
+          data-testid="quick-jump-trigger"
+        >
+          <SearchIcon className="rail-search-icon" />
+          <span className="qjump-label">Go to...</span>
+          <kbd className="qjump-kbd" aria-hidden="true">Ctrl K</kbd>
+        </button>
+      </div>
+
       <nav className="sb-nav" aria-label="Workspace sections">
         <div role="tablist" aria-orientation={horizontal ? 'horizontal' : 'vertical'} aria-label="Workspace sections" className="nav-list">
           {TABS.map((t, i) => {
@@ -131,6 +151,7 @@ export function Sidebar(p: Props) {
                 type="button"
                 role="tab"
                 id={`tab-${t.key}`}
+                data-group={TAB_GROUP[t.key]}
                 aria-selected={p.active === t.key}
                 aria-controls={`panel-${t.key}`}
                 tabIndex={p.active === t.key ? 0 : -1}

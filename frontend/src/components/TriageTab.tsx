@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { CONTROL_TITLE, PACKETS, QUESTIONS } from '../engine/data.ts';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { CONTROL_TITLE, PACKETS, QUESTIONS, SEED } from '../engine/data.ts';
 import { THRESHOLDS } from '../engine/scorer.ts';
 import { asciiLower, pct2 } from '../engine/text.ts';
 import type { Bucket, DocKey, GateRow, Packet, Review } from '../engine/types.ts';
@@ -7,7 +7,7 @@ import { prefersReducedMotion } from '../lib/browser.ts';
 import { findQuoteRanges, lineRanges, type Range } from '../lib/highlight.ts';
 import type { InjectionRun } from '../state/store.ts';
 import {
-  ArrowRightIcon, BookIcon, CheckIcon, FileIcon, JumpIcon, PauseIcon, RestoreIcon, RouteIcon, SearchIcon, ShieldAlertIcon, ShieldIcon, UploadIcon,
+  ArrowRightIcon, BookIcon, CheckIcon, CloseIcon, FileIcon, JumpIcon, ListIcon, PauseIcon, RestoreIcon, RouteIcon, SearchIcon, ShieldAlertIcon, ShieldIcon, UploadIcon,
 } from './Icons.tsx';
 import { BAND_TONE, Meter } from './Viz.tsx';
 
@@ -19,6 +19,7 @@ export const DOC_TITLE: Record<DocKey, string> = {
 };
 const QMAP = new Map(QUESTIONS.map((q) => [q.id, q]));
 const PAGE_LINE = /^\s*\[Page (\d+)\]\s*$/;
+const CLASS_LABEL: Record<string, string> = { restricted: 'Restricted', confidential: 'Confidential', internal: 'Internal', public: 'Public' };
 const STATUS_LABEL: Record<string, string> = { met: 'Met', partial: 'Partial', not_met: 'Not met', insufficient_evidence: 'Insufficient' };
 const DOMAIN_SHORT: Record<string, string> = {
   'Identity & Access': 'Identity & Access',
@@ -65,10 +66,38 @@ export function TriageTab(p: Props) {
   const [search, setSearch] = useState('');
   const [upload, setUpload] = useState<{ kind: 'ok' | 'error'; text: string } | null>(null);
   const [dragging, setDragging] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [uploadModalOpen, setUploadModalOpen] = useState(false);
+  const [modalDragging, setModalDragging] = useState(false);
   const previewRef = useRef<HTMLDivElement>(null);
   const bannerRef = useRef<HTMLElement>(null);
   const queueRef = useRef<HTMLElement>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+  const uploadTriggerRef = useRef<HTMLButtonElement>(null);
+  const uploadDialogRef = useRef<HTMLDivElement>(null);
+  const uploadChooseRef = useRef<HTMLButtonElement>(null);
+
+  const closeUploadModal = useCallback(() => {
+    setUploadModalOpen(false);
+    setModalDragging(false);
+    requestAnimationFrame(() => uploadTriggerRef.current?.focus());
+  }, []);
+
+  useEffect(() => {
+    if (!uploadModalOpen) return;
+    const frame = requestAnimationFrame(() => uploadChooseRef.current?.focus());
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        closeUploadModal();
+      }
+    };
+    document.addEventListener('keydown', onEsc);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('keydown', onEsc);
+    };
+  }, [uploadModalOpen, closeUploadModal]);
 
   // Open each exhibit on its first met quote, starting one paragraph earlier for lead-in context.
   useEffect(() => {
@@ -133,6 +162,31 @@ export function TriageTab(p: Props) {
     }
     p.onEdit(p.activeDoc, text);
     setUpload({ kind: 'ok', text: `Loaded ${file.name} into ${DOC_TITLE[p.activeDoc]}. Quote gate and injection firewall re-ran.` });
+    if (uploadModalOpen) closeUploadModal();
+  }
+
+  function handleUploadModalKeyDown(e: React.KeyboardEvent) {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      e.stopPropagation();
+      closeUploadModal();
+      return;
+    }
+    if (e.key === 'Tab' && uploadDialogRef.current) {
+      const focusable = [...uploadDialogRef.current.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      )];
+      if (focusable.length === 0) return;
+      const first = focusable[0];
+      const last = focusable[focusable.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
   }
 
   const dropProps = {
@@ -194,6 +248,7 @@ export function TriageTab(p: Props) {
     { key: 'missing', label: 'Insufficient Evidence', n: missing.length },
   ];
   const stampedCount = rows.filter((r) => p.stamps[r.question_id] && r.gate_verdict === 'verified').length;
+  const editedCount = DOC_ORDER.filter((d) => p.edited[d] !== undefined).length;
 
   return (
     <div className="wb">
@@ -302,10 +357,87 @@ export function TriageTab(p: Props) {
                 <span className="mono reader-filename">{p.packet.packet_id}_{p.activeDoc}.txt</span>
                 {p.edited[p.activeDoc] !== undefined && <span className="tag tag-accent">edited</span>}
               </div>
-              <button type="button" className="btn btn-ghost btn-sm" onClick={() => fileRef.current?.click()}>
-                <UploadIcon /> Upload evidence
-              </button>
+              <div className="reader-head-actions">
+                <button
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  aria-expanded={detailsOpen}
+                  aria-controls="vendor-details-strip"
+                  onClick={() => setDetailsOpen((open) => !open)}
+                  data-testid="vendor-details-toggle"
+                >
+                  <ListIcon /> Vendor details
+                </button>
+                <button
+                  ref={uploadTriggerRef}
+                  type="button"
+                  className="btn btn-ghost btn-sm"
+                  onClick={() => { setUpload(null); setUploadModalOpen(true); }}
+                  data-testid="open-upload-modal"
+                >
+                  <UploadIcon /> Upload evidence
+                </button>
+              </div>
             </div>
+            {detailsOpen && (
+              <section id="vendor-details-strip" className="vendor-details-strip" aria-labelledby="vendor-details-h" data-testid="vendor-details-strip">
+                <div className="vendor-details-head">
+                  <h4 id="vendor-details-h" className="vendor-details-title">Additional details</h4>
+                  <span className="vendor-details-meta mono">{p.packet.packet_id} · seed {SEED}</span>
+                </div>
+                <dl className="vendor-details-grid">
+                  <div className="vd-item">
+                    <dt>Vendor</dt>
+                    <dd>{p.packet.vendor}</dd>
+                  </div>
+                  <div className="vd-item">
+                    <dt>Domain</dt>
+                    <dd className="mono">{p.packet.domain}</dd>
+                  </div>
+                  <div className="vd-item">
+                    <dt>Data class</dt>
+                    <dd>{CLASS_LABEL[p.packet.data_class] ?? p.packet.data_class}</dd>
+                  </div>
+                  <div className="vd-item">
+                    <dt>Packet ID</dt>
+                    <dd className="mono">{p.packet.packet_id}</dd>
+                  </div>
+                  <div className="vd-item">
+                    <dt>Deterministic seed</dt>
+                    <dd className="mono">{SEED}</dd>
+                  </div>
+                  <div className="vd-item">
+                    <dt>Attached exhibits</dt>
+                    <dd>
+                      <span className="mono">{p.packet.documents.length}</span>
+                      {' '}({editedCount > 0 ? `${editedCount} edited` : 'all seed'})
+                    </dd>
+                  </div>
+                  <div className="vd-item vd-wide">
+                    <dt>Band thresholds ({CLASS_LABEL[p.packet.data_class] ?? p.packet.data_class})</dt>
+                    <dd>
+                      Low ≥ <span className="mono">{(low / 10).toFixed(1)}</span> · Moderate ≥ <span className="mono">{(mod / 10).toFixed(1)}</span> · High ≥ <span className="mono">{(high / 10).toFixed(1)}</span>
+                    </dd>
+                  </div>
+                  <div className="vd-item vd-wide">
+                    <dt>Service</dt>
+                    <dd>{p.packet.service}</dd>
+                  </div>
+                  <div className="vd-item vd-wide">
+                    <dt>Active override floor</dt>
+                    <dd>
+                      {risk.override ? (
+                        <span className="vd-override-warn">
+                          {risk.override} (<span className="mono">{risk.critical_gaps.join(', ')}</span>)
+                        </span>
+                      ) : (
+                        'None active (base band applies)'
+                      )}
+                    </dd>
+                  </div>
+                </dl>
+              </section>
+            )}
             <div className="doc-switch" role="group" aria-label="Choose exhibit document">
               {DOC_ORDER.map((d) => (
                 <button key={d} type="button" className="doc-btn" aria-pressed={p.activeDoc === d} onClick={() => p.onDoc(d)}>
@@ -374,7 +506,7 @@ export function TriageTab(p: Props) {
               <span className={`status-dot${p.edited[p.activeDoc] !== undefined ? ' is-edited' : ''}`} aria-hidden="true" />
               {p.edited[p.activeDoc] !== undefined ? 'Edited copy, saved in this browser.' : 'Seed text (synthetic, seed 20261207).'}
             </p>
-            {upload && <p className={`upload-note ${upload.kind}`} role={upload.kind === 'error' ? 'alert' : 'status'}>{upload.text}</p>}
+            {upload && !uploadModalOpen && <p className={`upload-note ${upload.kind}`} role={upload.kind === 'error' ? 'alert' : 'status'}>{upload.text}</p>}
           </section>
         </div>
 
@@ -442,6 +574,134 @@ export function TriageTab(p: Props) {
           )}
         </section>
       </div>
+      {uploadModalOpen && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={(e) => { if (e.target === e.currentTarget) closeUploadModal(); }}
+        >
+          <div
+            ref={uploadDialogRef}
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="upload-modal-title"
+            className="upload-dialog"
+            data-testid="upload-evidence-modal"
+            onKeyDown={handleUploadModalKeyDown}
+          >
+            <div className="upload-dialog-head">
+              <div>
+                <h3 id="upload-modal-title" className="upload-dialog-title">Upload exhibit evidence</h3>
+                <p className="upload-dialog-sub">
+                  <span className="mono">{p.packet.packet_id}</span> · {p.packet.vendor}
+                </p>
+              </div>
+              <button
+                type="button"
+                className="icon-btn modal-close-btn"
+                aria-label="Close upload evidence dialog"
+                onClick={closeUploadModal}
+              >
+                <CloseIcon />
+              </button>
+            </div>
+
+            <div className="upload-dialog-body">
+              <div className="upload-section">
+                <span id="upload-exhibit-label" className="field-label">Exhibit type</span>
+                <div className="upload-type-grid" role="group" aria-labelledby="upload-exhibit-label">
+                  {DOC_ORDER.map((d) => {
+                    const isSelected = p.activeDoc === d;
+                    const isEdited = p.edited[d] !== undefined;
+                    return (
+                      <button
+                        key={d}
+                        type="button"
+                        aria-pressed={isSelected}
+                        className="upload-type-btn"
+                        onClick={() => p.onDoc(d)}
+                      >
+                        <span className="upload-type-name">{DOC_TITLE[d]}</span>
+                        <span className="upload-type-meta">
+                          <span className="mono">{verifiedIn(d)}</span> verified · {isEdited ? 'Edited' : 'Seed'}
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div
+                className={`upload-dropzone${modalDragging ? ' is-drop' : ''}`}
+                onDragOver={(e) => {
+                  if (e.dataTransfer.types.includes('Files')) {
+                    e.preventDefault();
+                    setModalDragging(true);
+                  }
+                }}
+                onDragLeave={() => setModalDragging(false)}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  setModalDragging(false);
+                  void loadFile(e.dataTransfer.files?.[0]);
+                }}
+              >
+                <UploadIcon className="upload-drop-icon" />
+                <p className="upload-drop-title">
+                  Drop a <span className="mono">.txt</span> or <span className="mono">.md</span> file for <strong>{DOC_TITLE[p.activeDoc]}</strong>
+                </p>
+                <p className="upload-drop-sub">
+                  Target file: <span className="mono">{p.packet.packet_id}_{p.activeDoc}.txt</span> · runs locally in your browser
+                </p>
+                <button
+                  ref={uploadChooseRef}
+                  type="button"
+                  className="btn btn-primary"
+                  onClick={() => fileRef.current?.click()}
+                >
+                  <UploadIcon /> Choose .txt or .md file
+                </button>
+              </div>
+
+              {upload?.kind === 'error' && (
+                <p className="upload-note error upload-modal-note" role="alert">{upload.text}</p>
+              )}
+
+              <div className="upload-section">
+                <h4 className="upload-section-h">Attached packet exhibits</h4>
+                <ul className="upload-exhibit-list">
+                  {DOC_ORDER.map((d) => {
+                    const isEdited = p.edited[d] !== undefined;
+                    const count = verifiedIn(d);
+                    return (
+                      <li key={d} className={`upload-exhibit-row${p.activeDoc === d ? ' is-current' : ''}`}>
+                        <div className="upload-exhibit-info">
+                          <span className="mono upload-exhibit-file">{p.packet.packet_id}_{d}.txt</span>
+                          <span className="upload-exhibit-meta">
+                            {DOC_TITLE[d]} · <span className="mono">{count}</span> verified {count === 1 ? 'quote' : 'quotes'}
+                          </span>
+                        </div>
+                        <div className="upload-exhibit-right">
+                          <span className={`tag ${isEdited ? 'tag-accent' : 'tag-ok'}`}>
+                            {isEdited ? 'Edited' : 'Seed'}
+                          </span>
+                          <button
+                            type="button"
+                            className="btn btn-ghost btn-sm upload-open-btn"
+                            aria-label={`Open exhibit: ${DOC_TITLE[d]}`}
+                            onClick={() => { p.onDoc(d); closeUploadModal(); }}
+                          >
+                            Open exhibit
+                          </button>
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

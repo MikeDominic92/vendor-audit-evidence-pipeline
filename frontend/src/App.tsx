@@ -3,6 +3,7 @@ import { EvalTab } from './components/EvalTab.tsx';
 import { IntakeTab } from './components/IntakeTab.tsx';
 import { KnowledgeTab } from './components/KnowledgeTab.tsx';
 import { OscalTab } from './components/OscalTab.tsx';
+import { QuickJumpModal } from './components/QuickJumpModal.tsx';
 import { Sidebar } from './components/Sidebar.tsx';
 import { TinesTab } from './components/TinesTab.tsx';
 import { TopBar } from './components/TopBar.tsx';
@@ -65,6 +66,8 @@ export default function App() {
   const [saved, setSaved] = useState<{ ok: boolean; at: string } | null>(null);
   const [payload, setPayload] = useState(DEFAULT_PAYLOAD);
   const [askQuery, setAskQuery] = useState('');
+  const [knowledgeJumpSeq, setKnowledgeJumpSeq] = useState(0);
+  const [quickJumpOpen, setQuickJumpOpen] = useState(false);
   const [focusQuarantine, setFocusQuarantine] = useState(0);
   const heavyGen = useRef(0);
   const [evalRun, setEvalRun] = useState<{ r: EvalResults; ms: number }>(timedEval);
@@ -72,8 +75,20 @@ export default function App() {
   const restoreWorkspace = useCallback((next: AppState, profile: ProfileKey | null = null) => {
     syncBootParams({ profile, mode: null, tab: null });
     setAskQuery('');
+    setQuickJumpOpen(false);
     setFocusQuarantine(0);
     update(next);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && !e.altKey && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setQuickJumpOpen((open) => !open);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
   // Hydrate the IndexedDB tier once; never clobber edits typed during the first milliseconds.
@@ -139,7 +154,7 @@ export default function App() {
     const answer = document.querySelector<HTMLElement>('#panel-knowledge .kn-output');
     answer?.focus({ preventScroll: true });
     answer?.scrollIntoView({ block: 'start' });
-  }, [state.activeTab, askQuery]);
+  }, [state.activeTab, askQuery, knowledgeJumpSeq]);
 
   const lintSummary = useMemo(() => {
     const cards = new Map(KNOWLEDGE_CARDS.map((card) => [card.card_id, card]));
@@ -161,15 +176,35 @@ export default function App() {
   }, [state.edits, packet, review]);
   const lastRun = [...state.injectionRuns].reverse().find((r) => r.packet_id === packet.packet_id) ?? null;
 
-  const selectTab = (activeTab: TabKey, query = '') => {
-    if (activeTab === state.activeTab) return;
+  const selectTab = useCallback((activeTab: TabKey, query = '') => {
+    if (activeTab === state.activeTab && !query) return;
     // A sticky sidebar can be used from deep in the queue. Only contextual links have a scroll target.
     if (!query) window.scrollTo(0, 0);
     setAskQuery(query);
     setFocusQuarantine(0);
-    update((s) => ({ ...s, activeTab }));
-  };
+    update((s) => (s.activeTab === activeTab ? s : { ...s, activeTab }));
+  }, [state.activeTab]);
   const askIlma = (query: string) => selectTab('knowledge', query);
+
+  const closeQuickJump = useCallback(() => setQuickJumpOpen(false), []);
+  const jumpToVendor = useCallback((id: string) => {
+    setAskQuery('');
+    setFocusQuarantine(0);
+    window.scrollTo(0, 0);
+    update((s) => ({ ...s, selectedPacket: id, activeTab: 'triage' }));
+  }, []);
+  const jumpToFramework = useCallback((selectedFramework: string) => {
+    setAskQuery('');
+    setFocusQuarantine(0);
+    window.scrollTo(0, 0);
+    update((s) => ({ ...s, selectedFramework, activeTab: 'oscal' }));
+  }, []);
+  const jumpToCard = useCallback((cardId: string) => {
+    setAskQuery(cardId);
+    setKnowledgeJumpSeq((n) => n + 1);
+    setFocusQuarantine(0);
+    update((s) => ({ ...s, activeTab: 'knowledge' }));
+  }, []);
 
   const goldenPath = () => {
     const featured = PACKET_BY_ID.get(FEATURED_PACKET)!;
@@ -253,6 +288,7 @@ export default function App() {
         onReset={reset}
         onExport={exportState}
         onImport={importState}
+        onOpenQuickJump={() => setQuickJumpOpen(true)}
       />
       <div className="workspace">
         <TopBar packet={packet} profile={state.profile} onProfile={onProfile} onGoldenPath={goldenPath} />
@@ -348,6 +384,7 @@ export default function App() {
             {state.activeTab === 'tines' && <TinesTab />}
             {state.activeTab === 'knowledge' && (
               <KnowledgeTab
+                key={knowledgeJumpSeq}
                 packet={packet}
                 review={review}
                 initialQuery={askQuery}
@@ -378,6 +415,19 @@ export default function App() {
           </footer>
         </main>
       </div>
+      <QuickJumpModal
+        open={quickJumpOpen}
+        activeTab={state.activeTab}
+        selectedPacket={packet.packet_id}
+        selectedFramework={state.selectedFramework}
+        reviews={allReviews}
+        customCards={state.customCards}
+        onClose={closeQuickJump}
+        onSelectTab={selectTab}
+        onSelectVendor={jumpToVendor}
+        onSelectFramework={jumpToFramework}
+        onSelectCard={jumpToCard}
+      />
     </div>
   );
 }
