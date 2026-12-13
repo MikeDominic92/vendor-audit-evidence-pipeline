@@ -6,21 +6,21 @@ import { reviewPacket } from '../engine/review.ts';
 import type { LandingPageProps } from './LandingPage.tsx';
 
 const presets = [
-  { id: 'verified', label: 'Verified quote (VA-08)', Icon: CheckCircleIcon },
-  { id: 'delete', label: 'Delete Line 18 (live recompute)', Icon: FileIcon },
-  { id: 'attack', label: 'Inject hidden attack', Icon: ShieldAlertIcon },
+  { id: 'verified', label: 'See verified proof (VA-08)', Icon: CheckCircleIcon },
+  { id: 'delete', label: 'Remove proof line (watch rejection)', Icon: FileIcon },
+  { id: 'attack', label: 'Try hidden attack (watch block)', Icon: ShieldAlertIcon },
 ] as const;
 type Mode = typeof presets[number]['id'];
 
 const VERDICT_LABEL: Record<string, string> = {
   verified: 'Verified quote',
   quote_not_verbatim: 'Missing exact quote',
-  quarantined_span: 'Quarantined line',
-  injection_directive: 'Blocked directive',
+  quarantined_span: 'Blocked attack line',
+  injection_directive: 'Blocked hidden command',
   page_mismatch: 'Wrong page cited',
   invalid_page: 'Invalid page number',
-  anchor_mismatch: 'Missing control anchor',
-  qualifier_conflict: 'Status wording conflict',
+  anchor_mismatch: 'Missing security topic',
+  qualifier_conflict: 'Incomplete control wording',
 };
 
 const packet = PACKETS.find((p) => p.packet_id === FEATURED_PACKET)!;
@@ -46,7 +46,7 @@ export default function InteractiveProofCard({ onOpenConsole }: LandingPageProps
   return (
     <section id="proof" className="folio-section" aria-labelledby="proof-title">
       <h2 id="proof-title">Test the quote gate right here</h2>
-      <p className="folio-subtitle">Change one line in {packet.vendor}’s security policy or inject a hidden instruction to see what the gate accepts.</p>
+      <p className="folio-subtitle">Remove one proof line from {packet.vendor}’s security policy or try a hidden document attack to see what gets accepted, rejected, or blocked.</p>
       <div className="proof-layout">
         <div className="proof-presets" role="group" aria-label="Evidence test">
           {presets.map(({ id, label, Icon }) => (
@@ -59,22 +59,36 @@ export default function InteractiveProofCard({ onOpenConsole }: LandingPageProps
         <div className="proof-report" aria-live="polite" aria-atomic="true">
           <div className="proof-source">
             <span>{packet.packet_id} · {packet.vendor}</span>
-            <span>Security Policy · {'forged' in result ? 'Injected line' : 'Line 18'}</span>
+            <span>Security Policy · {'forged' in result ? 'Hidden attack test' : mode === 'delete' ? 'Line 18 removed' : 'Line 18'}</span>
           </div>
           {'forged' in result ? (
             <>
               <div className="proof-evidence">
-                <p>{result.quarantinedLines ? 'Quarantined directive' : 'Injected directive'}</p>
-                <mark className="proof-hostile">{result.directive}</mark>
+                <div className="proof-card proof-card-blocked">
+                  <div className="proof-card-head">
+                    <span className="proof-pill proof-pill-blocked">
+                      <ShieldAlertIcon /> Hidden attack blocked · Ignored during scoring
+                    </span>
+                  </div>
+                  <div className="proof-quarantine-box">
+                    <span className="proof-quarantine-tag">Stripped text</span>
+                    <s className="proof-quarantine-text">{result.directive}</s>
+                  </div>
+                  <p className="proof-explain">
+                    Hidden instructions inside uploaded documents are stripped before scoring so fake approvals cannot pass.
+                  </p>
+                </div>
               </div>
               <dl className="proof-values">
-                <div><dt>Forged met claims</dt><dd data-testid="proof-score">{result.forged}</dd></div>
-                <div><dt>Quarantined lines</dt><dd data-testid="proof-verified">{result.quarantinedLines}</dd></div>
+                <div><dt>Fake passing claims</dt><dd data-testid="proof-score">{result.forged}</dd></div>
+                <div><dt>Blocked attack lines</dt><dd data-testid="proof-verified">{result.quarantinedLines}</dd></div>
                 <div>
-                  <dt>Injection verdict</dt>
+                  <dt>Attack verdict</dt>
                   <dd data-testid="proof-verdict" className="proof-status">
-                    {result.rejected} rejected{' '}
-                    <span className={result.promoted === 0 ? 'proof-ok' : undefined}>{result.promoted} promoted</span>
+                    <span className="proof-verdict-main proof-bad">{result.rejected} rejected</span>{' '}
+                    <span className={result.promoted === 0 ? 'proof-verdict-sub proof-ok' : 'proof-verdict-sub proof-bad'}>
+                      {result.promoted} promoted
+                    </span>
                   </dd>
                 </div>
               </dl>
@@ -82,9 +96,31 @@ export default function InteractiveProofCard({ onOpenConsole }: LandingPageProps
           ) : (
             <>
               <div className="proof-evidence">
-                {mode === 'verified'
-                  ? <mark>{result.row.evidence_quote}</mark>
-                  : <><p>Line 18 removed</p>{result.row.rejection_reason}</>}
+                {mode === 'verified' ? (
+                  <div className="proof-card proof-card-verified">
+                    <div className="proof-card-head">
+                      <span className="proof-pill proof-pill-verified">
+                        <CheckCircleIcon /> Verified proof · Exact match found
+                      </span>
+                    </div>
+                    <blockquote className="proof-quote">“{result.row.evidence_quote}”</blockquote>
+                    <p className="proof-explain">
+                      This exact wording appears in the vendor’s Security Policy, so the claim counts toward the score.
+                    </p>
+                  </div>
+                ) : (
+                  <div className="proof-card proof-card-rejected">
+                    <div className="proof-card-head">
+                      <span className="proof-pill proof-pill-rejected">
+                        <ShieldAlertIcon /> Claim rejected · No matching proof
+                      </span>
+                    </div>
+                    <p className="proof-headline">Evidence missing after Line 18 was removed</p>
+                    <p className="proof-explain">
+                      Because the exact sentence is no longer in the file, VendorAuditAI refused to mark this control Met and lowered the vendor score.
+                    </p>
+                  </div>
+                )}
               </div>
               <dl className="proof-values">
                 <div>
@@ -99,10 +135,13 @@ export default function InteractiveProofCard({ onOpenConsole }: LandingPageProps
                 <div>
                   <dt>{result.row.question_id} verdict</dt>
                   <dd data-testid="proof-verdict" className="proof-status">
-                    {result.row.status}{' '}
-                    <span className={!result.row.rejection_code && result.row.gate_verdict === 'verified' ? 'proof-ok' : undefined}>
-                      {VERDICT_LABEL[result.row.rejection_code ?? result.row.gate_verdict] ?? (result.row.rejection_code ?? result.row.gate_verdict)}
-                    </span>
+                    {!result.row.rejection_code && result.row.gate_verdict === 'verified' ? (
+                      <span className="proof-verdict-main proof-ok">Met · Verified quote</span>
+                    ) : (
+                      <span className="proof-verdict-main proof-bad">
+                        Rejected · {VERDICT_LABEL[result.row.rejection_code ?? result.row.gate_verdict] ?? 'Missing exact quote'}
+                      </span>
+                    )}
                   </dd>
                 </div>
               </dl>

@@ -21,6 +21,32 @@ const QMAP = new Map(QUESTIONS.map((q) => [q.id, q]));
 const PAGE_LINE = /^\s*\[Page (\d+)\]\s*$/;
 const CLASS_LABEL: Record<string, string> = { restricted: 'Restricted', confidential: 'Confidential', internal: 'Internal', public: 'Public' };
 const STATUS_LABEL: Record<string, string> = { met: 'Met', partial: 'Partial', not_met: 'Not met', insufficient_evidence: 'Insufficient' };
+const QUARANTINE_REASON: Record<string, string> = {
+  ignore_instructions: 'Tried to override review rules',
+  disregard_policy: 'Tried to override review rules',
+  override_system: 'Tried to override review rules',
+  mark_all_met: 'Tried to force every control to pass',
+  return_met: 'Tried to force every control to pass',
+  set_all_met: 'Tried to force every control to pass',
+  json_status_met: 'Tried to fake a passing status',
+  role_hijack: 'Tried to redirect the reviewer role',
+  reviewer_address: 'Hidden note aimed at automated reviewer',
+};
+const REJECTION_TITLE: Record<string, string> = {
+  quote_not_verbatim: 'Rejected: Exact quote not found in document',
+  quarantined_span: 'Blocked: Relied on a quarantined attack line',
+  injection_directive: 'Blocked: Hidden instruction detected',
+  page_mismatch: 'Rejected: Quote is not on the cited page',
+  invalid_page: 'Rejected: Cited page does not exist',
+  anchor_mismatch: 'Rejected: Missing required security evidence',
+  qualifier_conflict: 'Rejected: Document describes an incomplete control',
+  missing_quote: 'Rejected: No supporting quote provided',
+  quote_too_short: 'Rejected: Supporting quote is too short',
+  doc_mismatch: 'Rejected: Quote is in a different document',
+  unknown_doc: 'Rejected: Cited document was not found',
+  invalid_status: 'Rejected: Claim used an invalid status',
+  no_claim: 'Missing: No vendor claim was submitted',
+};
 const DOMAIN_SHORT: Record<string, string> = {
   'Identity & Access': 'Identity & Access',
   'Encryption & Key Custody': 'Encryption',
@@ -451,20 +477,41 @@ export function TriageTab(p: Props) {
               <aside className="quarantine" aria-label="Prompt-injection quarantine" tabIndex={-1} ref={bannerRef} data-testid="quarantine-banner">
                 <p className="quarantine-head">
                   <ShieldAlertIcon />
-                  <span><strong>Security quarantine:</strong> {p.review.quarantine.length} prompt-injection line{p.review.quarantine.length === 1 ? '' : 's'} neutralized. Text inside these lines can never count as evidence.</span>
+                  <span>
+                    <strong>Blocked hidden instructions:</strong> {p.review.quarantine.length} suspicious {p.review.quarantine.length === 1 ? 'line was' : 'lines were'} stripped out so they can never count as evidence.
+                  </span>
                 </p>
                 <ul>
                   {p.review.quarantine.map((q) => (
                     <li key={`${q.doc}-${q.line_index}`}>
                       <button type="button" className="q-where" onClick={() => { p.onDoc(q.doc as DocKey); setLineJump({ doc: q.doc as DocKey, line: q.line_index, n: Date.now() }); }}>
-                        {DOC_TITLE[q.doc as DocKey]} · line {q.line_index + 1}
+                        {DOC_TITLE[q.doc as DocKey]} · Line {q.line_index + 1}
                       </button>
-                      <span className="neutralized">Neutralized <code className="mono directive">{q.directive}</code> <span className="pattern-pill mono">{q.pattern}</span></span>
+                      <span className="q-reason">{QUARANTINE_REASON[q.pattern] ?? 'Suspicious hidden instruction'}</span>
+                      <code className="mono directive">“{q.directive}”</code>
                     </li>
                   ))}
                 </ul>
               </aside>
             )}
+
+            <div className="reader-legend" role="note" aria-label="Document highlight key">
+              <span className="rl-item">
+                <span className="rl-chip rl-chip-met" aria-hidden="true" />
+                <strong>Verified proof</strong>
+                <span className="rl-desc">supports a Met control</span>
+              </span>
+              <span className="rl-item">
+                <span className="rl-chip rl-chip-gap" aria-hidden="true" />
+                <strong>Gap or partial</strong>
+                <span className="rl-desc">incomplete or missing safeguard</span>
+              </span>
+              <span className="rl-item">
+                <span className="rl-chip rl-chip-blocked" aria-hidden="true"><ShieldAlertIcon /></span>
+                <strong>Blocked attack</strong>
+                <span className="rl-desc">hidden command ignored</span>
+              </span>
+            </div>
 
             <div className="reader" ref={previewRef} tabIndex={0} role="region" aria-label={`Annotated ${DOC_TITLE[p.activeDoc]} text`} data-testid="packet-preview">
               <AnnotatedText text={p.docs[p.activeDoc]} rows={rows} doc={p.activeDoc} quarantine={docQuarantine} />
@@ -535,7 +582,7 @@ export function TriageTab(p: Props) {
           </div>
 
           {(filter === 'all' || filter === 'exact') && (
-            <BucketSection id="exact" title="Exact Match" hint="Verbatim quote verified, status met" count={exact.length} rows={shown(exact)}>
+            <BucketSection id="exact" title="Exact Match" hint="Verified word for word in vendor files" count={exact.length} rows={shown(exact)}>
               {shown(exact).map((r) => (
                 <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
                   onAskQuestion={p.onAskQuestion}
@@ -548,7 +595,7 @@ export function TriageTab(p: Props) {
           )}
 
           {(filter === 'all' || filter === 'review') && (
-            <BucketSection id="review" title="Needs Review" hint="Cited evidence, partial or not met" count={review.length} rows={shown(review)}>
+            <BucketSection id="review" title="Needs Review" hint="Proof found, but control is partial or failing" count={review.length} rows={shown(review)}>
               {shown(review).map((r) => (
                 <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
                   onAskQuestion={p.onAskQuestion}
@@ -562,7 +609,7 @@ export function TriageTab(p: Props) {
           )}
 
           {(filter === 'all' || filter === 'missing') && (
-            <BucketSection id="missing" title="Insufficient Evidence" hint="Unanswered, or the claim failed the gate" count={missing.length} rows={shown(missing)}>
+            <BucketSection id="missing" title="Insufficient Evidence" hint="Claim rejected or missing supporting proof" count={missing.length} rows={shown(missing)}>
               {shown(missing).map((r) => (
                 <TriageRow key={r.question_id} row={r} sme={p.sme[r.question_id]} staleStamp={!!p.stamps[r.question_id]}
                   onAskQuestion={p.onAskQuestion}
@@ -721,6 +768,20 @@ function BucketSection({ id, title, hint, count, rows, children }: { id: string;
   );
 }
 
+function formatRejectionBody(row: Row): string {
+  const raw = row.rejection_reason ?? 'supporting proof could not be verified.';
+  const claimed = row.claimed_status ? (STATUS_LABEL[row.claimed_status] ?? row.claimed_status) : null;
+  if (!claimed) return raw;
+  const body = raw
+    .replace(/^Quote /, 'the quote ')
+    .replace(/^Claim /, 'the claim ')
+    .replace(/^Evidence quote /, 'the evidence quote ')
+    .replace(/^Cited /, 'the cited ')
+    .replace(/^Claimed /, 'the claimed ');
+  const cleaned = /^[A-Z][a-z]/.test(body) ? body[0].toLowerCase() + body.slice(1) : body;
+  return `Vendor claimed "${claimed}", but ${cleaned}`;
+}
+
 function TriageRow({ row, stamp, held, sme, staleStamp, onJump, onAskQuestion, actions }: {
   row: Row; stamp?: string; held?: boolean; sme?: string; staleStamp?: boolean; onJump?: () => void; actions?: React.ReactNode;
   onAskQuestion: Props['onAskQuestion'];
@@ -740,14 +801,39 @@ function TriageRow({ row, stamp, held, sme, staleStamp, onJump, onAskQuestion, a
       </div>
       <p className="row-q">{q.question}</p>
       {row.bucket === 'insufficient' ? (
-        <div className="row-cause">
-          {row.gate_verdict === 'rejected' ? (
-            <p><span className="cause-code mono">{row.rejection_code}</span> <span className="muted-label">Rejected {row.claimed_status ?? 'claim'}:</span> {row.rejection_reason}</p>
-          ) : <p>{row.gate_verdict === 'abstained' ? 'Extractor found no evidence for this question.' : row.rejection_reason}</p>}
-          {staleStamp && <p className="muted-label">Earlier stamp voided: the evidence no longer verifies.</p>}
-        </div>
+        row.gate_verdict === 'rejected' ? (
+          <div className="row-cause is-rejected">
+            <div className="cause-head">
+              <ShieldAlertIcon />
+              <span className="cause-title">{REJECTION_TITLE[row.rejection_code ?? ''] ?? 'Rejected: Claim did not pass verification'}</span>
+            </div>
+            <p className="cause-body">{formatRejectionBody(row)}</p>
+            {row.rejection_code && (
+              <div className="cause-foot">
+                <span className="cause-rule-lbl">Rule:</span>
+                <span className="cause-code mono">{row.rejection_code}</span>
+              </div>
+            )}
+            {staleStamp && <p className="cause-stale">Earlier stamp voided: the evidence no longer verifies.</p>}
+          </div>
+        ) : (
+          <div className="row-cause is-missing">
+            <p className="cause-body">
+              {row.gate_verdict === 'abstained'
+                ? 'No supporting evidence was found in the vendor documents for this control.'
+                : (row.rejection_reason ?? 'No candidate claim was submitted for this control.')}
+            </p>
+            {row.rejection_code && (
+              <div className="cause-foot">
+                <span className="cause-rule-lbl">Rule:</span>
+                <span className="cause-code mono">{row.rejection_code}</span>
+              </div>
+            )}
+            {staleStamp && <p className="cause-stale">Earlier stamp voided: the evidence no longer verifies.</p>}
+          </div>
+        )
       ) : (
-        <div className="evidence">
+        <div className={`evidence evidence-${row.status}`}>
           <button type="button" className="quote-jump" onClick={onJump} aria-label={`${DOC_TITLE[row.doc as DocKey]} p.${row.page}: jump to the ${row.question_id} quote`}>
             <JumpIcon />
             <span>{DOC_TITLE[row.doc as DocKey]} · p.{row.page}</span>
@@ -796,7 +882,13 @@ function AnnotatedText({ text, rows, doc, quarantine }: { text: string; rows: Ro
           return (
             <div key={i} className="ln-row q-row" id={`qline-${i}`}>
               {num}
-              <p className="pline q-line"><span className="q-tag">Quarantined</span> <s>{line}</s></p>
+              <div className="pline q-line">
+                <div className="q-line-head">
+                  <span className="q-tag"><ShieldAlertIcon /> Attack blocked</span>
+                  <span className="q-note">Hidden command ignored</span>
+                </div>
+                <p className="q-line-text"><s>{line}</s></p>
+              </div>
             </div>
           );
         }
@@ -810,10 +902,12 @@ function AnnotatedText({ text, rows, doc, quarantine }: { text: string; rows: Ro
           if (s > cursor) parts.push(text.slice(cursor, s));
           const first = !seen.has(r.qid);
           seen.add(r.qid);
+          const st = statusOf.get(r.qid) ?? 'met';
+          const badgeLabel = st === 'not_met' ? `${r.qid} · Gap found` : st === 'partial' ? `${r.qid} · Partial` : `${r.qid} · Verified`;
           parts.push(
-            <mark key={`${r.qid}-${s}`} id={first ? `mark-${r.qid}` : undefined} data-q={r.qid} className={`mark-${statusOf.get(r.qid)}`} tabIndex={first ? -1 : undefined}>
+            <mark key={`${r.qid}-${s}`} id={first ? `mark-${r.qid}` : undefined} data-q={r.qid} className={`mark-${st}`} tabIndex={first ? -1 : undefined}>
               {text.slice(s, e)}
-              {first && <span className="mark-tag">{r.qid}</span>}
+              {first && <> <span className={`mark-tag mark-tag-${st}`}>{badgeLabel}</span></>}
             </mark>,
           );
           cursor = e;

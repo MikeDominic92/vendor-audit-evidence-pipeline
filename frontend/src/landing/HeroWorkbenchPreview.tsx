@@ -12,6 +12,11 @@ const REVIEW = reviewPacket(QUESTIONS, DOCS, PACKET.claims, PACKET.data_class);
 const TOP_STANDARDS = allFrameworksReadiness(FRAMEWORKS_CROSSWALK, REVIEW)
   .filter((r) => ['aicpa-soc2@2017', 'nist-csf@2.0', 'eu-reg:2022-2554', 'iso-27001@2022'].includes(r.framework_id));
 const VA08 = REVIEW.rows.find((r) => r.question_id === 'VA-08')!;
+const DOC_LABEL: Record<string, string> = {
+  soc2_type2_excerpt: 'SOC 2 Excerpt',
+  security_policy: 'Security Policy',
+  pentest_summary: 'Pen-Test Summary',
+};
 
 export default function HeroWorkbenchPreview({ onOpenConsole }: { onOpenConsole: () => void }) {
   const [tab, setTab] = useState<PreviewTab>('quote');
@@ -77,10 +82,10 @@ export default function HeroWorkbenchPreview({ onOpenConsole }: { onOpenConsole:
               <div className="cmd-detail-pane">
                 <div className="cmd-detail-top">
                   <span className="cmd-qid">VA-08 · Security Policy · Line 18</span>
-                  <span className="cmd-badge-ok">Verified quote</span>
+                  <span className="cmd-badge-ok"><CheckCircleIcon /> Verified proof</span>
                 </div>
-                <blockquote className="cmd-quote">
-                  <mark>{VA08.evidence_quote}</mark>
+                <blockquote className="cmd-quote cmd-quote-verified">
+                  “{VA08.evidence_quote}”
                 </blockquote>
                 <div className="cmd-detail-foot">
                   <span>SC-12 · SC-12(1) · PR.DS-01</span>
@@ -94,14 +99,18 @@ export default function HeroWorkbenchPreview({ onOpenConsole }: { onOpenConsole:
             {tab === 'quarantine' && (
               <div className="cmd-detail-pane">
                 <div className="cmd-detail-top">
-                  <span className="cmd-qid">{REVIEW.quarantine.length} hidden directives neutralized</span>
+                  <span className="cmd-qid">{REVIEW.quarantine.length} hidden commands blocked</span>
                   <span className="cmd-badge-warn">0 promoted</span>
                 </div>
+                <p className="cmd-q-sub">Stripped before scoring so hidden commands cannot fake passing scores.</p>
                 <ul className="cmd-q-list">
                   {REVIEW.quarantine.slice(0, 2).map((q) => (
                     <li key={`${q.doc ?? 'doc'}-${q.line_index}`}>
-                      <span className="cmd-q-loc">{(q.doc ?? 'exhibit').replaceAll('_', ' ')} · line {q.line_index + 1}</span>
-                      <code>{q.directive}</code>
+                      <div className="cmd-q-row-head">
+                        <span className="cmd-q-pill"><ShieldAlertIcon /> Blocked</span>
+                        <span className="cmd-q-loc">{DOC_LABEL[q.doc ?? ''] ?? (q.doc ?? 'Exhibit').replaceAll('_', ' ')} · Line {q.line_index + 1}</span>
+                      </div>
+                      <s className="cmd-q-phrase">“{q.directive}”</s>
                     </li>
                   ))}
                 </ul>
