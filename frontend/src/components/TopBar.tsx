@@ -8,7 +8,7 @@ import { BoltIcon } from './Icons.tsx';
 const PROFILE_KEYS = Object.keys(PROFILES) as ProfileKey[];
 const CLASS_LABEL: Record<string, string> = { restricted: 'Restricted', confidential: 'Confidential', internal: 'Internal', public: 'Public' };
 
-export const classPill = (dc: Packet['data_class']) => `${CLASS_LABEL[dc]} · Low ≥ ${(THRESHOLDS[dc][0] / 10).toFixed(1)}`;
+export const classPill = (dc: Packet['data_class']) => `${CLASS_LABEL[dc]} · Target ≥ ${(THRESHOLDS[dc][0] / 10).toFixed(1)}`;
 
 interface Props {
   packet: Packet;

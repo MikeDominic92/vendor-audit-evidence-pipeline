@@ -227,9 +227,9 @@ export function Sidebar(p: Props) {
       </section>
 
       <div className="sb-foot">
-        <p className="assurance" aria-label="Suite assurance">
+        <p className="assurance" aria-label="Synthetic benchmark assurance">
           <ShieldIcon className="assurance-icon" />
-          <span>{p.assurance.passed} packets · {p.assurance.falseMet} false-met · {p.assurance.resistance} blocked</span>
+          <span>Synthetic benchmark: {p.assurance.passed} test packets graded accurately · {p.assurance.falseMet} false approvals · {p.assurance.resistance} blocked</span>
         </p>
         <div className="sb-actions">
           <button type="button" className="icon-btn menu-btn" aria-expanded={drawer} aria-controls="vendor-drawer" onClick={() => setDrawer((d) => !d)} aria-label="Open vendor list">

@@ -117,19 +117,19 @@ export default function InteractiveProofCard({ onOpenConsole }: LandingPageProps
                     </div>
                     <p className="proof-headline">Evidence missing after Line 18 was removed</p>
                     <p className="proof-explain">
-                      Because the exact sentence is no longer in the file, VendorAuditAI refused to mark this control Met and lowered the vendor score.
+                      Because the exact sentence is no longer in the file, VendorAuditAI refused to mark this control Met and lowered the assurance score.
                     </p>
                   </div>
                 )}
               </div>
               <dl className="proof-values">
                 <div>
-                  <dt>Risk score</dt>
+                  <dt>Assurance score</dt>
                   <dd data-testid="proof-score">{result.review.risk.score}/100</dd>
                   <dd className="proof-band">{result.review.risk.band}</dd>
                 </div>
                 <div>
-                  <dt>Verified quotes</dt>
+                  <dt>Quoted checks</dt>
                   <dd data-testid="proof-verified">{result.review.verified_quotes} / {result.review.total_questions}</dd>
                 </div>
                 <div>

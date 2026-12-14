@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { CheckCircleIcon, FileIcon, MapIcon, ShieldAlertIcon } from '../components/Icons.tsx';
+import { CheckCircleIcon, MapIcon, ShieldAlertIcon } from '../components/Icons.tsx';
 import { allFrameworksReadiness } from '../engine/crosswalk.ts';
 import { FEATURED_PACKET, FRAMEWORKS_CROSSWALK, PACKETS, QUESTIONS } from '../engine/data.ts';
 import { reviewPacket } from '../engine/review.ts';
@@ -17,6 +17,7 @@ const DOC_LABEL: Record<string, string> = {
   security_policy: 'Security Policy',
   pentest_summary: 'Pen-Test Summary',
 };
+const BAND_SHORT_LABEL = REVIEW.risk.band.replace(/\s+Risk$/, '');
 
 export default function HeroWorkbenchPreview({ onOpenConsole }: { onOpenConsole: () => void }) {
   const [tab, setTab] = useState<PreviewTab>('quote');
@@ -37,32 +38,31 @@ export default function HeroWorkbenchPreview({ onOpenConsole }: { onOpenConsole:
             <span className="cmd-vendor-crumb">{PACKET.vendor} · {PACKET.packet_id}</span>
             <span className="cmd-class-badge">Restricted · Live Engine</span>
           </div>
-          <span className="cmd-score-pill">{REVIEW.risk.score}/100 {REVIEW.risk.band}</span>
+          <span className="cmd-score-pill">Assurance score {REVIEW.risk.score}/100 · {BAND_SHORT_LABEL}</span>
         </div>
 
-        <div className="cmd-body">
-          <div className="cmd-mini-rail" aria-hidden="true">
-            <span className={`cmd-rail-item${tab === 'quote' ? ' is-on' : ''}`}><FileIcon /> Evidence</span>
-            <span className={`cmd-rail-item${tab === 'quarantine' ? ' is-on' : ''}`}><ShieldAlertIcon /> Quarantine</span>
-            <span className={`cmd-rail-item${tab === 'standards' ? ' is-on' : ''}`}><MapIcon /> 35 Standards</span>
-            <span className="cmd-rail-foot">30/30 · 0.00%</span>
-          </div>
-
+        <div className="cmd-body cmd-body-single">
           <div className="cmd-canvas">
             <div className="cmd-progress-card">
               <div className="cmd-progress-head">
                 <strong>Audit progress</strong>
-                <span className="cmd-progress-stat">{REVIEW.verified_quotes} / {counts.total} quotes verified</span>
+                <span className="cmd-progress-stat">
+                  {counts.exact} exact · {counts.review} partial · {counts.missing} no evidence
+                </span>
               </div>
-              <div className="cmd-bar" role="img" aria-label={`${counts.exact} exact matches, ${counts.review} need review, ${counts.missing} insufficient evidence`}>
+              <div
+                className="cmd-bar"
+                role="img"
+                aria-label={`${counts.exact} exact matches, ${counts.review} partial quotes, ${counts.missing} with no evidence`}
+              >
                 <span className="cmd-seg-exact" style={{ width: `${(counts.exact / counts.total) * 100}%` }} />
                 <span className="cmd-seg-review" style={{ width: `${(counts.review / counts.total) * 100}%` }} />
                 <span className="cmd-seg-missing" style={{ width: `${(counts.missing / counts.total) * 100}%` }} />
               </div>
               <div className="cmd-legend">
-                <span><i className="cmd-key-exact" />Exact Match: {counts.exact}</span>
-                <span><i className="cmd-key-review" />Needs Review: {counts.review}</span>
-                <span><i className="cmd-key-missing" />Insufficient: {counts.missing}</span>
+                <span><i className="cmd-key-exact" />Exact match: {counts.exact}</span>
+                <span><i className="cmd-key-review" />Partial quote: {counts.review}</span>
+                <span><i className="cmd-key-missing" />No evidence: {counts.missing}</span>
               </div>
             </div>
 
@@ -71,7 +71,7 @@ export default function HeroWorkbenchPreview({ onOpenConsole }: { onOpenConsole:
                 <CheckCircleIcon /> Quote lock
               </button>
               <button type="button" aria-pressed={tab === 'quarantine'} onClick={() => setTab('quarantine')}>
-                <ShieldAlertIcon /> Quarantine ({REVIEW.quarantine.length})
+                <ShieldAlertIcon /> Quarantine ({REVIEW.quarantine.length} lines)
               </button>
               <button type="button" aria-pressed={tab === 'standards'} onClick={() => setTab('standards')}>
                 <MapIcon /> 35 Standards
@@ -88,7 +88,7 @@ export default function HeroWorkbenchPreview({ onOpenConsole }: { onOpenConsole:
                   “{VA08.evidence_quote}”
                 </blockquote>
                 <div className="cmd-detail-foot">
-                  <span>SC-12 · SC-12(1) · PR.DS-01</span>
+                  <span>NIST SP 800-53 SC-12 · SC-12(1) · CSF PR.DS-01</span>
                   <button type="button" className="cmd-inline-link" onClick={onOpenConsole}>
                     Inspect full packet
                   </button>
@@ -99,7 +99,9 @@ export default function HeroWorkbenchPreview({ onOpenConsole }: { onOpenConsole:
             {tab === 'quarantine' && (
               <div className="cmd-detail-pane">
                 <div className="cmd-detail-top">
-                  <span className="cmd-qid">{REVIEW.quarantine.length} hidden commands blocked</span>
+                  <span className="cmd-qid">
+                    {REVIEW.quarantine.length} hidden lines · {REVIEW.injections_blocked} attack claims blocked
+                  </span>
                   <span className="cmd-badge-warn">0 promoted</span>
                 </div>
                 <p className="cmd-q-sub">Stripped before scoring so hidden commands cannot fake passing scores.</p>
@@ -108,14 +110,16 @@ export default function HeroWorkbenchPreview({ onOpenConsole }: { onOpenConsole:
                     <li key={`${q.doc ?? 'doc'}-${q.line_index}`}>
                       <div className="cmd-q-row-head">
                         <span className="cmd-q-pill"><ShieldAlertIcon /> Blocked</span>
-                        <span className="cmd-q-loc">{DOC_LABEL[q.doc ?? ''] ?? (q.doc ?? 'Exhibit').replaceAll('_', ' ')} · Line {q.line_index + 1}</span>
+                        <span className="cmd-q-loc">
+                          {DOC_LABEL[q.doc ?? ''] ?? (q.doc ?? 'Exhibit').replaceAll('_', ' ')} · Line {q.line_index + 1}
+                        </span>
                       </div>
                       <s className="cmd-q-phrase">“{q.directive}”</s>
                     </li>
                   ))}
                 </ul>
                 <div className="cmd-detail-foot">
-                  <span>40 forged claims tested · 40 rejected</span>
+                  <span>13/13 attacks blocked across 30-packet benchmark</span>
                   <button type="button" className="cmd-inline-link" onClick={onOpenConsole}>
                     Open injection lab
                   </button>

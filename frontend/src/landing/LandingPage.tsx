@@ -79,18 +79,18 @@ function ThemeSwitch({ theme, setTheme }: { theme: Theme; setTheme: (theme: Them
 
 function ProofLedger() {
   return (
-    <ul className="folio-results" aria-label="Evaluation results and access">
-      <li><strong>{CLAIMS.packets_passed}</strong> packets passed</li>
+    <ul className="folio-results" aria-label="Synthetic benchmark results and access">
+      <li><strong>{CLAIMS.packets_passed}</strong> synthetic tests graded</li>
       <li><strong>{CLAIMS.false_met_rate}</strong> false approvals</li>
       <li><strong>{PROBE_RATIO}</strong> attacks blocked</li>
       <li><strong>{FRAMEWORKS.length}</strong> standards</li>
       <li>
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"
-          strokeLinecap="round" aria-hidden="true">
-          <rect x="5" y="10" width="14" height="11" rx="2" />
-          <path d="M8 10V7a4 4 0 0 1 8-1M12 14.5v2" />
+        <svg className="folio-local-icon" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75"
+          strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="14" rx="2" />
+          <path d="M8 21h8M12 18v3M9.5 11l1.8 1.8 3.5-3.8" />
         </svg>
-        No login
+        Local · No login
       </li>
     </ul>
   );
@@ -112,7 +112,7 @@ function Architecture({ theme }: { theme: Theme }) {
         </div>
         <div>
           <dt>Zero false approvals</dt>
-          <dd>The verbatim quote gate rejected {CLAIMS.spoofs_rejected} spoofed quotes. Its false-met rate was {CLAIMS.false_met_rate},
+          <dd>The verbatim quote gate rejected {CLAIMS.spoofs_rejected} spoofed quotes. Its false approval rate was {CLAIMS.false_met_rate},
             compared with {CLAIMS.baseline_false_met_rate} for a baseline that trusted the extractor.</dd>
         </div>
         <div>
@@ -165,7 +165,7 @@ export default function LandingPage({ onOpenConsole }: LandingPageProps): JSX.El
 
       <div className="cmd-ribbon">
         <div className="folio-width cmd-ribbon-inner">
-          <span>Verified benchmark: {CLAIMS.packets_passed} vendor packets · {CLAIMS.false_met_rate} false met · {PROBE_RATIO} attacks blocked · {FRAMEWORKS.length} standards</span>
+          <span>Synthetic benchmark: {CLAIMS.packets_passed} test packets graded accurately · {CLAIMS.false_met_rate} false approvals · {PROBE_RATIO} attacks blocked · {FRAMEWORKS.length} standards</span>
           <a href="#proof">Try live quote gate <ArrowRightIcon /></a>
         </div>
       </div>
@@ -174,7 +174,11 @@ export default function LandingPage({ onOpenConsole }: LandingPageProps): JSX.El
         <section className="folio-hero cmd-hero" aria-labelledby="folio-title">
           <div className="cmd-hero-copy">
             <h1 id="folio-title">Every vendor security claim backed by <span>an exact quote.</span></h1>
-            <p>VendorAuditAI checks vendor documents across {FRAMEWORKS.length} security standards, quarantines hidden document attacks before scoring, and recomputes risk locally in your browser.</p>
+            <p>VendorAuditAI checks vendor documents across {FRAMEWORKS.length} security standards, quarantines hidden document attacks before scoring, and recomputes assurance scores locally in your browser.</p>
+            <p className="cmd-hero-creds" aria-label="Supported frameworks and author">
+              <span className="cmd-creds-standards">NIST SP 800-53 · CSF 2.0 · SOC 2 · OSCAL 1.2.1 · Tines</span>
+              <span className="cmd-creds-byline">Built by <strong>Michael Hoang</strong> · synthetic benchmark</span>
+            </p>
             <div className="folio-actions">
               {openDemo('hero-open-console')}
               <a className="folio-button folio-watch" data-testid="hero-watch-pitch" href="#pitch">

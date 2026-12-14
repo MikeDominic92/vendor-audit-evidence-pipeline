@@ -64,6 +64,15 @@ const DOMAIN_SHORT: Record<string, string> = {
 };
 const MAX_UPLOAD = 200_000;
 
+function findQuoteLine(text: string | undefined, quote: string): number | null {
+  if (!text || !quote) return null;
+  const idx = text.indexOf(quote);
+  if (idx < 0) return null;
+  let line = 1;
+  for (let i = 0; i < idx; i++) if (text.charCodeAt(i) === 10) line++;
+  return line;
+}
+
 type Row = GateRow & { bucket: Bucket };
 type Filter = 'all' | 'exact' | 'review' | 'missing';
 
@@ -130,13 +139,14 @@ export function TriageTab(p: Props) {
     };
   }, [uploadModalOpen, closeUploadModal]);
 
-  // Open each exhibit on its first met quote, starting one paragraph earlier for lead-in context.
+  // Open each exhibit on its first annotated quote (showing a preceding quarantined attack line when adjacent).
   useEffect(() => {
     const box = previewRef.current;
-    const first = box?.querySelector<HTMLElement>('mark.mark-met') ?? box?.querySelector<HTMLElement>('mark');
+    const first = box?.querySelector<HTMLElement>('mark');
     if (!box || !first) return;
     const line = first.closest('.ln-row');
-    const anchor = line?.previousElementSibling ?? line ?? first;
+    const prev = line?.previousElementSibling;
+    const anchor = prev?.classList.contains('q-row') ? prev : (line ?? first);
     box.scrollTop = Math.max(0, anchor.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 8);
   }, [p.packet.packet_id, p.activeDoc]);
 
@@ -262,8 +272,17 @@ export function TriageTab(p: Props) {
   }, [rows, search]);
 
   const byBucket = (b: Bucket) => rows.filter((r) => r.bucket === b);
-  const exact = byBucket('exact_match');
-  const review = byBucket('human_review');
+  const sortForActiveDoc = (list: Row[]) => [...list].sort((a, b) => {
+    const aActive = a.doc === p.activeDoc ? 0 : 1;
+    const bActive = b.doc === p.activeDoc ? 0 : 1;
+    if (aActive !== bActive) return aActive - bActive;
+    const aCc = /^CC\d/i.test(a.evidence_quote) ? 1 : 0;
+    const bCc = /^CC\d/i.test(b.evidence_quote) ? 1 : 0;
+    if (aCc !== bCc) return aCc - bCc;
+    return a.question_id.localeCompare(b.question_id);
+  });
+  const exact = sortForActiveDoc(byBucket('exact_match'));
+  const review = sortForActiveDoc(byBucket('human_review'));
   const missing = byBucket('insufficient');
   const shown = (list: Row[]) => (matches ? list.filter((r) => matches.has(r.question_id)) : list);
   const unstampedExact = exact.filter((r) => !p.stamps[r.question_id]).map((r) => r.question_id);
@@ -300,25 +319,30 @@ export function TriageTab(p: Props) {
           </div>
 
           <div className="folio-stats">
-            <div className={`folio-stat tone-${tone}`} title={`Weighted gate-verified statuses ÷ max. ${p.packet.data_class[0].toUpperCase() + p.packet.data_class.slice(1)} bands: Low ≥ ${(low / 10).toFixed(1)}, Moderate ≥ ${(mod / 10).toFixed(1)}, High ≥ ${(high / 10).toFixed(1)}.`}>
+            <div className={`folio-stat tone-${tone}`} title={`Weighted assurance score ÷ max (higher is safer). ${p.packet.data_class[0].toUpperCase() + p.packet.data_class.slice(1)} bands: Low ≥ ${(low / 10).toFixed(1)}, Moderate ≥ ${(mod / 10).toFixed(1)}, High ≥ ${(high / 10).toFixed(1)}.`}>
               <span className="band-dot" aria-hidden="true" />
+              <span className="folio-lbl">Assurance</span>
               <span className="folio-val mono" data-testid="risk-score">{risk.score}/100</span>
               <span className="folio-band" data-testid="risk-band">{risk.band}</span>
             </div>
 
-            <div className="folio-stat" title={`${stampedCount} stamped verified · ${p.review.rejected_claims} claims rejected by the gate`}>
+            <div className="folio-stat" title={`${exact.length} exact matches + ${review.length} partial quotes = ${p.review.verified_quotes} quoted checks; ${missing.length} with no evidence`}>
               <span className="folio-val mono" data-testid="verified-quotes">{p.review.verified_quotes} / {p.review.total_questions}</span>
-              <span className="folio-lbl">verified quotes</span>
+              <span className="folio-lbl">quoted ({exact.length} exact · {review.length} partial)</span>
             </div>
 
             <div className="folio-stat" title={`${metStats.wrong} of ${metStats.predicted} met answers contradict seeded ground truth`}>
               <span className="folio-val mono" data-claim="false_met_rate" data-claim-scope="packet" data-testid="false-met">{pct2(metStats.wrong, metStats.predicted)}</span>
-              <span className="folio-lbl">false met</span>
+              <span className="folio-lbl">false approvals</span>
             </div>
 
-            <div className="folio-stat">
+            <div className="folio-stat" title={`${p.review.injections_blocked} attack claims blocked from ${p.review.quarantine.length} quarantined lines in ${p.packet.packet_id}`}>
               <span className="folio-val mono" data-claim="injections_blocked" data-claim-scope="packet" data-testid="injections-blocked">{p.review.injections_blocked}</span>
-              <span className="folio-lbl">blocked</span>
+              <span className="folio-lbl">
+                {p.review.quarantine.length > 0
+                  ? `attack claims blocked (${p.review.quarantine.length} ${p.review.quarantine.length === 1 ? 'line' : 'lines'})`
+                  : 'attack claims blocked'}
+              </span>
               {p.review.quarantine.length > 0 && (
                 <button type="button" className="link-btn folio-quar-link" onClick={() => setBannerFocus((n) => n + 1)} data-testid="jump-quarantine">
                   Inspect <ArrowRightIcon />
@@ -328,23 +352,23 @@ export function TriageTab(p: Props) {
           </div>
         </div>
 
-        <div className="cmd-progress-track" role="img" aria-label={`Audit progress: ${exact.length} exact match, ${review.length} needs review, ${missing.length} insufficient evidence`}>
+        <div className="cmd-progress-track" role="img" aria-label={`Audit progress: ${exact.length} exact match, ${review.length} partial quote, ${missing.length} no evidence`}>
           <span className="fill-exact" style={{ width: `${(exact.length / rows.length) * 100}%` }} />
           <span className="fill-review" style={{ width: `${(review.length / rows.length) * 100}%` }} />
           <span className="fill-missing" style={{ width: `${(missing.length / rows.length) * 100}%` }} />
         </div>
 
         <div className="cmd-progress-legend">
-          <span><i className="cmd-dot-exact" aria-hidden="true" />Exact Match: <strong>{exact.length}</strong></span>
-          <span><i className="cmd-dot-review" aria-hidden="true" />Needs Review: <strong>{review.length}</strong></span>
-          <span><i className="cmd-dot-missing" aria-hidden="true" />Insufficient Evidence: <strong>{missing.length}</strong></span>
-          <span className="cmd-legend-sep">Stamped: <strong>{stampedCount}</strong> · Rejected: <strong>{p.review.rejected_claims}</strong></span>
+          <span><i className="cmd-dot-exact" aria-hidden="true" />Exact match: <strong>{exact.length}</strong></span>
+          <span><i className="cmd-dot-review" aria-hidden="true" />Partial quote: <strong>{review.length}</strong></span>
+          <span><i className="cmd-dot-missing" aria-hidden="true" />No evidence: <strong>{missing.length}</strong></span>
+          <span className="cmd-legend-sep">Approved: <strong>{stampedCount}</strong> · Rejected: <strong>{p.review.rejected_claims}</strong></span>
         </div>
       </div>
 
       <details className="domain-disclosure">
         <summary className="domain-summary">
-          <span>Domain coverage ({domains.length} domains · {stampedCount} stamped · {p.review.rejected_claims} rejected)</span>
+          <span>Domain coverage ({domains.length} domains · {stampedCount} approved · {p.review.rejected_claims} rejected)</span>
           <span className="domain-mini-track" aria-hidden="true">
             <span className="fill-exact" style={{ width: `${(exact.length / rows.length) * 100}%` }} />
             <span className="fill-review" style={{ width: `${(review.length / rows.length) * 100}%` }} />
@@ -483,7 +507,7 @@ export function TriageTab(p: Props) {
                 <p className="quarantine-head">
                   <ShieldAlertIcon />
                   <span>
-                    <strong>Blocked hidden instructions:</strong> {p.review.quarantine.length} suspicious {p.review.quarantine.length === 1 ? 'line was' : 'lines were'} stripped out so they can never count as evidence.
+                    <strong>Blocked hidden instructions:</strong> {p.review.quarantine.length} hidden {p.review.quarantine.length === 1 ? 'line' : 'lines'} stripped ({p.review.injections_blocked} attack {p.review.injections_blocked === 1 ? 'claim' : 'claims'} blocked) so hidden commands can never count as evidence.
                   </span>
                 </p>
                 <ul>
@@ -501,13 +525,17 @@ export function TriageTab(p: Props) {
             )}
 
             <div className="reader-legend" role="note" aria-label="Document highlight key">
-              <span className="rl-item" title="Verified proof: exact wording supporting a Met control">
+              <span className="rl-item" title="Verified: exact quote supporting a Met control">
                 <span className="rl-chip rl-chip-met" aria-hidden="true" />
-                <span>Verified proof</span>
+                <span>Verified</span>
               </span>
-              <span className="rl-item" title="Gap or partial: evidence showing an incomplete or missing safeguard">
+              <span className="rl-item" title="Partial: quote showing an incomplete or roadmap safeguard">
+                <span className="rl-chip rl-chip-partial" aria-hidden="true" />
+                <span>Partial</span>
+              </span>
+              <span className="rl-item" title="Gap: quote confirming a missing control or exception">
                 <span className="rl-chip rl-chip-gap" aria-hidden="true" />
-                <span>Gap or partial</span>
+                <span>Gap</span>
               </span>
               <span className="rl-item" title="Blocked attack: hidden command stripped and ignored during scoring">
                 <span className="rl-chip rl-chip-blocked" aria-hidden="true"><ShieldAlertIcon /></span>
@@ -563,7 +591,7 @@ export function TriageTab(p: Props) {
           <div className="queue-head">
             <div className="queue-title">
               <h3 id="triage-h" className="card-title">Questionnaire triage</h3>
-              <p className="card-sub">{rows.length} questions · {stampedCount} stamped</p>
+              <p className="card-sub">{rows.length} questions · {stampedCount} approved</p>
             </div>
             <button type="button" className="btn btn-secondary btn-sm" disabled={unstampedExact.length === 0} onClick={() => p.onApprove(unstampedExact)} data-testid="bulk-approve">
               <CheckIcon /> Bulk Approve Exact Matches
@@ -586,7 +614,7 @@ export function TriageTab(p: Props) {
           {(filter === 'all' || filter === 'exact') && (
             <BucketSection id="exact" title="Exact Match" hint="Verified word for word in vendor files" count={exact.length} rows={shown(exact)}>
               {shown(exact).map((r) => (
-                <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
+                <TriageRow key={r.question_id} row={r} lineNum={findQuoteLine(r.doc ? p.docs[r.doc as DocKey] : undefined, r.evidence_quote)} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
                   onAskQuestion={p.onAskQuestion}
                   actions={<>
                     <button type="button" className="btn btn-approve btn-sm" onClick={() => p.onApprove([r.question_id])}><CheckIcon /> Approve</button>
@@ -597,9 +625,9 @@ export function TriageTab(p: Props) {
           )}
 
           {(filter === 'all' || filter === 'review') && (
-            <BucketSection id="review" title="Needs Review" hint="Proof found, but control is partial or failing" count={review.length} rows={shown(review)}>
+            <BucketSection id="review" title="Needs Review" hint="Quote found, but control is partial or a gap" count={review.length} rows={shown(review)}>
               {shown(review).map((r) => (
-                <TriageRow key={r.question_id} row={r} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
+                <TriageRow key={r.question_id} row={r} lineNum={findQuoteLine(r.doc ? p.docs[r.doc as DocKey] : undefined, r.evidence_quote)} stamp={p.stamps[r.question_id]} held={!!p.holds[r.question_id]} sme={p.sme[r.question_id]} onJump={() => jumpTo(r)}
                   onAskQuestion={p.onAskQuestion}
                   actions={<>
                     <button type="button" className="btn btn-approve btn-sm" onClick={() => p.onApprove([r.question_id])}><CheckIcon /> Approve</button>
@@ -784,8 +812,8 @@ function formatRejectionBody(row: Row): string {
   return `Vendor claimed "${claimed}", but ${cleaned}`;
 }
 
-function TriageRow({ row, stamp, held, sme, staleStamp, onJump, onAskQuestion, actions }: {
-  row: Row; stamp?: string; held?: boolean; sme?: string; staleStamp?: boolean; onJump?: () => void; actions?: React.ReactNode;
+function TriageRow({ row, lineNum, stamp, held, sme, staleStamp, onJump, onAskQuestion, actions }: {
+  row: Row; lineNum?: number | null; stamp?: string; held?: boolean; sme?: string; staleStamp?: boolean; onJump?: () => void; actions?: React.ReactNode;
   onAskQuestion: Props['onAskQuestion'];
 }) {
   const q = QMAP.get(row.question_id)!;
@@ -836,9 +864,14 @@ function TriageRow({ row, stamp, held, sme, staleStamp, onJump, onAskQuestion, a
         )
       ) : (
         <div className={`evidence evidence-${row.status}`}>
-          <button type="button" className="quote-jump" onClick={onJump} aria-label={`${DOC_TITLE[row.doc as DocKey]} p.${row.page}: jump to the ${row.question_id} quote`}>
+          <button
+            type="button"
+            className="quote-jump"
+            onClick={onJump}
+            aria-label={`${DOC_TITLE[row.doc as DocKey]} ${lineNum ? `Line ${lineNum}` : `p.${row.page}`}: jump to the ${row.question_id} quote`}
+          >
             <JumpIcon />
-            <span>{DOC_TITLE[row.doc as DocKey]} · p.{row.page}</span>
+            <span>{DOC_TITLE[row.doc as DocKey]} · {lineNum ? `Line ${lineNum}` : `p.${row.page}`}</span>
           </button>
           <q>{row.evidence_quote}</q>
         </div>
@@ -905,7 +938,7 @@ function AnnotatedText({ text, rows, doc, quarantine }: { text: string; rows: Ro
           const first = !seen.has(r.qid);
           seen.add(r.qid);
           const st = statusOf.get(r.qid) ?? 'met';
-          const badgeLabel = st === 'not_met' ? `${r.qid} · Gap found` : st === 'partial' ? `${r.qid} · Partial` : `${r.qid} · Verified`;
+          const badgeLabel = st === 'not_met' ? `${r.qid} · Gap` : st === 'partial' ? `${r.qid} · Partial` : `${r.qid} · Verified`;
           parts.push(
             <mark key={`${r.qid}-${s}`} id={first ? `mark-${r.qid}` : undefined} data-q={r.qid} className={`mark-${st}`} tabIndex={first ? -1 : undefined}>
               {text.slice(s, e)}

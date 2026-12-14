@@ -97,11 +97,11 @@ export function IntakeTab({ reviews, edited, filter, onFilter, onOpen, verifyAll
       <section className="card cmd-port-hero" aria-labelledby="port-hero-h">
         <div className="cmd-port-hero-top">
           <div className="cmd-port-score-block">
-            <h3 id="port-hero-h" className="cmd-port-kicker">Portfolio risk posture</h3>
+            <h3 id="port-hero-h" className="cmd-port-kicker">Portfolio assurance posture</h3>
             <p className="cmd-port-readout">
               <span className="cmd-port-score mono">{stats.avg}</span>
               <span className="cmd-port-denom mono">/ 100</span>
-              <span className="cmd-port-caption">average deterministic score across {total} vendors (higher is safer)</span>
+              <span className="cmd-port-caption">average deterministic assurance score across {total} vendors (higher is safer)</span>
             </p>
           </div>
           <div className="cmd-port-actions">
@@ -152,7 +152,7 @@ export function IntakeTab({ reviews, edited, filter, onFilter, onOpen, verifyAll
             <>
               <CheckCircleIcon />
               <span>
-                <strong className="mono">{batch.ms} ms</strong> · {total} packets re-verified · {batch.decisions} decisions · {batch.verified} verified quotes · {batch.blocked} injections blocked · {batch.falseMet} false met
+                <strong className="mono">{batch.ms} ms</strong> · {total} packets re-verified · {batch.decisions} decisions · {batch.verified} quoted checks · {batch.blocked} attack claims blocked · {batch.falseMet} false approvals
               </span>
             </>
           ) : (

@@ -98,7 +98,7 @@ export function EvalTab({ packetLabel, docs, payload, onPayload, runs, onRecord,
 
           <div className="cmd-eval-submetrics">
             <div className="cmd-eval-subcell">
-              <span className="cmd-eval-sublabel">False-Met Rate</span>
+              <span className="cmd-eval-sublabel">False Approval Rate</span>
               <span className="mono cmd-eval-subval" data-claim="false_met_rate" data-claim-scope="suite">{r.false_met_rate}</span>
               <span className="cmd-eval-submeta">{r.false_met} of {r.predicted_met} met answers</span>
             </div>

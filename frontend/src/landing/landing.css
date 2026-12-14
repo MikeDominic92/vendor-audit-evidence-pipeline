@@ -60,11 +60,18 @@ html:has(.folio-page) { scroll-behavior: smooth; }
 .folio-page .folio-theme {
   gap: 6px;
   color: var(--ink-2);
-  padding-inline: 10px;
-  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  padding-inline: 12px;
+  border-radius: 6px;
   font-size: 15px;
   font-weight: 500;
   justify-content: center;
+}
+[data-theme='dark'] .folio-page .folio-theme {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--ink);
 }
 .folio-page .folio-button {
   width: fit-content;
@@ -142,7 +149,8 @@ html:has(.folio-page) { scroll-behavior: smooth; }
   letter-spacing: -0.035em;
   font-weight: 700;
 }
-.folio-results svg { color: var(--accent); }
+.folio-results svg { color: var(--ink-2); }
+.folio-results .folio-local-icon { color: var(--ink-2); }
 
 /* The print and the live model share one space, including while the module loads. */
 .folio-plate {
@@ -519,10 +527,32 @@ html:has(.folio-page) { scroll-behavior: smooth; }
 }
 .cmd-ribbon a:hover { color: #ffffff; }
 .cmd-hero {
-  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
-  gap: clamp(28px, 3.6vw, 52px);
-  padding-block: clamp(44px, 4.5vw, 68px) clamp(52px, 5vw, 76px);
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: clamp(28px, 3.6vw, 48px);
+  padding-block: clamp(36px, 3.8vw, 58px) clamp(46px, 4.5vw, 68px);
 }
+.cmd-hero-creds {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  margin-top: 16px !important;
+  font-size: 14px !important;
+  line-height: 1.45 !important;
+  color: var(--ink-2);
+}
+.cmd-creds-standards {
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+  letter-spacing: -0.01em;
+}
+.cmd-creds-byline {
+  font-size: 13.5px;
+  color: var(--ink-2);
+}
+.cmd-creds-byline strong { color: var(--ink); font-weight: 600; }
+.cmd-hero .folio-actions { margin-block: 22px 26px; }
 .cmd-hero h1 span { font-style: italic; font-weight: 400; color: var(--accent); white-space: normal; }
 .cmd-stage { min-width: 0; position: relative; }
 .cmd-frame {
@@ -534,9 +564,6 @@ html:has(.folio-page) { scroll-behavior: smooth; }
 }
 [data-theme='dark'] .cmd-frame {
   box-shadow: 0 22px 48px -24px rgba(0, 0, 0, 0.7);
-}
-@media (min-width: 1180px) {
-  .cmd-frame { margin-right: -4vw; }
 }
 .cmd-chrome {
   display: flex;
@@ -569,8 +596,9 @@ html:has(.folio-page) { scroll-behavior: smooth; }
 }
 .cmd-body {
   display: grid;
-  grid-template-columns: 142px minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
 }
+.cmd-body-single { display: block; }
 .cmd-mini-rail {
   display: flex;
   flex-direction: column;
@@ -719,14 +747,16 @@ html:has(.folio-page) { scroll-behavior: smooth; }
   color: var(--ink-3);
 }
 .cmd-inline-link {
-  color: var(--accent);
+  color: var(--ink);
   font-family: var(--font-sans, 'Work Sans Variable');
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: underline;
+  text-decoration-color: var(--ink-3);
   text-underline-offset: 4px;
   padding-inline: 6px;
 }
+.cmd-inline-link:hover { text-decoration-color: var(--ink); }
 .cmd-q-sub {
   margin: 0;
   font-size: 13px;
